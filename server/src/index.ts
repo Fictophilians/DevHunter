@@ -19,6 +19,11 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/applications", applications);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const status = (err as { status?: number })?.status;
+  if (status && status >= 400 && status < 500) {
+    res.status(status).json({ error: "Invalid request body" });
+    return;
+  }
   console.error(err);
   res.status(500).json({ error: "Internal server error" });
 });
