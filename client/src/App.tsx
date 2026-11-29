@@ -1,83 +1,146 @@
-import { Briefcase, ArrowRight, ShieldCheck, Sparkles, Layers } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Briefcase, Plus, Search } from 'lucide-react'
+import { api, STATUSES, type Application, type NewApplication, type Status } from './api'
+import { ApplicationCard } from './components/ApplicationCard'
+import { ApplicationForm } from './components/ApplicationForm'
 
 export default function App() {
+  const [apps, setApps] = useState<Application[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [formOpen, setFormOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<Status | 'ALL'>('ALL')
+
+  useEffect(() => {
+    api
+      .list()
+      .then(setApps)
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false))
+  }, [])
+
+  async function create(body: NewApplication) {
+    const created = await api.create(body)
+    setApps((prev) => [created, ...prev])
+  }
+
+  async function setStatus(id: string, status: Status) {
+    const updated = await api.update(id, { status })
+    setApps((prev) => prev.map((a) => (a.id === id ? updated : a)))
+  }
+
+  async function remove(id: string) {
+    await api.remove(id)
+    setApps((prev) => prev.filter((a) => a.id !== id))
+  }
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return apps.filter(
+      (a) =>
+        (filter === 'ALL' || a.status === filter) &&
+        (!q || a.company.toLowerCase().includes(q) || a.role.toLowerCase().includes(q)),
+    )
+  }, [apps, query, filter])
+
+  const counts = useMemo(
+    () => ({
+      total: apps.length,
+      interview: apps.filter((a) => a.status === 'INTERVIEW').length,
+      offer: apps.filter((a) => a.status === 'OFFER').length,
+      rejected: apps.filter((a) => a.status === 'REJECTED').length,
+    }),
+    [apps],
+  )
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
-      {/* Navigation */}
-      <header className="border-b border-slate-800/80 backdrop-blur px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
-        <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
-            <Briefcase className="h-5 w-5" />
+    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
+      <header className="border-b border-slate-800/80 backdrop-blur sticky top-0 z-10 bg-slate-950/80">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
+              <Briefcase className="h-5 w-5" />
+            </div>
+            <span className="font-bold text-xl tracking-tight">DevHunter</span>
           </div>
-          <span className="font-bold text-xl tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-            DevHunter
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-950/80 text-indigo-400 border border-indigo-800/50 font-medium">
-            Day 1 Active
-          </span>
+          <button
+            onClick={() => setFormOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-sm font-medium transition"
+          >
+            <Plus className="h-4 w-4" /> Add application
+          </button>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <main className="flex-1 max-w-4xl mx-auto px-6 flex flex-col items-center justify-center text-center py-16">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400 text-xs mb-8">
-          <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-          <span>Vite + React + Express + PostgreSQL + Prisma + Zod</span>
-        </div>
+      <main className="max-w-6xl mx-auto px-6 py-8 space-y-8">
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            ['Total', counts.total, 'text-slate-200'],
+            ['Interview', counts.interview, 'text-amber-400'],
+            ['Offer', counts.offer, 'text-emerald-400'],
+            ['Rejected', counts.rejected, 'text-rose-400'],
+          ].map(([label, value, color]) => (
+            <div key={String(label)} className="rounded-2xl bg-slate-900/60 border border-slate-800/70 p-4">
+              <p className="text-xs text-slate-500">{label}</p>
+              <p className={`text-2xl font-bold mt-1 ${color}`}>{value}</p>
+            </div>
+          ))}
+        </section>
 
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-          Track Your Dev Job Applications <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-indigo-400 via-sky-400 to-indigo-200 bg-clip-text text-transparent">
-            Without The Chaos
-          </span>
-        </h1>
+        <section className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search company or role…"
+              className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-9 pr-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+            />
+          </div>
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as Status | 'ALL')}
+            aria-label="Filter by status"
+            className="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+          >
+            <option value="ALL">All statuses</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </section>
 
-        <p className="text-slate-400 text-base sm:text-lg max-w-2xl mb-10 leading-relaxed">
-          DevHunter is built for aspiring developers to track internships, full-time roles,
-          interview schedules, and application statuses in one streamlined workspace.
-        </p>
+        {error && (
+          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
+            {error}
+          </p>
+        )}
 
-        {/* Feature Highlights Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-3xl mb-12 text-left">
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/70 hover:border-slate-700 transition">
-            <Layers className="h-5 w-5 text-indigo-400 mb-3" />
-            <h3 className="font-semibold text-sm text-slate-200 mb-1">Status Tracking</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Organize pipeline stages: Applied, Interview, Offer, or Rejected.
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-40 rounded-2xl bg-slate-900/60 border border-slate-800/70 animate-pulse" />
+            ))}
+          </div>
+        ) : visible.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-800 py-16 text-center">
+            <p className="text-slate-400 text-sm">
+              {apps.length === 0 ? 'No applications yet. Add your first one.' : 'No matches for this filter.'}
             </p>
           </div>
-
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/70 hover:border-slate-700 transition">
-            <ShieldCheck className="h-5 w-5 text-sky-400 mb-3" />
-            <h3 className="font-semibold text-sm text-slate-200 mb-1">Backend Powered</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Real relational database with Prisma ORM and strict Zod validation.
-            </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visible.map((app) => (
+              <ApplicationCard key={app.id} app={app} onStatus={setStatus} onDelete={remove} />
+            ))}
           </div>
-
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/70 hover:border-slate-700 transition">
-            <Briefcase className="h-5 w-5 text-emerald-400 mb-3" />
-            <h3 className="font-semibold text-sm text-slate-200 mb-1">Metrics & Analytics</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Track conversion rates from application submissions to interviews.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 font-medium text-sm text-white shadow-lg shadow-indigo-600/25">
-            <span>Project Initialized Successfully</span>
-            <ArrowRight className="h-4 w-4" />
-          </div>
-        </div>
+        )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
-        DevHunter &bull; Built with Vite + React + Express
-      </footer>
+      <ApplicationForm open={formOpen} onClose={() => setFormOpen(false)} onSubmit={create} />
     </div>
   )
 }
