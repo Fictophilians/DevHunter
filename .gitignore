@@ -25,3 +25,7 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# planning docs (local only)
+task.md
+design.md
