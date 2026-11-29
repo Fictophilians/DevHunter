@@ -10,17 +10,17 @@ Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS**, **Pr
 
 - [x] **Day 1:** Project foundation (Vite + React, TypeScript, Tailwind CSS, Lucide Icons).
 - [x] **Day 1.5:** Migrated off Next.js → `client/` (Vite + React) + `server/` (Express) monorepo.
-- [ ] **Day 2:** PostgreSQL Cloud Database connection & Prisma ORM setup.
-- [ ] **Day 3:** Application database modeling & schema migrations.
-- [ ] **Day 4:** RESTful API routes (`GET`, `POST`) with Zod request validation.
-- [ ] **Day 5:** Update (`PATCH`) & Delete (`DELETE`) API routes with error handling.
-- [ ] **Day 6:** Dashboard layout, responsive navigation, and header.
-- [ ] **Day 7:** Interactive modal form to add new applications.
-- [ ] **Day 8:** Application card grid with status badge indicators.
-- [ ] **Day 9:** Inline status updater (Applied, Interview, Offer, Rejected) & delete actions.
-- [ ] **Day 10:** Metric summary widgets (Total, In-Progress, Interview, Rejected).
-- [ ] **Day 11:** Real-time search by company/role & filter by status.
-- [ ] **Day 12:** UX Polish: Skeleton loading states and toast notifications.
+- [x] **Day 2:** PostgreSQL Cloud Database connection & Prisma ORM setup.
+- [x] **Day 3:** Application database modeling & schema migrations.
+- [x] **Day 4:** RESTful API routes (`GET`, `POST`) with Zod request validation.
+- [x] **Day 5:** Update (`PATCH`) & Delete (`DELETE`) API routes with error handling.
+- [x] **Day 6:** Dashboard layout, responsive navigation, and header.
+- [x] **Day 7:** Interactive modal form to add new applications.
+- [x] **Day 8:** Application card grid with status badge indicators.
+- [x] **Day 9:** Inline status updater (Applied, Interview, Offer, Rejected) & delete actions.
+- [x] **Day 10:** Metric summary widgets (Total, In-Progress, Interview, Rejected).
+- [x] **Day 11:** Real-time search by company/role & filter by status.
+- [ ] **Day 12:** UX Polish: Skeleton loading states (done) and toast notifications (pending).
 - [ ] **Day 13:** Production deployment (client → Vercel, API → Railway/Render).
 
 ---
