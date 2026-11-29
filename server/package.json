@@ -7,14 +7,21 @@
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "build": "tsc --noEmit",
     "start": "tsx --env-file-if-exists=.env src/index.ts",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "@prisma/client": "^6.19.3",
+    "express": "^5.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "prisma": "^6.19.3",
     "tsx": "^4.19.2",
     "typescript": "^5.7.0"
   }
