@@ -1,6 +1,6 @@
-import { Briefcase, ArrowRight, ShieldCheck, Sparkles, Layers } from "lucide-react";
+import { Briefcase, ArrowRight, ShieldCheck, Sparkles, Layers } from 'lucide-react'
 
-export default function Home() {
+export default function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
       {/* Navigation */}
@@ -24,7 +24,7 @@ export default function Home() {
       <main className="flex-1 max-w-4xl mx-auto px-6 flex flex-col items-center justify-center text-center py-16">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400 text-xs mb-8">
           <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-          <span>Fullstack Next.js + PostgreSQL + Prisma + Zod</span>
+          <span>Vite + React + Express + PostgreSQL + Prisma + Zod</span>
         </div>
 
         <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
@@ -76,8 +76,8 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
-        DevHunter &bull; Built with Next.js App Router
+        DevHunter &bull; Built with Vite + React + Express
       </footer>
     </div>
-  );
+  )
 }
