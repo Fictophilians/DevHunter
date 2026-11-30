@@ -31,14 +31,9 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
         link: link || undefined,
         notes: notes || undefined,
       })
-      setCompany('')
-      setRole('')
-      setStatus('APPLIED')
-      setLink('')
-      setNotes('')
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save')
+      setError(err instanceof Error ? err.message : 'Gagal menyimpan')
     } finally {
       setBusy(false)
     }
@@ -51,16 +46,21 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
         className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-slate-100">New application</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-slate-500 hover:text-slate-300">
+          <h2 className="font-semibold text-slate-100">Lamaran baru</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="text-slate-500 hover:text-slate-300"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <Field label="Company">
+        <Field label="Perusahaan" required>
           <input required value={company} onChange={(e) => setCompany(e.target.value)} className={input} />
         </Field>
-        <Field label="Role">
+        <Field label="Posisi" required>
           <input required value={role} onChange={(e) => setRole(e.target.value)} className={input} />
         </Field>
         <Field label="Status">
@@ -72,10 +72,17 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
             ))}
           </select>
         </Field>
-        <Field label="Job link (optional)">
-          <input type="url" value={link} onChange={(e) => setLink(e.target.value)} className={input} />
+        <Field label="Link lowongan (opsional)">
+          <input
+            type="url"
+            inputMode="url"
+            placeholder="https://"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            className={input}
+          />
         </Field>
-        <Field label="Notes (optional)">
+        <Field label="Catatan (opsional)">
           <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={input} />
         </Field>
 
@@ -86,7 +93,7 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
           disabled={busy}
           className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 py-2.5 text-sm font-medium text-white transition"
         >
-          {busy ? 'Saving…' : 'Add application'}
+          {busy ? 'Menyimpan…' : 'Tambah lamaran'}
         </button>
       </form>
     </div>
@@ -96,10 +103,21 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
 const input =
   'w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500'
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  required,
+  children,
+}: {
+  label: string
+  required?: boolean
+  children: React.ReactNode
+}) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs text-slate-400">{label}</span>
+      <span className="text-xs text-slate-400">
+        {label}
+        {required && <span className="text-rose-400"> *</span>}
+      </span>
       {children}
     </label>
   )

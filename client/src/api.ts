@@ -25,7 +25,17 @@ export type NewApplication = {
 const json = { 'Content-Type': 'application/json' }
 
 async function handle<T>(res: Response): Promise<T> {
-  if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`)
+  if (!res.ok) {
+    const body = await res.text()
+    let message = `HTTP ${res.status}`
+    try {
+      const parsed = JSON.parse(body)
+      if (typeof parsed?.error === 'string') message = parsed.error
+    } catch {
+      // non-JSON body, keep the status-based message
+    }
+    throw new Error(message)
+  }
   return res.status === 204 ? (undefined as T) : res.json()
 }
 

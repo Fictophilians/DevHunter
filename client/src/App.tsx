@@ -3,14 +3,18 @@ import { Briefcase, Plus, Search } from 'lucide-react'
 import { api, STATUSES, type Application, type NewApplication, type Status } from './api'
 import { ApplicationCard } from './components/ApplicationCard'
 import { ApplicationForm } from './components/ApplicationForm'
+import { Toaster } from './components/Toast'
+import { useToast } from './lib/useToast'
 
 export default function App() {
   const [apps, setApps] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
+  const [formSeq, setFormSeq] = useState(0)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Status | 'ALL'>('ALL')
+  const toast = useToast()
 
   useEffect(() => {
     api
@@ -21,18 +25,45 @@ export default function App() {
   }, [])
 
   async function create(body: NewApplication) {
+    setError('')
     const created = await api.create(body)
     setApps((prev) => [created, ...prev])
+    toast.success('Lamaran ditambahkan')
   }
 
   async function setStatus(id: string, status: Status) {
-    const updated = await api.update(id, { status })
-    setApps((prev) => prev.map((a) => (a.id === id ? updated : a)))
+    const previous = apps.find((a) => a.id === id)
+    if (!previous || previous.status === status) return
+
+    setError('')
+    setApps((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)))
+    try {
+      const updated = await api.update(id, { status })
+      setApps((prev) => prev.map((a) => (a.id === id ? updated : a)))
+      toast.success(`Status → ${status}`)
+    } catch (err) {
+      setApps((prev) => prev.map((a) => (a.id === id ? previous : a)))
+      const message = err instanceof Error ? err.message : 'Gagal mengubah status'
+      setError(message)
+      toast.error(message)
+    }
   }
 
   async function remove(id: string) {
-    await api.remove(id)
-    setApps((prev) => prev.filter((a) => a.id !== id))
+    const target = apps.find((a) => a.id === id)
+    if (!target) return
+    if (!window.confirm(`Hapus lamaran ${target.role} di ${target.company}?`)) return
+
+    setError('')
+    try {
+      await api.remove(id)
+      setApps((prev) => prev.filter((a) => a.id !== id))
+      toast.success('Lamaran dihapus')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Gagal menghapus lamaran'
+      setError(message)
+      toast.error(message)
+    }
   }
 
   const visible = useMemo(() => {
@@ -65,10 +96,14 @@ export default function App() {
             <span className="font-bold text-xl tracking-tight">DevHunter</span>
           </div>
           <button
-            onClick={() => setFormOpen(true)}
+            type="button"
+            onClick={() => {
+              setFormSeq((s) => s + 1)
+              setFormOpen(true)
+            }}
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-sm font-medium transition"
           >
-            <Plus className="h-4 w-4" /> Add application
+            <Plus className="h-4 w-4" /> Tambah lamaran
           </button>
         </div>
       </header>
@@ -90,21 +125,25 @@ export default function App() {
 
         <section className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500"
+              aria-hidden="true"
+            />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search company or role…"
+              placeholder="Cari perusahaan atau posisi…"
+              aria-label="Cari lamaran"
               className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-9 pr-3 py-2.5 text-sm outline-none focus:border-indigo-500"
             />
           </div>
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as Status | 'ALL')}
-            aria-label="Filter by status"
+            aria-label="Filter berdasarkan status"
             className="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
           >
-            <option value="ALL">All statuses</option>
+            <option value="ALL">Semua status</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -114,13 +153,16 @@ export default function App() {
         </section>
 
         {error && (
-          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
+          <p
+            role="alert"
+            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-400"
+          >
             {error}
           </p>
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-40 rounded-2xl bg-slate-900/60 border border-slate-800/70 animate-pulse" />
             ))}
@@ -128,7 +170,9 @@ export default function App() {
         ) : visible.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-800 py-16 text-center">
             <p className="text-slate-400 text-sm">
-              {apps.length === 0 ? 'No applications yet. Add your first one.' : 'No matches for this filter.'}
+              {apps.length === 0
+                ? 'Belum ada lamaran. Tambahkan yang pertama.'
+                : 'Tidak ada yang cocok dengan filter ini.'}
             </p>
           </div>
         ) : (
@@ -140,7 +184,13 @@ export default function App() {
         )}
       </main>
 
-      <ApplicationForm open={formOpen} onClose={() => setFormOpen(false)} onSubmit={create} />
+      <ApplicationForm
+        key={formSeq}
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onSubmit={create}
+      />
+      <Toaster toasts={toast.toasts} onDismiss={toast.dismiss} />
     </div>
   )
 }
