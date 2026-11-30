@@ -1,11 +1,15 @@
 import { Router } from "express";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { prisma } from "./db.js";
 import { applicationCreateSchema, applicationUpdateSchema } from "./schema.js";
 
 export const applications = Router();
 
 const idParam = z.object({ id: z.string().min(1).max(64) });
+
+const isNotFound = (err: unknown) =>
+  err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025";
 
 applications.get("/", async (_req, res) => {
   const rows = await prisma.application.findMany({ orderBy: { appliedAt: "desc" } });
@@ -29,14 +33,16 @@ applications.patch("/:id", async (req, res) => {
     res.status(400).json({ error: "Invalid payload" });
     return;
   }
-  const row = await prisma.application
-    .update({ where: { id: id.data.id }, data: parsed.data })
-    .catch(() => null);
-  if (!row) {
+  try {
+    const row = await prisma.application.update({
+      where: { id: id.data.id },
+      data: parsed.data,
+    });
+    res.json(row);
+  } catch (err) {
+    if (!isNotFound(err)) throw err;
     res.status(404).json({ error: "Not found" });
-    return;
   }
-  res.json(row);
 });
 
 applications.delete("/:id", async (req, res) => {
@@ -45,12 +51,11 @@ applications.delete("/:id", async (req, res) => {
     res.status(400).json({ error: "Invalid id" });
     return;
   }
-  const deleted = await prisma.application
-    .delete({ where: { id: id.data.id } })
-    .catch(() => null);
-  if (!deleted) {
+  try {
+    await prisma.application.delete({ where: { id: id.data.id } });
+    res.status(204).end();
+  } catch (err) {
+    if (!isNotFound(err)) throw err;
     res.status(404).json({ error: "Not found" });
-    return;
   }
-  res.status(204).end();
 });
