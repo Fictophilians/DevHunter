@@ -1,12 +1,7 @@
 import { Building2, ExternalLink, Trash2 } from 'lucide-react'
 import { STATUSES, type Application, type Status } from '../api'
-
-const badge: Record<Status, string> = {
-  APPLIED: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
-  INTERVIEW: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-  OFFER: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  REJECTED: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-}
+import { statusTone } from '../lib/status'
+import { avatarTone } from '../lib/avatar'
 
 type Props = {
   app: Application
@@ -15,45 +10,66 @@ type Props = {
 }
 
 export function ApplicationCard({ app, onStatus, onDelete }: Props) {
+  const tone = statusTone[app.status]
+  const avatar = avatarTone(app.company)
+
   return (
-    <article className="group rounded-2xl bg-slate-900/60 border border-slate-800/70 p-5 flex flex-col gap-3 hover:border-slate-700 transition">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-semibold text-slate-100 truncate">{app.role}</h3>
-          <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+    <article className="group flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-150 hover:border-line-strong hover:shadow-[var(--shadow-raised)] focus-within:shadow-[var(--shadow-raised)]">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-sm font-semibold ${avatar}`}
+        >
+          {app.company.charAt(0).toUpperCase()}
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[15px] font-semibold leading-[22px] text-ink">{app.role}</h3>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-muted">
             <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{app.company}</span>
+            <span aria-hidden="true">·</span>
+            <time dateTime={app.appliedAt}>{new Date(app.appliedAt).toLocaleDateString('id-ID')}</time>
           </p>
         </div>
+
         <button
           type="button"
           onClick={() => onDelete(app.id)}
           aria-label={`Hapus ${app.role} di ${app.company}`}
-          className="shrink-0 text-slate-500 hover:text-rose-400 transition focus-visible:text-rose-400 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          className="shrink-0 rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-rejected-surface hover:text-rejected focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
         >
-          <Trash2 className="h-4 w-4" />
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      {app.notes && <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">{app.notes}</p>}
+      {app.notes && (
+        <p className="line-clamp-2 text-[13px] leading-[18px] text-ink-secondary">{app.notes}</p>
+      )}
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium ${tone.surface} ${tone.text} ${tone.border}`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
+          {tone.label}
+        </span>
+
+        <label className="sr-only" htmlFor={`status-${app.id}`}>
+          Ubah status {app.role}
+        </label>
         <select
+          id={`status-${app.id}`}
           value={app.status}
           onChange={(e) => onStatus(app.id, e.target.value as Status)}
-          aria-label={`Status lamaran ${app.role} di ${app.company}`}
-          className={`text-xs font-medium rounded-full border px-2.5 py-1 bg-slate-950 outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-500 ${badge[app.status]}`}
+          className="h-8 cursor-pointer rounded-[var(--radius-control)] border border-line bg-surface px-2 text-[12px] text-ink-secondary transition-colors duration-150 hover:border-line-strong focus:border-accent focus:outline-none"
         >
-          {STATUSES.map((s) => (
-            <option key={s} value={s} className="bg-slate-900 text-slate-200">
-              {s}
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {statusTone[status].label}
             </option>
           ))}
         </select>
-
-        <span className="text-[11px] text-slate-500">
-          {new Date(app.appliedAt).toLocaleDateString()}
-        </span>
       </div>
 
       {app.link && (
@@ -61,9 +77,10 @@ export function ApplicationCard({ app, onStatus, onDelete }: Props) {
           href={app.link}
           target="_blank"
           rel="noreferrer noopener"
-          className="text-xs text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1"
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-accent transition-colors duration-150 hover:text-accent-hover"
         >
-          Lihat lowongan <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          Lihat lowongan
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
       )}
     </article>

@@ -1,1 +1,90 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* ---------------------------------------------------------------------------
+   Design tokens — see design.md §4
+   Light-first. Dark mode deferred; every colour flows through a token so a
+   dark theme only needs this block overridden.
+--------------------------------------------------------------------------- */
+@theme {
+  /* Surfaces & text */
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f3f6;
+  --color-line: #e4e7ec;
+  --color-line-strong: #d0d5dd;
+  --color-ink: #101828;
+  --color-ink-secondary: #475467;
+  --color-ink-muted: #98a2b3;
+
+  /* Accent */
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-subtle: #eef2ff;
+  --color-accent-ink: #3730a3;
+
+  /* Status — text/bg pairs are checked for >= 4.5:1 contrast */
+  --color-applied: #1d4ed8;
+  --color-applied-surface: #eff6ff;
+  --color-applied-dot: #3b82f6;
+
+  --color-interview: #b45309;
+  --color-interview-surface: #fffbeb;
+  --color-interview-dot: #f59e0b;
+
+  --color-offer: #047857;
+  --color-offer-surface: #ecfdf5;
+  --color-offer-dot: #10b981;
+
+  --color-rejected: #be123c;
+  --color-rejected-surface: #fff1f2;
+  --color-rejected-dot: #f43f5e;
+
+  /* Type */
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  /* Radius */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-raised: 0 4px 12px rgb(16 24 40 / 0.08);
+  --shadow-overlay: 0 24px 48px rgb(16 24 40 / 0.16);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* Numbers in metrics must not jitter when they change. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Never remove a focus ring without replacing it. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
