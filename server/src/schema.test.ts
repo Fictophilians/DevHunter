@@ -53,9 +53,16 @@ test("accepts each known status", () => {
   }
 });
 
-test("update schema allows partial payload", () => {
+test("update schema allows partial payload without resetting status", () => {
+  const result = applicationUpdateSchema.safeParse({ company: "Tokopedia" });
+  assert.equal(result.success, true);
+  assert.equal(result.data?.status, undefined);
+});
+
+test("update schema allows explicit status change", () => {
   const result = applicationUpdateSchema.safeParse({ status: "OFFER" });
   assert.equal(result.success, true);
+  assert.equal(result.data?.status, "OFFER");
 });
 
 test("update schema still rejects a bad link", () => {

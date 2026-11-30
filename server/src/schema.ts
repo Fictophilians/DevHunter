@@ -14,13 +14,17 @@ const httpUrl = z
     }
   }, "Must be an http(s) URL");
 
-export const applicationCreateSchema = z.object({
+const applicationBaseSchema = z.object({
   company: z.string().trim().min(1).max(120),
   role: z.string().trim().min(1).max(120),
-  status: z.enum(STATUSES).default("APPLIED"),
+  status: z.enum(STATUSES),
   link: httpUrl.nullish(),
   notes: z.string().trim().max(2000).nullish(),
   appliedAt: z.coerce.date().optional(),
 });
 
-export const applicationUpdateSchema = applicationCreateSchema.partial();
+export const applicationCreateSchema = applicationBaseSchema.extend({
+  status: z.enum(STATUSES).default("APPLIED"),
+});
+
+export const applicationUpdateSchema = applicationBaseSchema.partial();
