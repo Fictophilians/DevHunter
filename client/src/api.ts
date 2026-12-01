@@ -22,6 +22,12 @@ export type NewApplication = {
   notes?: string
 }
 
+/**
+ * Empty in dev (Vite proxies /api to :4000). Set VITE_API_URL on the static
+ * host so the bundle talks to the deployed API instead.
+ */
+const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
 const json = { 'Content-Type': 'application/json' }
 
 async function handle<T>(res: Response): Promise<T> {
@@ -40,15 +46,17 @@ async function handle<T>(res: Response): Promise<T> {
 }
 
 export const api = {
-  list: () => fetch('/api/applications').then(handle<Application[]>),
+  list: () => fetch(`${base}/api/applications`).then(handle<Application[]>),
   create: (body: NewApplication) =>
-    fetch('/api/applications', { method: 'POST', headers: json, body: JSON.stringify(body) }).then(
+    fetch(`${base}/api/applications`, { method: 'POST', headers: json, body: JSON.stringify(body) }).then(
       handle<Application>,
     ),
   update: (id: string, body: Partial<NewApplication>) =>
-    fetch(`/api/applications/${id}`, { method: 'PATCH', headers: json, body: JSON.stringify(body) }).then(
-      handle<Application>,
-    ),
+    fetch(`${base}/api/applications/${id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify(body),
+    }).then(handle<Application>),
   remove: (id: string) =>
-    fetch(`/api/applications/${id}`, { method: 'DELETE' }).then(handle<void>),
+    fetch(`${base}/api/applications/${id}`, { method: 'DELETE' }).then(handle<void>),
 }

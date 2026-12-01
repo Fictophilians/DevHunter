@@ -1,10 +1,18 @@
 import express from "express";
+import cors from "cors";
 import { prisma } from "./db.js";
 import { applications } from "./applications.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
 
+// Comma-separated allowlist. Dev default covers the Vite server.
+const origins = (process.env.CLIENT_ORIGIN ?? "http://localhost:5173")
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: origins }));
 app.use(express.json());
 
 app.get("/api/health", async (_req, res) => {
@@ -17,6 +25,10 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/applications", applications);
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   const status = (err as { status?: number })?.status;
