@@ -103,8 +103,3 @@ Run one side only with `npm run dev:client` / `npm run dev:server`.
 - Output directory: `dist`
 - Environment variable: `VITE_API_URL=https://<your-render-service>.onrender.com`
 
----
-
-## License
-
-MIT
