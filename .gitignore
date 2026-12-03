@@ -29,3 +29,4 @@ yarn-error.log*
 # planning docs (local only)
 task.md
 design.md
+tasks/
