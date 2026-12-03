@@ -1,4 +1,4 @@
-import { Building2, ExternalLink, Trash2 } from 'lucide-react'
+import { Building2, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import { STATUSES, type Application, type Status } from '../api'
 import { statusTone } from '../lib/status'
 import { avatarTone } from '../lib/avatar'
@@ -6,10 +6,11 @@ import { avatarTone } from '../lib/avatar'
 type Props = {
   app: Application
   onStatus: (id: string, status: Status) => void
+  onEdit: (app: Application) => void
   onDelete: (id: string) => void
 }
 
-export function ApplicationCard({ app, onStatus, onDelete }: Props) {
+export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
   const tone = statusTone[app.status]
   const avatar = avatarTone(app.company)
 
@@ -33,14 +34,24 @@ export function ApplicationCard({ app, onStatus, onDelete }: Props) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onDelete(app.id)}
-          aria-label={`Hapus ${app.role} di ${app.company}`}
-          className="shrink-0 rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-rejected-surface hover:text-rejected focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-        >
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <div className="flex shrink-0 items-center gap-0.5 transition-opacity duration-150 focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+          <button
+            type="button"
+            onClick={() => onEdit(app)}
+            aria-label={`Edit ${app.role} di ${app.company}`}
+            className="rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-surface-muted hover:text-ink-secondary"
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(app.id)}
+            aria-label={`Hapus ${app.role} di ${app.company}`}
+            className="rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-rejected-surface hover:text-rejected"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {app.notes && (

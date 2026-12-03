@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive'
 type Size = 'default' | 'small'
 
 const base =
@@ -12,6 +12,7 @@ const variants: Record<Variant, string> = {
     'bg-surface text-ink-secondary border border-line-strong hover:bg-surface-muted',
   ghost: 'text-ink-muted hover:bg-surface-muted hover:text-ink-secondary',
   danger: 'text-ink-muted hover:bg-rejected-surface hover:text-rejected',
+  destructive: 'bg-rejected text-white hover:bg-rejected/90',
 }
 
 const sizes: Record<Size, string> = {

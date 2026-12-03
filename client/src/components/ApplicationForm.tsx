@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { STATUSES, type NewApplication, type Status } from '../api'
+import {
+  STATUSES,
+  type Application,
+  type NewApplication,
+  type Status,
+  type UpdateApplication,
+} from '../api'
 import { statusTone } from '../lib/status'
 import { Button } from './ui/Button'
 import { Field } from './ui/Field'
@@ -8,11 +14,12 @@ import { Input, Select, Textarea } from './ui/Input'
 
 type Props = {
   open: boolean
+  initialValue?: Application | null
   onClose: () => void
-  onSubmit: (body: NewApplication) => Promise<void>
+  onSubmit: (body: NewApplication | UpdateApplication) => Promise<void>
 }
 
-type Errors = { company?: string; role?: string; link?: string }
+type Errors = { company?: string; role?: string; link?: string; appliedAt?: string }
 
 function isValidHttpUrl(value: string): boolean {
   try {
@@ -23,13 +30,37 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
-export function ApplicationForm({ open, onClose, onSubmit }: Props) {
+function toDateInputValue(dateLike: string | Date): string {
+  const d = typeof dateLike === 'string' ? new Date(dateLike) : dateLike
+  if (Number.isNaN(d.getTime())) return ''
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+function toLocalNoonIso(dateStr: string): string | undefined {
+  const parts = dateStr.split('-').map(Number)
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return undefined
+  const [y, m, day] = parts
+  if (!y || !m || !day) return undefined
+  const localNoon = new Date(y, m - 1, day, 12, 0, 0)
+  return Number.isNaN(localNoon.getTime()) ? undefined : localNoon.toISOString()
+}
+
+export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props) {
+  const isEdit = Boolean(initialValue)
+  const [defaultDate] = useState(() =>
+    initialValue ? toDateInputValue(initialValue.appliedAt) : toDateInputValue(new Date()),
+  )
+
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [company, setCompany] = useState('')
-  const [role, setRole] = useState('')
-  const [status, setStatus] = useState<Status>('APPLIED')
-  const [link, setLink] = useState('')
-  const [notes, setNotes] = useState('')
+  const [company, setCompany] = useState(initialValue?.company ?? '')
+  const [role, setRole] = useState(initialValue?.role ?? '')
+  const [status, setStatus] = useState<Status>(initialValue?.status ?? 'APPLIED')
+  const [appliedAt, setAppliedAt] = useState(defaultDate)
+  const [link, setLink] = useState(initialValue?.link ?? '')
+  const [notes, setNotes] = useState(initialValue?.notes ?? '')
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -42,27 +73,11 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
     if (!open && dialog.open) dialog.close()
   }, [open])
 
-  function reset() {
-    setCompany('')
-    setRole('')
-    setStatus('APPLIED')
-    setLink('')
-    setNotes('')
-    setErrors({})
-    setFormError('')
-    setBusy(false)
-  }
-
-  function handleDialogClose() {
-    reset()
-    onClose()
-  }
-
   function requestClose() {
     if (dialogRef.current?.open) {
       dialogRef.current.close()
     } else {
-      handleDialogClose()
+      onClose()
     }
   }
 
@@ -72,15 +87,20 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
     const trimmedCompany = company.trim()
     const trimmedRole = role.trim()
     const trimmedLink = link.trim()
+    const trimmedNotes = notes.trim()
+    const parsedDate = appliedAt ? toLocalNoonIso(appliedAt) : undefined
 
     const next: Errors = {}
     if (!trimmedCompany) next.company = 'Nama perusahaan wajib diisi.'
     if (!trimmedRole) next.role = 'Posisi wajib diisi.'
+    if (!parsedDate) next.appliedAt = 'Tanggal lamar tidak valid.'
     if (trimmedLink && !isValidHttpUrl(trimmedLink)) {
       next.link = 'Link harus berupa URL http:// atau https:// yang valid.'
     }
     setErrors(next)
     if (Object.keys(next).length > 0) return
+
+    const dateChanged = appliedAt !== defaultDate
 
     setBusy(true)
     setFormError('')
@@ -89,8 +109,9 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
         company: trimmedCompany,
         role: trimmedRole,
         status,
-        link: trimmedLink || undefined,
-        notes: notes.trim() || undefined,
+        appliedAt: dateChanged ? parsedDate : undefined,
+        link: isEdit ? trimmedLink || null : trimmedLink || undefined,
+        notes: isEdit ? trimmedNotes || null : trimmedNotes || undefined,
       })
       requestClose()
     } catch (err) {
@@ -103,7 +124,7 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
   return (
     <dialog
       ref={dialogRef}
-      onClose={handleDialogClose}
+      onClose={onClose}
       onClick={(e) => {
         // Clicking the backdrop (the dialog element itself) dismisses.
         if (e.target === dialogRef.current) requestClose()
@@ -114,7 +135,7 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="flex items-start justify-between gap-4">
           <h2 id="application-form-title" className="text-[18px] font-semibold leading-7 text-ink">
-            Lamaran baru
+            {isEdit ? 'Edit lamaran' : 'Lamaran baru'}
           </h2>
           <button
             type="button"
@@ -162,17 +183,37 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
           )}
         </Field>
 
-        <Field label="Status">
-          {({ id }) => (
-            <Select id={id} value={status} onChange={(e) => setStatus(e.target.value as Status)}>
-              {STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {statusTone[value].label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Status">
+            {({ id }) => (
+              <Select id={id} value={status} onChange={(e) => setStatus(e.target.value as Status)}>
+                {STATUSES.map((value) => (
+                  <option key={value} value={value}>
+                    {statusTone[value].label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+
+          <Field label="Tanggal lamar" required error={errors.appliedAt}>
+            {({ id, describedBy }) => (
+              <Input
+                id={id}
+                type="date"
+                required
+                aria-required="true"
+                aria-describedby={describedBy}
+                invalid={Boolean(errors.appliedAt)}
+                value={appliedAt}
+                onChange={(e) => {
+                  setAppliedAt(e.target.value)
+                  if (errors.appliedAt) setErrors((prev) => ({ ...prev, appliedAt: undefined }))
+                }}
+              />
+            )}
+          </Field>
+        </div>
 
         <Field
           label="Link lowongan"
@@ -222,7 +263,7 @@ export function ApplicationForm({ open, onClose, onSubmit }: Props) {
             Batal
           </Button>
           <Button type="submit" disabled={busy} className="flex-1">
-            {busy ? 'Menyimpan…' : 'Simpan'}
+            {busy ? 'Menyimpan…' : isEdit ? 'Simpan perubahan' : 'Simpan'}
           </Button>
         </div>
       </form>

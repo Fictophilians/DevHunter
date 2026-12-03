@@ -20,6 +20,16 @@ export type NewApplication = {
   status?: Status
   link?: string
   notes?: string
+  appliedAt?: string
+}
+
+export type UpdateApplication = {
+  company?: string
+  role?: string
+  status?: Status
+  link?: string | null
+  notes?: string | null
+  appliedAt?: string
 }
 
 /**
@@ -51,7 +61,7 @@ export const api = {
     fetch(`${base}/api/applications`, { method: 'POST', headers: json, body: JSON.stringify(body) }).then(
       handle<Application>,
     ),
-  update: (id: string, body: Partial<NewApplication>) =>
+  update: (id: string, body: UpdateApplication) =>
     fetch(`${base}/api/applications/${id}`, {
       method: 'PATCH',
       headers: json,
