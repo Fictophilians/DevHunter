@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
-import { prisma } from "./db.js";
-import { applications } from "./applications.js";
+import { prisma } from "./db.ts";
+import { applications } from "./applications.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);

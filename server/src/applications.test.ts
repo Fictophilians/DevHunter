@@ -91,6 +91,27 @@ test("POST /api/applications creates valid application with 201", async () => {
   });
 });
 
+test("PATCH /api/applications/:id rejects invalid payload with 400 without calling repo", async () => {
+  let called = false;
+  await withServer(
+    {
+      update: async () => {
+        called = true;
+        return {};
+      },
+    },
+    async (base) => {
+      const res = await fetch(`${base}/api/applications/app-1`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ link: "javascript:alert(1)" }),
+      });
+      assert.equal(res.status, 400);
+      assert.equal(called, false);
+    },
+  );
+});
+
 test("PATCH /api/applications/:id forwards partial payload without injecting status", async () => {
   let receivedData: unknown;
   await withServer(
