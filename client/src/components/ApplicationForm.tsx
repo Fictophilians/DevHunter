@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import {
-  STATUSES,
-  type Application,
-  type NewApplication,
-  type Status,
-  type UpdateApplication,
-} from '../api'
+import { STATUSES, type Application, type NewApplication, type Status } from '../api'
 import { statusTone } from '../lib/status'
 import { Button } from './ui/Button'
 import { Field } from './ui/Field'
@@ -16,7 +10,7 @@ type Props = {
   open: boolean
   initialValue?: Application | null
   onClose: () => void
-  onSubmit: (body: NewApplication | UpdateApplication) => Promise<void>
+  onSubmit: (body: NewApplication) => Promise<void>
 }
 
 type Errors = { company?: string; role?: string; link?: string; appliedAt?: string }
@@ -40,12 +34,10 @@ function toDateInputValue(dateLike: string | Date): string {
 }
 
 function toLocalNoonIso(dateStr: string): string | undefined {
-  const parts = dateStr.split('-').map(Number)
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return undefined
-  const [y, m, day] = parts
+  const [y, m, day] = dateStr.split('-').map(Number)
   if (!y || !m || !day) return undefined
-  const localNoon = new Date(y, m - 1, day, 12, 0, 0)
-  return Number.isNaN(localNoon.getTime()) ? undefined : localNoon.toISOString()
+  const d = new Date(y, m - 1, day, 12)
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
 }
 
 export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props) {
@@ -73,12 +65,12 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  function clearError(field: keyof Errors) {
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }))
+  }
+
   function requestClose() {
-    if (dialogRef.current?.open) {
-      dialogRef.current.close()
-    } else {
-      onClose()
-    }
+    dialogRef.current?.close()
   }
 
   async function submit(event: React.FormEvent) {
@@ -100,8 +92,6 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
-    const dateChanged = appliedAt !== defaultDate
-
     setBusy(true)
     setFormError('')
     try {
@@ -109,9 +99,9 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
         company: trimmedCompany,
         role: trimmedRole,
         status,
-        appliedAt: dateChanged ? parsedDate : undefined,
-        link: isEdit ? trimmedLink || null : trimmedLink || undefined,
-        notes: isEdit ? trimmedNotes || null : trimmedNotes || undefined,
+        appliedAt: appliedAt !== defaultDate ? parsedDate : undefined,
+        link: trimmedLink || null,
+        notes: trimmedNotes || null,
       })
       requestClose()
     } catch (err) {
@@ -158,7 +148,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
               value={company}
               onChange={(e) => {
                 setCompany(e.target.value)
-                if (errors.company) setErrors((prev) => ({ ...prev, company: undefined }))
+                clearError('company')
               }}
               autoComplete="organization"
             />
@@ -176,7 +166,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
               value={role}
               onChange={(e) => {
                 setRole(e.target.value)
-                if (errors.role) setErrors((prev) => ({ ...prev, role: undefined }))
+                clearError('role')
               }}
               autoComplete="off"
             />
@@ -208,7 +198,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
                 value={appliedAt}
                 onChange={(e) => {
                   setAppliedAt(e.target.value)
-                  if (errors.appliedAt) setErrors((prev) => ({ ...prev, appliedAt: undefined }))
+                  clearError('appliedAt')
                 }}
               />
             )}
@@ -231,7 +221,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
               value={link}
               onChange={(e) => {
                 setLink(e.target.value)
-                if (errors.link) setErrors((prev) => ({ ...prev, link: undefined }))
+                clearError('link')
               }}
             />
           )}

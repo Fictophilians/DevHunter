@@ -1,12 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import {
-  api,
-  type Application,
-  type NewApplication,
-  type Status,
-  type UpdateApplication,
-} from './api'
+import { api, type Application, type NewApplication, type Status } from './api'
 import { ApplicationCard } from './components/ApplicationCard'
 import { ApplicationForm } from './components/ApplicationForm'
 import { Logo, LogoMark } from './components/Logo'
@@ -23,13 +17,17 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [loadFailed, setLoadFailed] = useState(false)
+  const [loadKey, setLoadKey] = useState(0)
   const [formState, setFormState] = useState<{
     open: boolean
     app: Application | null
     seq: number
   }>({ open: false, app: null, seq: 0 })
-  const [deleteTarget, setDeleteTarget] = useState<Application | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  const [deleteState, setDeleteState] = useState<{
+    target: Application | null
+    error: string
+    busy: boolean
+  }>({ target: null, error: '', busy: false })
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Status | 'ALL'>('ALL')
   const [sort, setSort] = useState<SortOrder>('newest')
@@ -53,41 +51,29 @@ export default function App() {
     return () => {
       active = false
     }
-  }, [])
+  }, [loadKey])
 
-  async function retryLoad() {
+  function retryLoad() {
     setLoading(true)
     setError('')
     setLoadFailed(false)
-    try {
-      const data = await api.list()
-      setApps(data)
-    } catch (e) {
-      setLoadFailed(true)
-      setError(e instanceof Error ? e.message : 'Gagal memuat daftar lamaran')
-    } finally {
-      setLoading(false)
-    }
+    setLoadKey((k) => k + 1)
   }
 
-  function openCreate() {
-    setFormState((prev) => ({ open: true, app: null, seq: prev.seq + 1 }))
-  }
-
-  function openEdit(app: Application) {
+  function openForm(app: Application | null = null) {
     setFormState((prev) => ({ open: true, app, seq: prev.seq + 1 }))
   }
 
-  async function saveApplication(body: NewApplication | UpdateApplication) {
+  async function saveApplication(body: NewApplication) {
     setError('')
     const target = formState.app
     if (target) {
-      const updated = await api.update(target.id, body as UpdateApplication)
+      const updated = await api.update(target.id, body)
       setApps((prev) => prev.map((a) => (a.id === target.id ? updated : a)))
       toast.success('Lamaran diperbarui')
       return
     }
-    const created = await api.create(body as NewApplication)
+    const created = await api.create(body)
     setApps((prev) => [created, ...prev])
     toast.success('Lamaran ditambahkan')
   }
@@ -110,45 +96,39 @@ export default function App() {
     }
   }
 
-  function requestDelete(id: string) {
-    const target = apps.find((a) => a.id === id)
-    if (target) setDeleteTarget(target)
-  }
-
   async function confirmDelete() {
-    if (!deleteTarget) return
-    setError('')
-    setDeleting(true)
+    const target = deleteState.target
+    if (!target) return
+
+    setDeleteState((prev) => ({ ...prev, error: '', busy: true }))
     try {
-      await api.remove(deleteTarget.id)
-      setApps((prev) => prev.filter((a) => a.id !== deleteTarget.id))
-      setDeleteTarget(null)
+      await api.remove(target.id)
+      setApps((prev) => prev.filter((a) => a.id !== target.id))
+      setDeleteState({ target: null, error: '', busy: false })
       toast.success('Lamaran dihapus')
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Gagal menghapus lamaran'
-      setError(message)
-      toast.error(message)
-    } finally {
-      setDeleting(false)
+      setDeleteState((prev) => ({ ...prev, error: message, busy: false }))
     }
   }
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const filtered = apps.filter(
-      (a) =>
-        (filter === 'ALL' || a.status === filter) &&
-        (!q || a.company.toLowerCase().includes(q) || a.role.toLowerCase().includes(q)),
-    )
-    return [...filtered].sort((a, b) => {
-      if (sort === 'company') {
-        const cmp = a.company.localeCompare(b.company, 'id', { sensitivity: 'base' })
-        if (cmp !== 0) return cmp
-      }
-      const timeA = new Date(a.appliedAt).getTime()
-      const timeB = new Date(b.appliedAt).getTime()
-      return sort === 'oldest' ? timeA - timeB : timeB - timeA
-    })
+    return apps
+      .filter(
+        (a) =>
+          (filter === 'ALL' || a.status === filter) &&
+          (!q || a.company.toLowerCase().includes(q) || a.role.toLowerCase().includes(q)),
+      )
+      .sort((a, b) => {
+        if (sort === 'company') {
+          const cmp = a.company.localeCompare(b.company, 'id', { sensitivity: 'base' })
+          if (cmp !== 0) return cmp
+        }
+        const timeA = new Date(a.appliedAt).getTime()
+        const timeB = new Date(b.appliedAt).getTime()
+        return sort === 'oldest' ? timeA - timeB : timeB - timeA
+      })
   }, [apps, query, filter, sort])
 
   const counts = useMemo<Record<Status | 'ALL', number>>(() => {
@@ -170,7 +150,7 @@ export default function App() {
       <header className="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
           <Logo />
-          <Button type="button" onClick={openCreate}>
+          <Button type="button" onClick={() => openForm()}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah lamaran
           </Button>
@@ -202,7 +182,7 @@ export default function App() {
           >
             <span>{error}</span>
             {loadFailed && (
-              <Button type="button" variant="secondary" size="small" onClick={() => void retryLoad()}>
+              <Button type="button" variant="secondary" size="small" onClick={retryLoad}>
                 Coba lagi
               </Button>
             )}
@@ -240,7 +220,7 @@ export default function App() {
                 : 'Tidak ada lamaran yang cocok dengan filter ini.'}
             </p>
             {apps.length === 0 ? (
-              <Button type="button" onClick={openCreate} className="mt-5">
+              <Button type="button" onClick={() => openForm()} className="mt-5">
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Tambah lamaran pertama
               </Button>
@@ -266,8 +246,8 @@ export default function App() {
                 key={app.id}
                 app={app}
                 onStatus={setStatus}
-                onEdit={openEdit}
-                onDelete={requestDelete}
+                onEdit={openForm}
+                onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
               />
             ))}
           </div>
@@ -282,16 +262,17 @@ export default function App() {
         onSubmit={saveApplication}
       />
       <ConfirmDialog
-        open={Boolean(deleteTarget)}
+        open={Boolean(deleteState.target)}
         title="Hapus lamaran?"
         description={
-          deleteTarget
-            ? `Lamaran ${deleteTarget.role} di ${deleteTarget.company} akan dihapus permanen.`
+          deleteState.target
+            ? `Lamaran ${deleteState.target.role} di ${deleteState.target.company} akan dihapus permanen.`
             : ''
         }
-        busy={deleting}
+        error={deleteState.error}
+        busy={deleteState.busy}
         onConfirm={confirmDelete}
-        onCancel={() => setDeleteTarget(null)}
+        onCancel={() => setDeleteState({ target: null, error: '', busy: false })}
       />
       <Toaster toasts={toast.toasts} onDismiss={toast.dismiss} />
     </div>

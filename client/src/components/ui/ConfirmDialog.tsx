@@ -7,6 +7,7 @@ type Props = {
   description: string
   confirmLabel?: string
   cancelLabel?: string
+  error?: string
   busy?: boolean
   onConfirm: () => void | Promise<void>
   onCancel: () => void
@@ -18,6 +19,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = 'Hapus',
   cancelLabel = 'Batal',
+  error,
   busy = false,
   onConfirm,
   onCancel,
@@ -34,24 +36,14 @@ export function ConfirmDialog({
   }, [open])
 
   function requestCancel() {
-    if (busy) return
-    if (dialogRef.current?.open) {
-      dialogRef.current.close()
-    } else {
-      onCancel()
-    }
+    if (!busy) dialogRef.current?.close()
   }
 
   return (
     <dialog
       ref={dialogRef}
       onCancel={(e) => {
-        if (busy) {
-          e.preventDefault()
-          return
-        }
-        e.preventDefault()
-        requestCancel()
+        if (busy) e.preventDefault()
       }}
       onClose={onCancel}
       onClick={(e) => {
@@ -67,6 +59,14 @@ export function ConfirmDialog({
       <p id={descId} className="mt-2 text-sm leading-relaxed text-ink-secondary">
         {description}
       </p>
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 rounded-[var(--radius-control)] bg-rejected-surface px-3 py-2 text-[13px] text-rejected"
+        >
+          {error}
+        </p>
+      )}
       <div className="mt-6 flex gap-2">
         <Button
           type="button"

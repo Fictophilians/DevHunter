@@ -3,11 +3,13 @@ import { STATUSES, type Application, type Status } from '../api'
 import { statusTone } from '../lib/status'
 import { avatarTone } from '../lib/avatar'
 
+const dateFormatter = new Intl.DateTimeFormat('id-ID')
+
 type Props = {
   app: Application
   onStatus: (id: string, status: Status) => void
   onEdit: (app: Application) => void
-  onDelete: (id: string) => void
+  onDelete: (app: Application) => void
 }
 
 export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
@@ -30,7 +32,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
             <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{app.company}</span>
             <span aria-hidden="true">·</span>
-            <time dateTime={app.appliedAt}>{new Date(app.appliedAt).toLocaleDateString('id-ID')}</time>
+            <time dateTime={app.appliedAt}>{dateFormatter.format(new Date(app.appliedAt))}</time>
           </p>
         </div>
 
@@ -45,7 +47,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => onDelete(app.id)}
+            onClick={() => onDelete(app)}
             aria-label={`Hapus ${app.role} di ${app.company}`}
             className="rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-rejected-surface hover:text-rejected"
           >

@@ -18,19 +18,12 @@ export type NewApplication = {
   company: string
   role: string
   status?: Status
-  link?: string
-  notes?: string
-  appliedAt?: string
-}
-
-export type UpdateApplication = {
-  company?: string
-  role?: string
-  status?: Status
   link?: string | null
   notes?: string | null
   appliedAt?: string
 }
+
+export type UpdateApplication = Partial<NewApplication>
 
 /**
  * Empty in dev (Vite proxies /api to :4000). Set VITE_API_URL on the static
