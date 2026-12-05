@@ -16,3 +16,5 @@ services:
         sync: false
       - key: CLIENT_ORIGIN
         sync: false
+      - key: API_KEY
+        sync: false

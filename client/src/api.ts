@@ -33,6 +33,10 @@ const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 const json = { 'Content-Type': 'application/json' }
 
+/** Sent on every request when VITE_API_KEY is configured. */
+const apiKey = import.meta.env.VITE_API_KEY ?? ''
+const auth: Record<string, string> = apiKey ? { 'x-api-key': apiKey } : {}
+
 async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.text()
@@ -49,17 +53,19 @@ async function handle<T>(res: Response): Promise<T> {
 }
 
 export const api = {
-  list: () => fetch(`${base}/api/applications`).then(handle<Application[]>),
+  list: () => fetch(`${base}/api/applications`, { headers: auth }).then(handle<Application[]>),
   create: (body: NewApplication) =>
-    fetch(`${base}/api/applications`, { method: 'POST', headers: json, body: JSON.stringify(body) }).then(
-      handle<Application>,
-    ),
+    fetch(`${base}/api/applications`, {
+      method: 'POST',
+      headers: { ...json, ...auth },
+      body: JSON.stringify(body),
+    }).then(handle<Application>),
   update: (id: string, body: UpdateApplication) =>
     fetch(`${base}/api/applications/${id}`, {
       method: 'PATCH',
-      headers: json,
+      headers: { ...json, ...auth },
       body: JSON.stringify(body),
     }).then(handle<Application>),
   remove: (id: string) =>
-    fetch(`${base}/api/applications/${id}`, { method: 'DELETE' }).then(handle<void>),
+    fetch(`${base}/api/applications/${id}`, { method: 'DELETE', headers: auth }).then(handle<void>),
 }

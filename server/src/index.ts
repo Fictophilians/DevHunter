@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { prisma } from "./db.ts";
 import { applications } from "./applications.ts";
+import { apiKeyGate } from "./auth.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
@@ -14,6 +15,7 @@ const origins = (process.env.CLIENT_ORIGIN ?? "http://localhost:5173")
 
 app.use(cors({ origin: origins }));
 app.use(express.json());
+app.use("/api", apiKeyGate(process.env.API_KEY));
 
 app.get("/api/health", async (_req, res) => {
   try {
