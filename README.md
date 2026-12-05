@@ -54,6 +54,7 @@ npm install
 
 ```bash
 cp server/.env.example server/.env
+cp client/.env.example client/.env
 ```
 
 | Variable | Purpose |
@@ -62,7 +63,9 @@ cp server/.env.example server/.env
 | `DATABASE_URL` | Runtime PostgreSQL connection. On Supabase use the pooler host, port `6543`, with `?pgbouncer=true&connection_limit=1` |
 | `DIRECT_URL` | Direct connection for `prisma migrate`. On Supabase use port `5432` |
 | `CLIENT_ORIGIN` | Comma-separated allowed browser origins |
+| `API_KEY` | Shared secret checked via `x-api-key` on every `/api/*` route except `/api/health` |
 | `VITE_API_URL` | Client-side API base URL. Empty in dev (proxy); set it on the static host |
+| `VITE_API_KEY` | Client-side `x-api-key` header; must match `API_KEY` on the server |
 
 ### 3. Database
 
@@ -79,7 +82,7 @@ npm run dev
 - Client: [http://localhost:5173](http://localhost:5173)
 - API health: [http://localhost:4000/api/health](http://localhost:4000/api/health)
 
-Run one side only with `npm run dev:client` / `npm run dev:server`.
+Run one side only with `npm run dev:client` / `npm run dev:server`. Run server tests with `npm test -w server`.
 
 ---
 
@@ -88,7 +91,7 @@ Run one side only with `npm run dev:client` / `npm run dev:server`.
 **API → Render** (`render.yaml` in the repo root)
 
 1. Create a Render Blueprint from this repository.
-2. Fill in `DATABASE_URL`, `DIRECT_URL`, and `CLIENT_ORIGIN` (the Vercel URL) when prompted.
+2. Fill in `DATABASE_URL`, `DIRECT_URL`, `CLIENT_ORIGIN` (the Vercel URL), and `API_KEY` when prompted.
 3. Run `npm run db:deploy -w server` once against the Supabase direct URL, or use a Render pre-deploy command.
 
 **Database → Supabase**
@@ -101,5 +104,13 @@ Run one side only with `npm run dev:client` / `npm run dev:server`.
 - Root directory: `client`
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variable: `VITE_API_URL=https://<your-render-service>.onrender.com`
+- Environment variables:
+  - `VITE_API_URL=https://<your-render-service>.onrender.com`
+  - `VITE_API_KEY=<same value as API_KEY>`
+
+---
+
+## License
+
+[MIT](LICENSE)
 
