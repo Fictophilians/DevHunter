@@ -3,9 +3,10 @@ services:
     name: devhunter-api
     runtime: node
     plan: free
-    rootDir: server
-    buildCommand: npm install --include=dev && npm run build
-    startCommand: npm start
+    # Build from the repo root: this is an npm workspace with a single
+    # package-lock.json, so `npm ci` is the only reproducible install.
+    buildCommand: npm ci --include=dev && npm run build -w server
+    startCommand: npm start -w server
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION

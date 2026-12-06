@@ -88,25 +88,50 @@ Run one side only with `npm run dev:client` / `npm run dev:server`. Run server t
 
 ## Deployment
 
-**API → Render** (`render.yaml` in the repo root)
+Order matters: the database must exist before the API boots, and the API URL must exist
+before the client can point at it. `CLIENT_ORIGIN` is filled last, once Vercel gives you a URL.
 
-1. Create a Render Blueprint from this repository.
-2. Fill in `DATABASE_URL`, `DIRECT_URL`, `CLIENT_ORIGIN` (the Vercel URL), and `API_KEY` when prompted.
-3. Run `npm run db:deploy -w server` once against the Supabase direct URL, or use a Render pre-deploy command.
+### 1. Database → Supabase
 
-**Database → Supabase**
+Create a project, then copy both connection strings from *Project Settings → Database*:
 
-- Copy both connection strings from *Project Settings → Database*.
-- Runtime URL uses the pooler (port `6543`); migrations use the direct URL (port `5432`).
+| Variable | Host | Port | Extra |
+|---|---|---|---|
+| `DATABASE_URL` | pooler | `6543` | append `?pgbouncer=true&connection_limit=1` |
+| `DIRECT_URL` | direct | `5432` | used only by `prisma migrate` |
 
-**Client → Vercel**
+Put them in `server/.env`, then apply the schema:
+
+```bash
+npm run db:deploy -w server
+```
+
+Never use `prisma migrate dev` against a hosted database — it may reset data.
+
+### 2. API → Render
+
+`render.yaml` in the repo root is a Blueprint: *New → Blueprint* and select this repository.
+Render reads the build and start commands from the file. Fill in when prompted:
+
+- `DATABASE_URL`, `DIRECT_URL` — from step 1
+- `API_KEY` — generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+- `CLIENT_ORIGIN` — leave as `http://localhost:5173` for now; update in step 4
+
+Verify: `GET https://<service>.onrender.com/api/health` returns `{"ok":true,"db":"up"}`.
+
+### 3. Client → Vercel
 
 - Root directory: `client`
-- Build command: `npm run build`
+- Framework preset: Vite
 - Output directory: `dist`
 - Environment variables:
-  - `VITE_API_URL=https://<your-render-service>.onrender.com`
+  - `VITE_API_URL=https://<service>.onrender.com`
   - `VITE_API_KEY=<same value as API_KEY>`
+
+### 4. Close the CORS loop
+
+Set `CLIENT_ORIGIN` on Render to the Vercel URL, then redeploy the API. CORS only allows
+origins listed there, so the client will fail until this is done.
 
 ---
 
