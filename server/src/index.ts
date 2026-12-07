@@ -10,13 +10,48 @@ import { createAuthRouter } from "./routes/auth.ts";
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
 
-// Comma-separated allowlist. Dev default covers the Vite server.
-const origins = (process.env.CLIENT_ORIGIN ?? "http://localhost:5173")
-  .split(",")
-  .map((value) => value.trim())
-  .filter(Boolean);
+// Trust Vercel / reverse-proxy headers so req.ip works for login rate limiting.
+app.set("trust proxy", 1);
 
-app.use(cors({ origin: origins, credentials: true }));
+function resolveAllowedOrigins(): string[] {
+  const configured = (process.env.CLIENT_ORIGIN ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  const vercelHosts = [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+    .filter((value): value is string => Boolean(value))
+    .map((host) => `https://${host}`);
+
+  if (configured.length > 0) {
+    return [...configured, ...vercelHosts];
+  }
+  return process.env.VERCEL ? vercelHosts : ["http://localhost:5173", ...vercelHosts];
+}
+
+const origins = resolveAllowedOrigins();
+if (origins.length > 0) {
+  app.use(cors({ origin: origins, credentials: true }));
+}
+
+let seedPromise: Promise<void> | null = null;
+function ensureAdminOnce(): Promise<void> {
+  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+    return Promise.resolve();
+  }
+  if (!seedPromise) {
+    seedPromise = ensureAdminUser().catch((err) => {
+      seedPromise = null;
+      throw err;
+    });
+  }
+  return seedPromise;
+}
+
 app.use(express.json());
 app.use("/api", requireSession());
 
@@ -29,7 +64,14 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-app.use("/api/auth", createAuthRouter());
+app.use(
+  "/api/auth",
+  async (_req, _res, next) => {
+    await ensureAdminOnce();
+    next();
+  },
+  createAuthRouter(),
+);
 app.use("/api/applications", applications);
 
 app.use("/api", (_req, res) => {
@@ -43,7 +85,11 @@ async function start() {
   app.listen(port, () => console.log(`API on http://localhost:${port}`));
 }
 
-start().catch((err) => {
-  console.error("Failed to start server:", err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  start().catch((err) => {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  });
+}
+
+export default app;

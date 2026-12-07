@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import { prisma } from "../config/db.ts";
 import { verifyPassword } from "../lib/password.ts";
@@ -12,6 +12,7 @@ import {
   SESSION_TTL_MS,
   type PublicUser,
 } from "../middleware/auth.ts";
+import { createRateLimiter } from "../middleware/rateLimit.ts";
 
 const loginSchema = z.object({
   username: z.string().trim().min(1).max(64),
@@ -35,10 +36,14 @@ export const defaultAuthRepo: AuthRouterRepo = {
 export function createAuthRouter(
   repo: AuthRouterRepo = defaultAuthRepo,
   isProd = process.env.NODE_ENV === "production",
+  loginRateLimiter: RequestHandler = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+  }),
 ) {
   const router = Router();
 
-  router.post("/login", async (req, res) => {
+  router.post("/login", loginRateLimiter, async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Username dan password wajib diisi" });

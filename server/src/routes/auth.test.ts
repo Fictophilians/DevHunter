@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import express from "express";
 import { ensureAdminUser, hashPassword, verifyPassword, type UserSeedRepo } from "../lib/password.ts";
 import { hashToken, readCookie, requireSession, type AuthSession, type SessionRepo } from "../middleware/auth.ts";
+import { createRateLimiter } from "../middleware/rateLimit.ts";
 import { createAuthRouter, type AuthRouterRepo, type AuthUser } from "./auth.ts";
 
 function makeMemoryRepo(initialUsers: AuthUser[] = []) {
@@ -40,12 +41,13 @@ async function withServer(
   repo: AuthRouterRepo & SessionRepo,
   isProd: boolean,
   fn: (baseUrl: string) => Promise<void>,
+  loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 }),
 ) {
   const app = express();
   app.use(express.json());
   app.use("/api", requireSession(repo, isProd));
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
-  app.use("/api/auth", createAuthRouter(repo, isProd));
+  app.use("/api/auth", createAuthRouter(repo, isProd, loginLimiter));
   app.get("/api/applications", (_req, res) => res.json([]));
 
   const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
@@ -197,4 +199,42 @@ test("requireSession leaves /api/health open and rejects missing or expired sess
     assert.equal(expired.status, 401);
     assert.equal(sessions.size, 0);
   });
+});
+
+test("POST /api/auth/login rate limits repeated attempts before password verification", async () => {
+  const passwordHash = await hashPassword("correct-pw");
+  let userLookups = 0;
+  const { repo } = makeMemoryRepo([{ id: "u1", username: "admin", passwordHash }]);
+  const countedRepo: AuthRouterRepo & SessionRepo = {
+    ...repo,
+    findUserByUsername: async (username) => {
+      userLookups += 1;
+      return repo.findUserByUsername(username);
+    },
+  };
+  const strictLimiter = createRateLimiter({ windowMs: 60_000, max: 2 });
+
+  await withServer(
+    countedRepo,
+    false,
+    async (base) => {
+      for (let i = 0; i < 2; i += 1) {
+        const res = await fetch(`${base}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "admin", password: "wrong" }),
+        });
+        assert.equal(res.status, 401);
+      }
+
+      const limited = await fetch(`${base}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "admin", password: "correct-pw" }),
+      });
+      assert.equal(limited.status, 429);
+      assert.equal(userLookups, 2);
+    },
+    strictLimiter,
+  );
 });
