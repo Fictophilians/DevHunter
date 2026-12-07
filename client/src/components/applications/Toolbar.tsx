@@ -1,8 +1,8 @@
 import { Search } from 'lucide-react'
-import { STATUSES, type Status } from '../api'
-import { Chip } from './ui/Chip'
-import { Select } from './ui/Input'
-import { statusTone } from '../lib/status'
+import { STATUSES, type Status } from '../../lib/api'
+import { Chip } from '../ui/Chip'
+import { Select } from '../ui/Input'
+import { statusTone } from '../../lib/status'
 
 export type SortOrder = 'newest' | 'oldest' | 'company'
 

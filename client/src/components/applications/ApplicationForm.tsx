@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { STATUSES, type Application, type NewApplication, type Status } from '../api'
-import { statusTone } from '../lib/status'
-import { Button } from './ui/Button'
-import { Field } from './ui/Field'
-import { Input, Select, Textarea } from './ui/Input'
+import { STATUSES, type Application, type NewApplication, type Status } from '../../lib/api'
+import { statusTone } from '../../lib/status'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
+import { Input, Select, Textarea } from '../ui/Input'
 
 type Props = {
   open: boolean

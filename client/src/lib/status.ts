@@ -1,4 +1,4 @@
-import type { Status } from '../api'
+import type { Status } from './api'
 
 /**
  * Status presentation. Colour is never the only signal — every pill also

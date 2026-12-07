@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import type { Toast, ToastKind } from '../components/Toast'
+import type { Toast, ToastKind } from '../components/ui/Toast'
 
 const DURATION = 3000
 

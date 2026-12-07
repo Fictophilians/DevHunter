@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BarChart3, ListChecks, Target } from 'lucide-react'
-import { Navbar } from '../components/Navbar'
+import { Navbar } from '../components/layout/Navbar'
 import { buttonClass } from '../lib/button'
 
 const features = [

@@ -1,7 +1,7 @@
 import { Building2, ExternalLink, Pencil, Trash2 } from 'lucide-react'
-import { STATUSES, type Application, type Status } from '../api'
-import { statusTone } from '../lib/status'
-import { avatarTone } from '../lib/avatar'
+import { STATUSES, type Application, type Status } from '../../lib/api'
+import { statusTone } from '../../lib/status'
+import { avatarTone } from '../../lib/avatar'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID')
 

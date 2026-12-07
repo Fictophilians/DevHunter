@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { LogOut } from 'lucide-react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { useAuth } from '../lib/auth'
-import { Logo } from './Logo'
-import { Button } from './ui/Button'
+import { useAuth } from '../../lib/auth'
+import { Logo } from '../ui/Logo'
+import { Button } from '../ui/Button'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `inline-flex h-8 items-center rounded-[var(--radius-control)] border px-2.5 text-[13px] transition-colors duration-150 ${
