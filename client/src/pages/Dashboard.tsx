@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { api, type Application } from '../lib/api'
 import { computeDashboardStats } from '../lib/analytics'
 import { avatarTone } from '../lib/avatar'
 import { buttonClass } from '../lib/button'
 import { statusTone } from '../lib/status'
+import { useApplications } from '../lib/useApplications'
 import { StatCard } from '../components/applications/StatCard'
 import { Sparkline } from '../components/charts/Sparkline'
 import { StatusFunnel } from '../components/charts/StatusFunnel'
@@ -18,35 +18,7 @@ const dateFmt = new Intl.DateTimeFormat('id-ID', {
 })
 
 export function Dashboard() {
-  const [apps, setApps] = useState<Application[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [loadKey, setLoadKey] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    api
-      .list()
-      .then((data) => {
-        if (active) setApps(data)
-      })
-      .catch((e: unknown) => {
-        if (active) setError(e instanceof Error ? e.message : 'Gagal memuat ringkasan')
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [loadKey])
-
-  function retryLoad() {
-    setLoading(true)
-    setError('')
-    setLoadKey((k) => k + 1)
-  }
-
+  const { apps, loading, error, retryLoad } = useApplications('Gagal memuat ringkasan')
   const stats = useMemo(() => computeDashboardStats(apps), [apps])
 
   return (
@@ -91,7 +63,7 @@ export function Dashboard() {
             <div className="h-64 animate-pulse rounded-[var(--radius-card)] border border-line bg-surface p-5" />
           </div>
         </div>
-      ) : (
+      ) : error && apps.length === 0 ? null : (
         <>
           <section aria-label="Metrik utama" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <StatCard label="Total lamaran" value={stats.total} tone="text-ink" />
@@ -137,7 +109,10 @@ export function Dashboard() {
                 {stats.recent.map((app) => {
                   const tone = statusTone[app.status]
                   return (
-                    <li key={app.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <li
+                      key={app.id}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
                       <div className="flex min-w-0 items-center gap-3">
                         <span
                           aria-hidden="true"

@@ -32,7 +32,7 @@ devhunter/
 │       │   ├── applications/ # Feature components (Card, Form, StatCard, Toolbar)
 │   │   │   ├── charts/     # Hand-crafted SVG charts (Sparkline, StatusFunnel)
 │       │   └── ui/         # Reusable primitives (Button, Chip, ConfirmDialog, Field, Input, Logo, Toast)
-│       ├── lib/            # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useToast.ts
+│       ├── lib/            # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useApplications.ts, useToast.ts
 │       └── pages/          # Route pages (Landing, Login, Applications, Dashboard)
 └── server/
     ├── docs/               # openapi.json (OpenAPI 3.0.3 spec)

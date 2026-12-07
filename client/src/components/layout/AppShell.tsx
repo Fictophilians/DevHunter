@@ -18,8 +18,10 @@ const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 const bottomLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors duration-150 ${
-    isActive ? 'font-semibold text-accent-ink' : 'font-medium text-ink-muted hover:text-ink'
+  `flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2 text-[11px] transition-colors duration-150 ${
+    isActive
+      ? 'border-accent bg-accent-subtle/60 font-semibold text-accent-ink'
+      : 'border-transparent font-medium text-ink-muted hover:text-ink'
   }`
 
 export function AppShell() {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { api, type Application, type NewApplication, type Status } from '../lib/api'
 import { ApplicationCard } from '../components/applications/ApplicationCard'
@@ -10,14 +10,11 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { LogoMark } from '../components/ui/Logo'
 import { Toaster } from '../components/ui/Toast'
 import { statusTone } from '../lib/status'
+import { useApplications } from '../lib/useApplications'
 import { useToast } from '../lib/useToast'
 
 export function Applications() {
-  const [apps, setApps] = useState<Application[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [loadFailed, setLoadFailed] = useState(false)
-  const [loadKey, setLoadKey] = useState(0)
+  const { apps, setApps, loading, error, setError, loadFailed, retryLoad } = useApplications()
   const [formState, setFormState] = useState<{
     open: boolean
     app: Application | null
@@ -32,33 +29,6 @@ export function Applications() {
   const [filter, setFilter] = useState<Status | 'ALL'>('ALL')
   const [sort, setSort] = useState<SortOrder>('newest')
   const toast = useToast()
-
-  useEffect(() => {
-    let active = true
-    api
-      .list()
-      .then((data) => {
-        if (active) setApps(data)
-      })
-      .catch((e: unknown) => {
-        if (!active) return
-        setLoadFailed(true)
-        setError(e instanceof Error ? e.message : 'Gagal memuat daftar lamaran')
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [loadKey])
-
-  function retryLoad() {
-    setLoading(true)
-    setError('')
-    setLoadFailed(false)
-    setLoadKey((k) => k + 1)
-  }
 
   function openForm(app: Application | null = null) {
     setFormState((prev) => ({ open: true, app, seq: prev.seq + 1 }))
@@ -213,7 +183,7 @@ export function Applications() {
             </div>
           ))}
         </div>
-      ) : visible.length === 0 ? (
+      ) : loadFailed ? null : visible.length === 0 ? (
         <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface/60 px-6 py-16 text-center">
           <LogoMark size={48} accent={false} className="mx-auto text-ink-muted" />
           <p className="mt-4 text-sm text-ink-secondary">

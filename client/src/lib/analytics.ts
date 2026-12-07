@@ -2,14 +2,12 @@ import type { Application, Status } from './api'
 import type { WeekBucket } from '../components/charts/Sparkline'
 
 const weekLabelFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' })
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 
-function startOfMondayWeek(date: Date): number {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  const day = d.getDay()
+function startOfMondayWeek(date: Date): Date {
+  const day = date.getDay()
   const diffToMonday = day === 0 ? -6 : 1 - day
-  d.setDate(d.getDate() + diffToMonday)
-  return d.getTime()
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + diffToMonday)
 }
 
 export function computeDashboardStats(apps: Application[], now = new Date()) {
@@ -28,16 +26,33 @@ export function computeDashboardStats(apps: Application[], now = new Date()) {
   const responded = counts.INTERVIEW + counts.OFFER
   const responseRate = total === 0 ? 0 : Math.round((responded / total) * 100)
 
-  const currentWeekStart = startOfMondayWeek(now)
-  const firstWeekStart = currentWeekStart - 7 * WEEK_MS
-  const weeks: WeekBucket[] = Array.from({ length: 8 }, (_, idx) => ({
-    label: weekLabelFmt.format(new Date(firstWeekStart + idx * WEEK_MS)),
-    count: 0,
-  }))
+  const currentMonday = startOfMondayWeek(now)
+  const firstMonday = new Date(
+    currentMonday.getFullYear(),
+    currentMonday.getMonth(),
+    currentMonday.getDate() - 7 * 7,
+  )
+  const firstMondayUtc = Date.UTC(
+    firstMonday.getFullYear(),
+    firstMonday.getMonth(),
+    firstMonday.getDate(),
+  )
+
+  const weeks: WeekBucket[] = Array.from({ length: 8 }, (_, idx) => {
+    const monday = new Date(
+      firstMonday.getFullYear(),
+      firstMonday.getMonth(),
+      firstMonday.getDate() + idx * 7,
+    )
+    return { label: weekLabelFmt.format(monday), count: 0 }
+  })
 
   for (const app of apps) {
-    const appWeekStart = startOfMondayWeek(new Date(app.appliedAt))
-    const idx = Math.round((appWeekStart - firstWeekStart) / WEEK_MS)
+    const parsed = new Date(app.appliedAt)
+    if (Number.isNaN(parsed.getTime())) continue
+    const monday = startOfMondayWeek(parsed)
+    const mondayUtc = Date.UTC(monday.getFullYear(), monday.getMonth(), monday.getDate())
+    const idx = Math.round((mondayUtc - firstMondayUtc) / (7 * DAY_MS))
     if (idx >= 0 && idx < weeks.length) {
       weeks[idx]!.count += 1
     }
