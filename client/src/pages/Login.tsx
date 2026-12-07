@@ -10,7 +10,8 @@ export function Login() {
   const { user, loading, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/app'
+  const rawFrom = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname
+  const from = rawFrom && rawFrom !== '/login' ? rawFrom : '/app'
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')

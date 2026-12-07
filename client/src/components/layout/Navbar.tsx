@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { LogOut } from 'lucide-react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
@@ -19,10 +19,16 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navbar({ actions }: { actions?: ReactNode }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
-    await logout()
-    navigate('/login', { replace: true })
+    setLoggingOut(true)
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   return (
@@ -49,6 +55,7 @@ export function Navbar({ actions }: { actions?: ReactNode }) {
                 type="button"
                 variant="ghost"
                 size="small"
+                disabled={loggingOut}
                 onClick={() => void handleLogout()}
                 aria-label="Keluar dari akun"
               >

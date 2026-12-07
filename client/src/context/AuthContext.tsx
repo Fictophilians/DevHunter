@@ -1,10 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { api, type User } from '../lib/api'
+import { api, setUnauthorizedHandler, type User } from '../lib/api'
 import { AuthContext } from '../lib/auth'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null))
+    return () => setUnauthorizedHandler(null)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -30,8 +35,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
-    await api.logout()
-    setUser(null)
+    try {
+      await api.logout()
+    } finally {
+      setUser(null)
+    }
   }
 
   return (

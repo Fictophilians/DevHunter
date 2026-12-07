@@ -31,15 +31,22 @@ export type NewApplication = {
 export type UpdateApplication = Partial<NewApplication>
 
 /**
- * Empty in dev (Vite proxies /api to :4000). Set VITE_API_URL on the static
- * host so the bundle talks to the deployed API instead.
+ * Empty in dev (Vite proxies /api to :4000). Set VITE_API_URL on a separate
+ * static host so the bundle talks to the deployed API instead.
  */
 const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
-const json = { 'Content-Type': 'application/json' }
+let onUnauthorized: (() => void) | null = null
 
-async function handle<T>(res: Response): Promise<T> {
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler
+}
+
+async function handle<T>(res: Response, notifyUnauthorized: boolean): Promise<T> {
   if (!res.ok) {
+    if (res.status === 401 && notifyUnauthorized) {
+      onUnauthorized?.()
+    }
     const body = await res.text()
     let message = `HTTP ${res.status}`
     try {
@@ -53,38 +60,30 @@ async function handle<T>(res: Response): Promise<T> {
   return res.status === 204 ? (undefined as T) : res.json()
 }
 
+function request<T>(path: string, init?: RequestInit, notifyUnauthorized = true): Promise<T> {
+  return fetch(`${base}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: init?.body ? { 'Content-Type': 'application/json', ...init.headers } : init?.headers,
+  }).then((res) => handle<T>(res, notifyUnauthorized))
+}
+
 export const api = {
-  me: () => fetch(`${base}/api/auth/me`, { credentials: 'include' }).then(handle<{ user: User }>),
+  me: () => request<{ user: User }>('/api/auth/me', undefined, false),
   login: (username: string, password: string) =>
-    fetch(`${base}/api/auth/login`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: json,
-      body: JSON.stringify({ username, password }),
-    }).then(handle<{ user: User }>),
-  logout: () =>
-    fetch(`${base}/api/auth/logout`, {
-      method: 'POST',
-      credentials: 'include',
-    }).then(handle<void>),
-  list: () => fetch(`${base}/api/applications`, { credentials: 'include' }).then(handle<Application[]>),
+    request<{ user: User }>(
+      '/api/auth/login',
+      { method: 'POST', body: JSON.stringify({ username, password }) },
+      false,
+    ),
+  logout: () => request<void>('/api/auth/logout', { method: 'POST' }, false),
+  list: () => request<Application[]>('/api/applications'),
   create: (body: NewApplication) =>
-    fetch(`${base}/api/applications`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: json,
-      body: JSON.stringify(body),
-    }).then(handle<Application>),
+    request<Application>('/api/applications', { method: 'POST', body: JSON.stringify(body) }),
   update: (id: string, body: UpdateApplication) =>
-    fetch(`${base}/api/applications/${id}`, {
+    request<Application>(`/api/applications/${id}`, {
       method: 'PATCH',
-      credentials: 'include',
-      headers: json,
       body: JSON.stringify(body),
-    }).then(handle<Application>),
-  remove: (id: string) =>
-    fetch(`${base}/api/applications/${id}`, {
-      method: 'DELETE',
-      credentials: 'include',
-    }).then(handle<void>),
+    }),
+  remove: (id: string) => request<void>(`/api/applications/${id}`, { method: 'DELETE' }),
 }
