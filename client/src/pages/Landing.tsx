@@ -21,37 +21,109 @@ const features = [
   },
 ]
 
+function HeroIllustration() {
+  return (
+    <svg
+      viewBox="0 0 360 280"
+      fill="none"
+      aria-hidden="true"
+      className="h-auto w-full max-w-[380px] text-ink"
+    >
+      {/* Viewfinder corners matching the "bidik" brand mark */}
+      <path
+        d="M28 16H14a8 8 0 0 0-8 8v14M332 16h14a8 8 0 0 1 8 8v14M28 264H14a8 8 0 0 1-8-8v-14M332 264h14a8 8 0 0 0 8-8v-14"
+        stroke="var(--color-line-strong)"
+        strokeWidth="2"
+        strokeLinecap="square"
+      />
+
+      {/* Card 1: Applied */}
+      <rect
+        x="32"
+        y="36"
+        width="296"
+        height="60"
+        rx="12"
+        fill="var(--color-surface)"
+        stroke="var(--color-line)"
+      />
+      <rect x="48" y="52" width="28" height="28" rx="8" fill="var(--color-applied-surface)" />
+      <rect x="88" y="54" width="112" height="10" rx="5" fill="var(--color-ink)" fillOpacity="0.85" />
+      <rect x="88" y="70" width="76" height="7" rx="3.5" fill="var(--color-ink-muted)" />
+      <rect x="242" y="55" width="70" height="22" rx="11" fill="var(--color-applied-surface)" />
+      <circle cx="255" cy="66" r="3" fill="var(--color-applied-dot)" />
+      <rect x="264" y="63" width="36" height="6" rx="3" fill="var(--color-applied)" />
+
+      {/* Card 2: Interview (highlighted target) */}
+      <rect
+        x="24"
+        y="108"
+        width="312"
+        height="66"
+        rx="12"
+        fill="var(--color-surface)"
+        stroke="var(--color-accent)"
+        strokeWidth="1.5"
+      />
+      <rect x="42" y="127" width="28" height="28" rx="8" fill="var(--color-accent-subtle)" />
+      <circle cx="56" cy="141" r="4" fill="var(--color-accent)" />
+      <rect x="82" y="129" width="124" height="10" rx="5" fill="var(--color-ink)" />
+      <rect x="82" y="146" width="84" height="7" rx="3.5" fill="var(--color-ink-muted)" />
+      <rect x="240" y="130" width="80" height="22" rx="11" fill="var(--color-interview-surface)" />
+      <circle cx="253" cy="141" r="3" fill="var(--color-interview-dot)" />
+      <rect x="262" y="138" width="46" height="6" rx="3" fill="var(--color-interview)" />
+
+      {/* Card 3: Offer */}
+      <rect
+        x="32"
+        y="186"
+        width="296"
+        height="60"
+        rx="12"
+        fill="var(--color-surface)"
+        stroke="var(--color-line)"
+      />
+      <rect x="48" y="202" width="28" height="28" rx="8" fill="var(--color-offer-surface)" />
+      <rect x="88" y="204" width="104" height="10" rx="5" fill="var(--color-ink)" fillOpacity="0.85" />
+      <rect x="88" y="220" width="68" height="7" rx="3.5" fill="var(--color-ink-muted)" />
+      <rect x="248" y="205" width="64" height="22" rx="11" fill="var(--color-offer-surface)" />
+      <circle cx="261" cy="216" r="3" fill="var(--color-offer-dot)" />
+      <rect x="270" y="213" width="30" height="6" rx="3" fill="var(--color-offer)" />
+    </svg>
+  )
+}
+
 export function Landing() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <Navbar
-        actions={
-          <Link to="/app" className={buttonClass('primary')}>
-            Buka dashboard
-          </Link>
-        }
-      />
+      <Navbar />
 
       <main>
-        <section className="mx-auto max-w-[1200px] px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
-          <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-accent">
-            Pelacak lamaran kerja developer
-          </p>
-          <h1 className="mt-4 max-w-[22ch] text-4xl font-bold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
-            Berhenti menebak lamaran mana yang masih hidup.
-          </h1>
-          <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary">
-            DevHunter mencatat setiap lamaran dan magang yang kamu kirim, lengkap dengan
-            statusnya. Saat rekruter menelepon, kamu tidak perlu menggali riwayat chat untuk
-            tahu kamu melamar posisi apa.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link to="/app" className={buttonClass('primary')}>
-              Mulai catat lamaran
-            </Link>
-            <a href="#fitur" className={buttonClass('secondary')}>
-              Lihat fiturnya
-            </a>
+        <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-accent">
+              Pelacak lamaran kerja developer
+            </p>
+            <h1 className="mt-4 max-w-[20ch] text-4xl font-bold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
+              Berhenti menebak lamaran mana yang masih hidup.
+            </h1>
+            <p className="mt-5 max-w-[56ch] text-base leading-relaxed text-ink-secondary">
+              DevHunter mencatat setiap lamaran dan magang yang kamu kirim, lengkap dengan
+              statusnya. Saat rekruter menelepon, kamu tidak perlu menggali riwayat chat untuk
+              tahu kamu melamar posisi apa.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to="/app" className={buttonClass('primary')}>
+                Mulai catat lamaran
+              </Link>
+              <a href="#fitur" className={buttonClass('secondary')}>
+                Lihat fiturnya
+              </a>
+            </div>
+          </div>
+
+          <div className="flex justify-center lg:col-span-5 lg:justify-end">
+            <HeroIllustration />
           </div>
         </section>
 

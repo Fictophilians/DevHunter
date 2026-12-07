@@ -152,7 +152,8 @@ export function Applications() {
         actions={
           <Button type="button" onClick={() => openForm()}>
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Tambah lamaran
+            <span className="hidden sm:inline">Tambah lamaran</span>
+            <span className="sm:hidden">Tambah</span>
           </Button>
         }
       />
