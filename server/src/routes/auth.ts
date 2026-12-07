@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../config/db.ts";
-import { burnPasswordWork, verifyPassword } from "../lib/password.ts";
+import { verifyPassword } from "../lib/password.ts";
 import {
   cookieOptions,
   defaultSessionRepo,
@@ -47,14 +47,8 @@ export function createAuthRouter(
 
     const { username, password } = parsed.data;
     const user = await repo.findUserByUsername(username);
-    if (!user) {
-      await burnPasswordWork(password);
-      res.status(401).json({ error: "Username atau password salah" });
-      return;
-    }
-
-    const valid = await verifyPassword(password, user.passwordHash);
-    if (!valid) {
+    const valid = await verifyPassword(password, user?.passwordHash);
+    if (!user || !valid) {
       res.status(401).json({ error: "Username atau password salah" });
       return;
     }

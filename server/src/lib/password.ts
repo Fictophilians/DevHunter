@@ -24,17 +24,25 @@ export async function hashPassword(password: string): Promise<string> {
   return `${salt}:${derived.toString("hex")}`;
 }
 
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [salt, hashHex] = stored.split(":");
-  if (!salt || !hashHex) return false;
-  const expected = Buffer.from(hashHex, "hex");
-  const derived = (await scrypt(password, salt, expected.length)) as Buffer;
-  return derived.length === expected.length && timingSafeEqual(derived, expected);
-}
+/**
+ * Verifies a password against a stored `salt:hash` string in constant work:
+ * missing or malformed hashes still run `scrypt` against a dummy salt so
+ * invalid usernames do not short-circuit noticeably faster.
+ */
+export async function verifyPassword(
+  password: string,
+  stored: string | undefined,
+): Promise<boolean> {
+  const [salt, hashHex] = stored?.split(":") ?? [];
+  const expected = hashHex ? Buffer.from(hashHex, "hex") : Buffer.alloc(0);
 
-/** Constant-work dummy scrypt so invalid usernames take similar time to real ones. */
-export async function burnPasswordWork(password: string): Promise<void> {
-  await scrypt(password, DUMMY_SALT, PASSWORD_KEY_LEN);
+  if (!salt || expected.length !== PASSWORD_KEY_LEN) {
+    await scrypt(password, DUMMY_SALT, PASSWORD_KEY_LEN);
+    return false;
+  }
+
+  const derived = (await scrypt(password, salt, PASSWORD_KEY_LEN)) as Buffer;
+  return timingSafeEqual(derived, expected);
 }
 
 export async function ensureAdminUser(

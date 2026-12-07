@@ -62,12 +62,27 @@ async function withServer(
   }
 }
 
-test("hashPassword and verifyPassword use salted scrypt", async () => {
+test("hashPassword and verifyPassword use salted scrypt and reject malformed hashes", async () => {
   const hash = await hashPassword("super-secret");
   assert.ok(hash.includes(":"));
   assert.notEqual(hash, "super-secret");
   assert.equal(await verifyPassword("super-secret", hash), true);
   assert.equal(await verifyPassword("wrong", hash), false);
+  assert.equal(await verifyPassword("super-secret", undefined), false);
+  assert.equal(await verifyPassword("super-secret", "salt:not-hex"), false);
+  assert.equal(await verifyPassword("super-secret", "salt:abcd"), false);
+});
+
+test("POST /api/auth/login rejects empty credentials with 400", async () => {
+  const { repo } = makeMemoryRepo();
+  await withServer(repo, false, async (base) => {
+    const res = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "   ", password: "" }),
+    });
+    assert.equal(res.status, 400);
+  });
 });
 
 test("readCookie extracts exact cookie name", () => {
