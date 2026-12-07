@@ -2,16 +2,59 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import express from "express";
-import { apiKeyGate } from "./auth.ts";
+import {
+  createAuthRouter,
+  ensureAdminUser,
+  hashPassword,
+  hashToken,
+  readCookie,
+  requireSession,
+  verifyPassword,
+  type AuthRepo,
+  type AuthSession,
+  type AuthUser,
+} from "./auth.ts";
+
+function makeMemoryRepo(initialUsers: AuthUser[] = []) {
+  const users = [...initialUsers];
+  const sessions = new Map<string, AuthSession>();
+
+  const repo: AuthRepo = {
+    findUserByUsername: async (username) =>
+      users.find((u) => u.username === username) ?? null,
+    createUser: async ({ username, passwordHash }) => {
+      const user: AuthUser = { id: `user-${users.length + 1}`, username, passwordHash };
+      users.push(user);
+      return user;
+    },
+    createSession: async ({ tokenHash, userId, expiresAt }) => {
+      const user = users.find((u) => u.id === userId);
+      if (!user) throw new Error("Missing user");
+      sessions.set(tokenHash, {
+        id: `sess-${sessions.size + 1}`,
+        expiresAt,
+        user: { id: user.id, username: user.username },
+      });
+    },
+    findSessionByTokenHash: async (tokenHash) => sessions.get(tokenHash) ?? null,
+    deleteSessionsByTokenHash: async (tokenHash) => {
+      sessions.delete(tokenHash);
+    },
+  };
+
+  return { repo, users, sessions };
+}
 
 async function withServer(
-  key: string | undefined,
+  repo: AuthRepo,
+  isProd: boolean,
   fn: (baseUrl: string) => Promise<void>,
 ) {
   const app = express();
-  // Mirrors index.ts: the gate mounts at /api, health is exempt.
-  app.use("/api", apiKeyGate(key));
+  app.use(express.json());
+  app.use("/api", requireSession(repo, isProd));
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
+  app.use("/api/auth", createAuthRouter(repo, isProd));
   app.get("/api/applications", (_req, res) => res.json([]));
 
   const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
@@ -28,43 +71,124 @@ async function withServer(
   }
 }
 
-const get = (url: string, key?: string) =>
-  fetch(url, { headers: key === undefined ? {} : { "x-api-key": key } });
+test("hashPassword and verifyPassword use salted scrypt", async () => {
+  const hash = await hashPassword("super-secret");
+  assert.ok(hash.includes(":"));
+  assert.notEqual(hash, "super-secret");
+  assert.equal(await verifyPassword("super-secret", hash), true);
+  assert.equal(await verifyPassword("wrong", hash), false);
+});
 
-test("rejects a request with no key", async () => {
-  await withServer("secret", async (base) => {
-    const res = await get(`${base}/api/applications`);
-    assert.equal(res.status, 401);
-    assert.deepEqual(await res.json(), { error: "Unauthorized" });
+test("readCookie extracts exact cookie name", () => {
+  assert.equal(readCookie("foo=1; dh_session=abc123; bar=2", "dh_session"), "abc123");
+  assert.equal(readCookie("other_dh_session=nope", "dh_session"), undefined);
+});
+
+test("ensureAdminUser seeds once and skips duplicates", async () => {
+  const { repo, users } = makeMemoryRepo();
+  await ensureAdminUser("admin", "pw123", repo);
+  await ensureAdminUser("admin", "pw123", repo);
+  assert.equal(users.length, 1);
+  assert.equal(await verifyPassword("pw123", users[0]!.passwordHash), true);
+});
+
+test("POST /api/auth/login sets HttpOnly cookie and grants access to protected routes", async () => {
+  const passwordHash = await hashPassword("correct-pw");
+  const { repo, sessions } = makeMemoryRepo([{ id: "u1", username: "admin", passwordHash }]);
+
+  await withServer(repo, false, async (base) => {
+    const loginRes = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "correct-pw" }),
+    });
+    assert.equal(loginRes.status, 200);
+    assert.deepEqual(await loginRes.json(), { user: { id: "u1", username: "admin" } });
+
+    const setCookie = loginRes.headers.get("set-cookie") ?? "";
+    assert.match(setCookie, /dh_session=[a-f0-9]{64}/);
+    assert.match(setCookie, /HttpOnly/i);
+    assert.match(setCookie, /SameSite=Lax/i);
+    assert.doesNotMatch(setCookie, /; Secure/i);
+
+    const cookiePair = setCookie.split(";")[0]!;
+    assert.equal(sessions.size, 1);
+
+    const meRes = await fetch(`${base}/api/auth/me`, { headers: { cookie: cookiePair } });
+    assert.equal(meRes.status, 200);
+    assert.deepEqual(await meRes.json(), { user: { id: "u1", username: "admin" } });
+
+    const appsRes = await fetch(`${base}/api/applications`, { headers: { cookie: cookiePair } });
+    assert.equal(appsRes.status, 200);
+
+    const logoutRes = await fetch(`${base}/api/auth/logout`, {
+      method: "POST",
+      headers: { cookie: cookiePair },
+    });
+    assert.equal(logoutRes.status, 204);
+    assert.equal(sessions.size, 0);
+
+    const afterLogout = await fetch(`${base}/api/applications`, { headers: { cookie: cookiePair } });
+    assert.equal(afterLogout.status, 401);
   });
 });
 
-test("rejects a wrong key", async () => {
-  await withServer("secret", async (base) => {
-    const res = await get(`${base}/api/applications`, "guess");
-    assert.equal(res.status, 401);
-  });
-});
+test("POST /api/auth/login sets Secure attribute in production", async () => {
+  const passwordHash = await hashPassword("correct-pw");
+  const { repo } = makeMemoryRepo([{ id: "u1", username: "admin", passwordHash }]);
 
-test("accepts the correct key", async () => {
-  await withServer("secret", async (base) => {
-    const res = await get(`${base}/api/applications`, "secret");
+  await withServer(repo, true, async (base) => {
+    const res = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "correct-pw" }),
+    });
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), []);
+    assert.match(res.headers.get("set-cookie") ?? "", /; Secure/i);
   });
 });
 
-test("leaves /api/health open without a key", async () => {
-  await withServer("secret", async (base) => {
-    const res = await get(`${base}/api/health`);
-    assert.equal(res.status, 200);
+test("POST /api/auth/login returns identical 401 for unknown user and wrong password", async () => {
+  const passwordHash = await hashPassword("correct-pw");
+  const { repo } = makeMemoryRepo([{ id: "u1", username: "admin", passwordHash }]);
+
+  await withServer(repo, false, async (base) => {
+    const wrongUser = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "nobody", password: "correct-pw" }),
+    });
+    const wrongPw = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "nope" }),
+    });
+    assert.equal(wrongUser.status, 401);
+    assert.equal(wrongPw.status, 401);
+    assert.deepEqual(await wrongUser.json(), await wrongPw.json());
   });
 });
 
-test("fails loudly when API_KEY is unset", async () => {
-  await withServer(undefined, async (base) => {
-    const res = await get(`${base}/api/applications`, "");
-    assert.equal(res.status, 500);
-    assert.deepEqual(await res.json(), { error: "API_KEY is not configured" });
+test("requireSession leaves /api/health open and rejects missing or expired sessions", async () => {
+  const { repo, sessions } = makeMemoryRepo([{ id: "u1", username: "admin", passwordHash: "x:y" }]);
+  const rawToken = "expired-token";
+  sessions.set(hashToken(rawToken), {
+    id: "s-expired",
+    expiresAt: new Date(Date.now() - 1000),
+    user: { id: "u1", username: "admin" },
+  });
+
+  await withServer(repo, false, async (base) => {
+    const health = await fetch(`${base}/api/health`);
+    assert.equal(health.status, 200);
+
+    const noCookie = await fetch(`${base}/api/applications`);
+    assert.equal(noCookie.status, 401);
+
+    const expired = await fetch(`${base}/api/applications`, {
+      headers: { cookie: `dh_session=${rawToken}` },
+    });
+    assert.equal(expired.status, 401);
+    assert.equal(sessions.size, 0);
   });
 });

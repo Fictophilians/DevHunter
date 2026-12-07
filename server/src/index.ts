@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import { prisma } from "./db.ts";
 import { applications } from "./applications.ts";
-import { apiKeyGate } from "./auth.ts";
+import { createAuthRouter, ensureAdminUser, requireSession } from "./auth.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
@@ -13,9 +13,9 @@ const origins = (process.env.CLIENT_ORIGIN ?? "http://localhost:5173")
   .map((value) => value.trim())
   .filter(Boolean);
 
-app.use(cors({ origin: origins }));
+app.use(cors({ origin: origins, credentials: true }));
 app.use(express.json());
-app.use("/api", apiKeyGate(process.env.API_KEY));
+app.use("/api", requireSession());
 
 app.get("/api/health", async (_req, res) => {
   try {
@@ -26,6 +26,7 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
+app.use("/api/auth", createAuthRouter());
 app.use("/api/applications", applications);
 
 app.use("/api", (_req, res) => {
@@ -42,4 +43,12 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
   res.status(500).json({ error: "Internal server error" });
 });
 
-app.listen(port, () => console.log(`API on http://localhost:${port}`));
+async function start() {
+  await ensureAdminUser();
+  app.listen(port, () => console.log(`API on http://localhost:${port}`));
+}
+
+start().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});

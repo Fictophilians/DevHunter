@@ -2,6 +2,11 @@ export type Status = 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED'
 
 export const STATUSES: Status[] = ['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED']
 
+export type User = {
+  id: string
+  username: string
+}
+
 export type Application = {
   id: string
   company: string
@@ -33,10 +38,6 @@ const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 const json = { 'Content-Type': 'application/json' }
 
-/** Sent on every request when VITE_API_KEY is configured. */
-const apiKey = import.meta.env.VITE_API_KEY ?? ''
-const auth: Record<string, string> = apiKey ? { 'x-api-key': apiKey } : {}
-
 async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.text()
@@ -53,19 +54,37 @@ async function handle<T>(res: Response): Promise<T> {
 }
 
 export const api = {
-  list: () => fetch(`${base}/api/applications`, { headers: auth }).then(handle<Application[]>),
+  me: () => fetch(`${base}/api/auth/me`, { credentials: 'include' }).then(handle<{ user: User }>),
+  login: (username: string, password: string) =>
+    fetch(`${base}/api/auth/login`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: json,
+      body: JSON.stringify({ username, password }),
+    }).then(handle<{ user: User }>),
+  logout: () =>
+    fetch(`${base}/api/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    }).then(handle<void>),
+  list: () => fetch(`${base}/api/applications`, { credentials: 'include' }).then(handle<Application[]>),
   create: (body: NewApplication) =>
     fetch(`${base}/api/applications`, {
       method: 'POST',
-      headers: { ...json, ...auth },
+      credentials: 'include',
+      headers: json,
       body: JSON.stringify(body),
     }).then(handle<Application>),
   update: (id: string, body: UpdateApplication) =>
     fetch(`${base}/api/applications/${id}`, {
       method: 'PATCH',
-      headers: { ...json, ...auth },
+      credentials: 'include',
+      headers: json,
       body: JSON.stringify(body),
     }).then(handle<Application>),
   remove: (id: string) =>
-    fetch(`${base}/api/applications/${id}`, { method: 'DELETE', headers: auth }).then(handle<void>),
+    fetch(`${base}/api/applications/${id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    }).then(handle<void>),
 }

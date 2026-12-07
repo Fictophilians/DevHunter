@@ -63,9 +63,9 @@ cp client/.env.example client/.env
 | `DATABASE_URL` | Runtime PostgreSQL connection. On Supabase use the pooler host, port `6543`, with `?pgbouncer=true&connection_limit=1` |
 | `DIRECT_URL` | Direct connection for `prisma migrate`. On Supabase use port `5432` |
 | `CLIENT_ORIGIN` | Comma-separated allowed browser origins |
-| `API_KEY` | Shared secret checked via `x-api-key` on every `/api/*` route except `/api/health` |
+| `ADMIN_USERNAME` | Initial account username seeded on startup |
+| `ADMIN_PASSWORD` | Initial account password seeded on startup |
 | `VITE_API_URL` | Client-side API base URL. Empty in dev (proxy); set it on the static host |
-| `VITE_API_KEY` | Client-side `x-api-key` header; must match `API_KEY` on the server |
 
 ### 3. Database
 
@@ -114,7 +114,7 @@ Never use `prisma migrate dev` against a hosted database — it may reset data.
 Render reads the build and start commands from the file. Fill in when prompted:
 
 - `DATABASE_URL`, `DIRECT_URL` — from step 1
-- `API_KEY` — generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+- `ADMIN_USERNAME`, `ADMIN_PASSWORD` — initial login account
 - `CLIENT_ORIGIN` — leave as `http://localhost:5173` for now; update in step 4
 
 Verify: `GET https://<service>.onrender.com/api/health` returns `{"ok":true,"db":"up"}`.
@@ -126,7 +126,6 @@ Verify: `GET https://<service>.onrender.com/api/health` returns `{"ok":true,"db"
 - Output directory: `dist`
 - Environment variables:
   - `VITE_API_URL=https://<service>.onrender.com`
-  - `VITE_API_KEY=<same value as API_KEY>`
 
 ### 4. Close the CORS loop
 
