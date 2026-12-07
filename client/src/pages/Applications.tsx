@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { api, type Application, type NewApplication, type Status } from './api'
-import { ApplicationCard } from './components/ApplicationCard'
-import { ApplicationForm } from './components/ApplicationForm'
-import { Logo, LogoMark } from './components/Logo'
-import { StatCard } from './components/StatCard'
-import { Toaster } from './components/Toast'
-import { Toolbar, type SortOrder } from './components/Toolbar'
-import { Button } from './components/ui/Button'
-import { ConfirmDialog } from './components/ui/ConfirmDialog'
-import { statusTone } from './lib/status'
-import { useToast } from './lib/useToast'
+import { api, type Application, type NewApplication, type Status } from '../api'
+import { ApplicationCard } from '../components/ApplicationCard'
+import { ApplicationForm } from '../components/ApplicationForm'
+import { LogoMark } from '../components/Logo'
+import { Navbar } from '../components/Navbar'
+import { StatCard } from '../components/StatCard'
+import { Toaster } from '../components/Toast'
+import { Toolbar, type SortOrder } from '../components/Toolbar'
+import { Button } from '../components/ui/Button'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { statusTone } from '../lib/status'
+import { useToast } from '../lib/useToast'
 
-export default function App() {
+export function Applications() {
   const [apps, setApps] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -147,15 +148,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
-          <Logo />
+      <Navbar
+        actions={
           <Button type="button" onClick={() => openForm()}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah lamaran
           </Button>
-        </div>
-      </header>
+        }
+      />
 
       <main className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:px-6">
         <section aria-label="Ringkasan lamaran" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
