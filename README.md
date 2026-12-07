@@ -2,38 +2,61 @@
 
 **DevHunter** is a fullstack web app for developers to track, organize, and monitor job and internship applications from one dashboard.
 
-Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, **Prisma ORM**, and **PostgreSQL**.
+Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, **Prisma ORM**, and **Supabase PostgreSQL**.
 
 ---
 
 ## Features
 
-- CRUD applications (company, role, status, link, notes)
-- Inline status updates: Applied / Interview / Offer / Rejected
-- Metric summary widgets and per-status filters
-- Live search by company or role
-- Skeleton loading, toast notifications, error recovery
-- Light-first design system with design tokens and a custom logo
+- Public landing page (`/`) and cookie-session auth (`/login`) with `scrypt` password hashing
+- Protected application dashboard (`/app`) with CRUD (company, role, status, applied date, link, notes)
+- Inline status updates (Applied / Interview / Offer / Rejected) with optimistic rollback
+- Metric summary widgets, real-time search, per-status filter chips, and sorting
+- Native `<dialog>` modals (create/edit & `ConfirmDialog`), skeleton loading, and toast notifications
+- Light-first design system with Tailwind v4 tokens and custom "bidik" brand mark
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** [Vite](https://vite.dev/) + [React](https://react.dev/) + TypeScript
+- **Frontend:** [Vite](https://vite.dev/) + [React](https://react.dev/) + [React Router](https://reactrouter.com/) + TypeScript
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
 - **Icons:** [Lucide React](https://lucide.dev/)
 - **Backend:** [Express](https://expressjs.com/) + TypeScript (`tsx`)
-- **Database & ORM:** PostgreSQL & [Prisma](https://www.prisma.io/)
+- **Database & ORM:** [Supabase](https://supabase.com/) PostgreSQL & [Prisma](https://www.prisma.io/)
 - **Validation:** [Zod](https://zod.dev/)
 
 ---
 
 ## Project Structure
 
-```
+```text
 devhunter/
-├── client/          # Vite + React SPA (:5173)
-└── server/          # Express API (:4000)
+├── .md/
+│   ├── PRD/PRD.md            # Product scope, flows, non-goals
+│   ├── DESIGN/design.md      # Visual tokens, components, brand mark
+│   └── DB/schema.md          # PostgreSQL schema & Supabase connection guide
+├── client/                   # Vite + React SPA (:5173)
+│   ├── public/logos/         # Brand mark SVGs
+│   └── src/
+│       ├── context/          # AuthContext
+│       ├── components/
+│       │   ├── layout/       # Navbar, RequireAuth
+│       │   ├── applications/ # ApplicationCard, ApplicationForm, StatCard, Toolbar
+│       │   └── ui/           # Button, Chip, ConfirmDialog, Field, Input, Logo, Toast
+│       ├── lib/              # api.ts, auth.ts, avatar.ts, button.ts, status.ts, useToast.ts
+│       └── pages/            # Landing, Login, Applications
+├── server/                   # Express API (:4000)
+│   ├── prisma/               # schema.prisma + SQL migrations
+│   └── src/
+│       ├── config/           # db.ts (Prisma singleton)
+│       ├── lib/              # password.ts (scrypt & admin seed)
+│       ├── middleware/       # auth.ts (requireSession), errorHandler.ts
+│       ├── routes/           # auth.ts, applications.ts (+ colocated tests)
+│       ├── schemas/          # application.ts (+ colocated tests)
+│       └── index.ts          # Express bootstrap
+├── CLAUDE.md                 # Project conventions & boundaries
+└── AGENTS.md                 # Shared agent rules
 ```
 
 Vite proxies `/api/*` to the Express server in development.
@@ -57,21 +80,25 @@ cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
+Never commit `.env` files — they are gitignored.
+
 | Variable | Purpose |
 |---|---|
 | `PORT` | API port (default `4000`) |
-| `DATABASE_URL` | Runtime PostgreSQL connection. On Supabase use the pooler host, port `6543`, with `?pgbouncer=true&connection_limit=1` |
-| `DIRECT_URL` | Direct connection for `prisma migrate`. On Supabase use port `5432` |
-| `CLIENT_ORIGIN` | Comma-separated allowed browser origins |
+| `DATABASE_URL` | Runtime PostgreSQL URL (Supabase pooler `:6543` with `?pgbouncer=true&connection_limit=1`, or local Postgres) |
+| `DIRECT_URL` | Direct PostgreSQL URL for `prisma migrate` (Supabase direct `:5432`, or same as `DATABASE_URL` locally) |
+| `CLIENT_ORIGIN` | Comma-separated allowed browser origins (`http://localhost:5173`) |
 | `ADMIN_USERNAME` | Initial account username seeded on startup |
 | `ADMIN_PASSWORD` | Initial account password seeded on startup |
-| `VITE_API_URL` | Client-side API base URL. Empty in dev (proxy); set it on the static host |
+| `VITE_API_URL` | Client-side API base URL. Leave empty in dev (uses Vite proxy) |
 
-### 3. Database
+### 3. Database (Supabase or local PostgreSQL)
 
 ```bash
-npm run db:deploy -w server    # prisma migrate deploy
+npm run db:deploy -w server    # applies migrations using DIRECT_URL
 ```
+
+Never run `prisma migrate reset` against a hosted Supabase database.
 
 ### 4. Run both apps
 
@@ -82,59 +109,18 @@ npm run dev
 - Client: [http://localhost:5173](http://localhost:5173)
 - API health: [http://localhost:4000/api/health](http://localhost:4000/api/health)
 
-Run one side only with `npm run dev:client` / `npm run dev:server`. Run server tests with `npm test -w server`.
-
----
-
-## Deployment
-
-Order matters: the database must exist before the API boots, and the API URL must exist
-before the client can point at it. `CLIENT_ORIGIN` is filled last, once Vercel gives you a URL.
-
-### 1. Database → Supabase
-
-Create a project, then copy both connection strings from *Project Settings → Database*:
-
-| Variable | Host | Port | Extra |
-|---|---|---|---|
-| `DATABASE_URL` | pooler | `6543` | append `?pgbouncer=true&connection_limit=1` |
-| `DIRECT_URL` | direct | `5432` | used only by `prisma migrate` |
-
-Put them in `server/.env`, then apply the schema:
+### Useful Scripts
 
 ```bash
-npm run db:deploy -w server
+npm run dev:client       # Vite client only
+npm run dev:server       # Express API only
+npm test -w server       # Server unit & route tests (node:test)
+npm run lint             # oxlint (client) + tsc --noEmit (server)
+npm run build            # Typecheck + production bundle
 ```
-
-Never use `prisma migrate dev` against a hosted database — it may reset data.
-
-### 2. API → Render
-
-`render.yaml` in the repo root is a Blueprint: *New → Blueprint* and select this repository.
-Render reads the build and start commands from the file. Fill in when prompted:
-
-- `DATABASE_URL`, `DIRECT_URL` — from step 1
-- `ADMIN_USERNAME`, `ADMIN_PASSWORD` — initial login account
-- `CLIENT_ORIGIN` — leave as `http://localhost:5173` for now; update in step 4
-
-Verify: `GET https://<service>.onrender.com/api/health` returns `{"ok":true,"db":"up"}`.
-
-### 3. Client → Vercel
-
-- Root directory: `client`
-- Framework preset: Vite
-- Output directory: `dist`
-- Environment variables:
-  - `VITE_API_URL=https://<service>.onrender.com`
-
-### 4. Close the CORS loop
-
-Set `CLIENT_ORIGIN` on Render to the Vercel URL, then redeploy the API. CORS only allows
-origins listed there, so the client will fail until this is done.
 
 ---
 
 ## License
 
 [MIT](LICENSE)
-

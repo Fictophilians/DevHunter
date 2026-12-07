@@ -27,6 +27,6 @@ yarn-error.log*
 *.tsbuildinfo
 
 # planning docs (local only)
-task.md
-design.md
-tasks/
+/task.md
+/design.md
+/tasks/
