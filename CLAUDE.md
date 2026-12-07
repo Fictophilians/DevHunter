@@ -23,13 +23,16 @@ devhunter/
 │   ├── PRD/PRD.md          # Product scope, persona, non-goals
 │   ├── DESIGN/design.md    # Visual tokens, components, logo spec
 │   └── DB/schema.md        # PostgreSQL schema & Supabase connection guide
+├── api/
+│   └── index.mjs           # Vercel serverless entrypoint importing server/dist/index.js
+├── vercel.json             # Same-origin root Vercel build & rewrite config
 ├── client/
 │   ├── public/logos/       # Brand SVGs (logo.svg, logo-mono.svg)
 │   └── src/
 │       ├── context/        # AuthContext (session state + login/logout)
 │       ├── components/
 │       │   ├── layout/     # Navbar, RequireAuth, AppShell
-│       │   ├── applications/ # Feature components (Card, Form, StatCard, Toolbar)
+│       │   ├── applications/ # Feature components (Card, Form, StatCard, StatusBadge, Toolbar)
 │   │   │   ├── charts/     # Hand-crafted SVG charts (Sparkline, StatusFunnel)
 │       │   └── ui/         # Reusable primitives (Button, Chip, ConfirmDialog, Field, Input, Logo, Toast)
 │       ├── lib/            # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useApplications.ts, useToast.ts
@@ -37,20 +40,21 @@ devhunter/
 └── server/
     ├── docs/               # openapi.json (OpenAPI 3.0.3 spec)
     ├── prisma/             # schema.prisma + SQL migrations
+    ├── tsconfig.build.json # Emits server/dist/*.js for Vercel serverless deployment
     └── src/
-        ├── config/         # db.ts (Prisma singleton)
+        ├── config/         # db.ts (Prisma globalThis singleton)
         ├── lib/            # password.ts (scrypt hashing & admin seed)
-        ├── middleware/     # auth.ts (requireSession), errorHandler.ts
+        ├── middleware/     # auth.ts (requireSession), errorHandler.ts, rateLimit.ts
         ├── routes/         # auth.ts, applications.ts (+ colocated *.test.ts)
         ├── schemas/        # application.ts (+ colocated *.test.ts)
-        └── index.ts        # Express bootstrap
+        └── index.ts        # Express bootstrap + default app export
 ```
 
 ## Code Conventions
 - Functional React components with hooks; named exports only for pages/components (`oxlint` `react/only-export-components` enabled — keep hooks/contexts separate from component files when needed).
 - All client colors and shadows flow through Tailwind v4 `@theme` tokens in `client/src/index.css` — never introduce raw `bg-slate-*` or un-tokenized hex values.
 - Use native `<dialog>` + `showModal()` for modals and confirmations (`ApplicationForm`, `ConfirmDialog`) so focus trap, `Esc`, and `::backdrop` work natively.
-- Server uses `.ts` relative import extensions (`server/tsconfig.json` has `allowImportingTsExtensions: true` + `noEmit: true`) so `tsc`, `tsx`, and Node 24 `node --test` share one import convention.
+- Server uses `.ts` relative import extensions (`server/tsconfig.json` has `rewriteRelativeImportExtensions: true` + `noEmit: true` for `lint`/`test`/`tsx`, while `server/tsconfig.build.json` emits ESM `.js` to `server/dist/`).
 - Colocate server tests next to the module they test (`*.test.ts`). Inject lightweight repo dependencies (`ApplicationRepo`, `AuthRepo`) so route/middleware tests run fast without a live DB.
 - Keep `applicationUpdateSchema` free of `.default(...)` so partial `PATCH` payloads never overwrite omitted fields.
 

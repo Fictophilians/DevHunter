@@ -10,13 +10,15 @@ import { createAuthRouter } from "./routes/auth.ts";
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
 
-// Trust Vercel / reverse-proxy headers so req.ip works for login rate limiting.
-app.set("trust proxy", 1);
+// Only trust reverse-proxy headers when explicitly configured or deployed on Vercel.
+if (process.env.VERCEL || process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY || 1));
+}
 
 function resolveAllowedOrigins(): string[] {
   const configured = (process.env.CLIENT_ORIGIN ?? "")
     .split(",")
-    .map((value) => value.trim())
+    .map((value) => value.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
   const vercelHosts = [
@@ -25,30 +27,27 @@ function resolveAllowedOrigins(): string[] {
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
   ]
     .filter((value): value is string => Boolean(value))
-    .map((host) => `https://${host}`);
+    .map((host) => `https://${host.replace(/\/$/, "")}`);
 
-  if (configured.length > 0) {
-    return [...configured, ...vercelHosts];
-  }
-  return process.env.VERCEL ? vercelHosts : ["http://localhost:5173", ...vercelHosts];
+  const base = configured.length > 0 ? configured : process.env.VERCEL ? [] : ["http://localhost:5173"];
+  return [...new Set([...base, ...vercelHosts])];
 }
 
 const origins = resolveAllowedOrigins();
-if (origins.length > 0) {
-  app.use(cors({ origin: origins, credentials: true }));
-}
+app.use(
+  cors({
+    origin: origins.length > 0 ? origins : false,
+    credentials: true,
+    exposedHeaders: ["Retry-After"],
+  }),
+);
 
 let seedPromise: Promise<void> | null = null;
 function ensureAdminOnce(): Promise<void> {
-  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
-    return Promise.resolve();
-  }
-  if (!seedPromise) {
-    seedPromise = ensureAdminUser().catch((err) => {
-      seedPromise = null;
-      throw err;
-    });
-  }
+  seedPromise ??= ensureAdminUser().catch((err) => {
+    seedPromise = null;
+    throw err;
+  });
   return seedPromise;
 }
 
@@ -64,14 +63,11 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-app.use(
-  "/api/auth",
-  async (_req, _res, next) => {
-    await ensureAdminOnce();
-    next();
-  },
-  createAuthRouter(),
-);
+app.post("/api/auth/login", async (_req, _res, next) => {
+  await ensureAdminOnce();
+  next();
+});
+app.use("/api/auth", createAuthRouter());
 app.use("/api/applications", applications);
 
 app.use("/api", (_req, res) => {
@@ -81,7 +77,7 @@ app.use("/api", (_req, res) => {
 app.use(errorHandler);
 
 async function start() {
-  await ensureAdminUser();
+  await ensureAdminOnce();
   app.listen(port, () => console.log(`API on http://localhost:${port}`));
 }
 

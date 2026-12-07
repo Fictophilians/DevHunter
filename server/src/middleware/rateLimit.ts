@@ -3,6 +3,7 @@ import type { Request, RequestHandler } from "express";
 export type RateLimitOptions = {
   windowMs: number;
   max: number;
+  maxBuckets?: number;
   message?: string;
   keyGenerator?: (req: Request) => string;
   now?: () => number;
@@ -13,15 +14,17 @@ type Bucket = {
   resetAt: number;
 };
 
-const MAX_BUCKETS = 1000;
+const DEFAULT_MAX_BUCKETS = 1000;
 
 /**
- * Lightweight in-memory fixed-window rate limiter to protect CPU-heavy endpoints
- * (such as scrypt login verification) on serverless instances.
+ * Lightweight per-instance fixed-window rate limiter for CPU-heavy endpoints
+ * (such as scrypt login verification). Bounds memory and fails closed if full
+ * after pruning expired buckets so rotating keys cannot flush active blocks.
  */
 export function createRateLimiter({
   windowMs,
   max,
+  maxBuckets = DEFAULT_MAX_BUCKETS,
   message = "Terlalu banyak percobaan login. Coba lagi beberapa menit lagi.",
   keyGenerator = (req) => req.ip || req.socket.remoteAddress || "unknown",
   now = Date.now,
@@ -42,15 +45,17 @@ export function createRateLimiter({
     const existing = buckets.get(key);
 
     if (!existing || existing.resetAt <= currentTime) {
-      if (buckets.size >= MAX_BUCKETS) {
+      if (existing) buckets.delete(key);
+
+      if (buckets.size >= maxBuckets) {
         pruneExpired(currentTime);
       }
-      if (buckets.size >= MAX_BUCKETS) {
-        const oldestKey = buckets.keys().next().value;
-        if (oldestKey !== undefined) {
-          buckets.delete(oldestKey);
-        }
+      if (buckets.size >= maxBuckets) {
+        res.setHeader("Retry-After", String(Math.max(1, Math.ceil(windowMs / 1000))));
+        res.status(429).json({ error: message });
+        return;
       }
+
       buckets.set(key, { count: 1, resetAt: currentTime + windowMs });
       next();
       return;

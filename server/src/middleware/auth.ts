@@ -48,6 +48,8 @@ export function readCookie(header: string | undefined, name: string): string | u
   return undefined;
 }
 
+export const IS_PRODUCTION = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+
 export function cookieOptions(isProd: boolean) {
   return {
     httpOnly: true,
@@ -61,7 +63,7 @@ const PUBLIC_PATHS = new Set(["/health", "/auth/login", "/auth/logout"]);
 
 export function requireSession(
   repo: SessionRepo = defaultSessionRepo,
-  isProd = process.env.NODE_ENV === "production",
+  isProd = IS_PRODUCTION,
 ): RequestHandler {
   return async (req, res, next) => {
     if (PUBLIC_PATHS.has(req.path)) {

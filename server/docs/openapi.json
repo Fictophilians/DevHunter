@@ -158,6 +158,21 @@
                 "example": { "error": "Username atau password salah" }
               }
             }
+          },
+          "429": {
+            "description": "Too many login attempts (per-instance rate limit exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": { "type": "integer" },
+                "description": "Seconds until the rate-limit window resets"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Terlalu banyak percobaan login. Coba lagi beberapa menit lagi." }
+              }
+            }
           }
         }
       }

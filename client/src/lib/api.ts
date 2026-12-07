@@ -31,10 +31,22 @@ export type NewApplication = {
 export type UpdateApplication = Partial<NewApplication>
 
 /**
- * Empty in dev (Vite proxies /api to :4000). Set VITE_API_URL on a separate
- * static host so the bundle talks to the deployed API instead.
+ * Empty in dev (Vite proxies /api to :4000) and on same-origin deploys (Vercel).
+ * Separate-origin hosts must share the same site (SameSite=Lax session cookie).
  */
 const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly retryAfterSeconds?: number
+
+  constructor(message: string, status: number, retryAfterSeconds?: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.retryAfterSeconds = retryAfterSeconds
+  }
+}
 
 let onUnauthorized: (() => void) | null = null
 
@@ -51,11 +63,19 @@ async function handle<T>(res: Response, notifyUnauthorized: boolean): Promise<T>
     let message = `HTTP ${res.status}`
     try {
       const parsed = JSON.parse(body)
-      if (typeof parsed?.error === 'string') message = parsed.error
+      if (typeof parsed?.error === 'string') {
+        message = parsed.error
+      } else if (res.status === 400 && parsed?.error) {
+        message = 'Data yang dikirim tidak valid.'
+      }
     } catch {
       // non-JSON body, keep the status-based message
     }
-    throw new Error(message)
+    const rawRetry = res.headers.get('retry-after')
+    const parsedRetry = rawRetry ? Number.parseInt(rawRetry, 10) : Number.NaN
+    const retryAfterSeconds =
+      Number.isFinite(parsedRetry) && parsedRetry > 0 ? parsedRetry : undefined
+    throw new ApiError(message, res.status, retryAfterSeconds)
   }
   return res.status === 204 ? (undefined as T) : res.json()
 }

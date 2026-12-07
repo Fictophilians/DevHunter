@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom'
 import { computeDashboardStats } from '../lib/analytics'
 import { avatarTone } from '../lib/avatar'
 import { buttonClass } from '../lib/button'
-import { statusTone } from '../lib/status'
 import { useApplications } from '../lib/useApplications'
 import { StatCard } from '../components/applications/StatCard'
+import { StatusBadge } from '../components/applications/StatusBadge'
 import { Sparkline } from '../components/charts/Sparkline'
 import { StatusFunnel } from '../components/charts/StatusFunnel'
 import { Button } from '../components/ui/Button'
@@ -18,7 +18,7 @@ const dateFmt = new Intl.DateTimeFormat('id-ID', {
 })
 
 export function Dashboard() {
-  const { apps, loading, error, retryLoad } = useApplications('Gagal memuat ringkasan')
+  const { apps, loading, error, loadFailed, retryLoad } = useApplications('Gagal memuat ringkasan')
   const stats = useMemo(() => computeDashboardStats(apps), [apps])
 
   return (
@@ -63,7 +63,7 @@ export function Dashboard() {
             <div className="h-64 animate-pulse rounded-[var(--radius-card)] border border-line bg-surface p-5" />
           </div>
         </div>
-      ) : error && apps.length === 0 ? null : (
+      ) : loadFailed ? null : (
         <>
           <section aria-label="Metrik utama" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <StatCard label="Total lamaran" value={stats.total} tone="text-ink" />
@@ -106,36 +106,28 @@ export function Dashboard() {
               </p>
             ) : (
               <ul className="divide-y divide-line">
-                {stats.recent.map((app) => {
-                  const tone = statusTone[app.status]
-                  return (
-                    <li
-                      key={app.id}
-                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-xs font-semibold ${avatarTone(app.company)}`}
-                        >
-                          {app.company.charAt(0).toUpperCase()}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-ink">{app.role}</p>
-                          <p className="truncate text-xs text-ink-muted">
-                            {app.company} · {dateFmt.format(new Date(app.appliedAt))}
-                          </p>
-                        </div>
-                      </div>
+                {stats.recent.map((app) => (
+                  <li
+                    key={app.id}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${tone.surface} ${tone.text} ${tone.border}`}
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-xs font-semibold ${avatarTone(app.company)}`}
                       >
-                        <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
-                        {tone.label}
+                        {app.company.charAt(0).toUpperCase()}
                       </span>
-                    </li>
-                  )
-                })}
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink">{app.role}</p>
+                        <p className="truncate text-xs text-ink-muted">
+                          {app.company} · {dateFmt.format(new Date(app.appliedAt))}
+                        </p>
+                      </div>
+                    </div>
+                    <StatusBadge status={app.status} className="py-0.5" />
+                  </li>
+                ))}
               </ul>
             )}
           </section>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { ApiError } from '../lib/api'
 import { Logo } from '../components/ui/Logo'
 import { Button } from '../components/ui/Button'
 import { Field } from '../components/ui/Field'
@@ -39,7 +40,13 @@ export function Login() {
       await login(trimmedUser, password)
       navigate(from, { replace: true })
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Gagal masuk.')
+      if (err instanceof ApiError && err.status === 429 && err.retryAfterSeconds) {
+        const mins = Math.ceil(err.retryAfterSeconds / 60)
+        const waitLabel = err.retryAfterSeconds >= 60 ? `${mins} menit` : `${err.retryAfterSeconds} detik`
+        setFormError(`Terlalu banyak percobaan login. Coba lagi dalam ${waitLabel}.`)
+      } else {
+        setFormError(err instanceof Error ? err.message : 'Gagal masuk.')
+      }
     } finally {
       setBusy(false)
     }

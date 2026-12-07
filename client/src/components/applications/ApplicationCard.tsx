@@ -2,6 +2,7 @@ import { Building2, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import { STATUSES, type Application, type Status } from '../../lib/api'
 import { statusTone } from '../../lib/status'
 import { avatarTone } from '../../lib/avatar'
+import { StatusBadge } from './StatusBadge'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID')
 
@@ -13,7 +14,6 @@ type Props = {
 }
 
 export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
-  const tone = statusTone[app.status]
   const avatar = avatarTone(app.company)
 
   return (
@@ -61,12 +61,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
       )}
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium ${tone.surface} ${tone.text} ${tone.border}`}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
-          {tone.label}
-        </span>
+        <StatusBadge status={app.status} />
 
         <label className="sr-only" htmlFor={`status-${app.id}`}>
           Ubah status {app.role}

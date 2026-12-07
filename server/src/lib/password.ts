@@ -1,5 +1,6 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../config/db.ts";
 
 const scrypt = promisify(scryptCb);
@@ -58,5 +59,13 @@ export async function ensureAdminUser(
   const existing = await repo.findUserByUsername(cleanUser);
   if (existing) return;
   const passwordHash = await hashPassword(password);
-  await repo.createUser({ username: cleanUser, passwordHash });
+  try {
+    await repo.createUser({ username: cleanUser, passwordHash });
+  } catch (err) {
+    // Concurrent cold starts may race to seed the same admin user.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      return;
+    }
+    throw err;
+  }
 }

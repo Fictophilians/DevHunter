@@ -7,6 +7,7 @@ import {
   cookieOptions,
   defaultSessionRepo,
   hashToken,
+  IS_PRODUCTION,
   readCookie,
   SESSION_COOKIE,
   SESSION_TTL_MS,
@@ -35,7 +36,7 @@ export const defaultAuthRepo: AuthRouterRepo = {
 
 export function createAuthRouter(
   repo: AuthRouterRepo = defaultAuthRepo,
-  isProd = process.env.NODE_ENV === "production",
+  isProd = IS_PRODUCTION,
   loginRateLimiter: RequestHandler = createRateLimiter({
     windowMs: 15 * 60 * 1000,
     max: 10,

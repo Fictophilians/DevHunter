@@ -63,3 +63,49 @@ test("createRateLimiter allows up to max requests, returns 429 after limit, and 
     assert.equal(reset.status, 200);
   });
 });
+
+test("createRateLimiter fails closed when maxBuckets is saturated and recovers after expiry", async () => {
+  let time = 1_000_000;
+  const limiter = createRateLimiter({
+    windowMs: 60_000,
+    max: 1,
+    maxBuckets: 2,
+    now: () => time,
+  });
+
+  await withLimiter(limiter, async (base) => {
+    const ip1 = await fetch(`${base}/login`, {
+      method: "POST",
+      headers: { "X-Forwarded-For": "198.51.100.1" },
+    });
+    const ip2 = await fetch(`${base}/login`, {
+      method: "POST",
+      headers: { "X-Forwarded-For": "198.51.100.2" },
+    });
+    assert.equal(ip1.status, 200);
+    assert.equal(ip2.status, 200);
+
+    // A 3rd distinct IP cannot evict active blocked buckets; fails closed with 429.
+    const ip3 = await fetch(`${base}/login`, {
+      method: "POST",
+      headers: { "X-Forwarded-For": "198.51.100.3" },
+    });
+    assert.equal(ip3.status, 429);
+    assert.equal(ip3.headers.get("retry-after"), "60");
+
+    // Existing blocked IP remains blocked (not evicted).
+    const ip1Again = await fetch(`${base}/login`, {
+      method: "POST",
+      headers: { "X-Forwarded-For": "198.51.100.1" },
+    });
+    assert.equal(ip1Again.status, 429);
+
+    // Once window expires, pruning frees capacity for new keys.
+    time += 60_001;
+    const ip3AfterExpiry = await fetch(`${base}/login`, {
+      method: "POST",
+      headers: { "X-Forwarded-For": "198.51.100.3" },
+    });
+    assert.equal(ip3AfterExpiry.status, 200);
+  });
+});

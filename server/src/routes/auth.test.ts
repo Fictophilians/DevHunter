@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import express from "express";
+import { Prisma } from "@prisma/client";
 import { ensureAdminUser, hashPassword, verifyPassword, type UserSeedRepo } from "../lib/password.ts";
 import { hashToken, readCookie, requireSession, type AuthSession, type SessionRepo } from "../middleware/auth.ts";
 import { createRateLimiter } from "../middleware/rateLimit.ts";
@@ -98,6 +99,19 @@ test("ensureAdminUser seeds once and skips duplicates", async () => {
   await ensureAdminUser("admin", "pw123", repo);
   assert.equal(users.length, 1);
   assert.equal(await verifyPassword("pw123", users[0]!.passwordHash), true);
+});
+
+test("ensureAdminUser ignores P2002 unique violation from concurrent cold starts", async () => {
+  const racingRepo: UserSeedRepo = {
+    findUserByUsername: async () => null,
+    createUser: async () => {
+      throw new Prisma.PrismaClientKnownRequestError("Unique constraint", {
+        code: "P2002",
+        clientVersion: "6.19.3",
+      });
+    },
+  };
+  await ensureAdminUser("admin", "pw123", racingRepo);
 });
 
 test("POST /api/auth/login sets HttpOnly cookie and grants access to protected routes", async () => {
