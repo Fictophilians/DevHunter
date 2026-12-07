@@ -5,7 +5,6 @@ import { ApplicationCard } from '../components/applications/ApplicationCard'
 import { ApplicationForm } from '../components/applications/ApplicationForm'
 import { StatCard } from '../components/applications/StatCard'
 import { Toolbar, type SortOrder } from '../components/applications/Toolbar'
-import { Navbar } from '../components/layout/Navbar'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { LogoMark } from '../components/ui/Logo'
@@ -147,113 +146,114 @@ export function Applications() {
   }, [apps])
 
   return (
-    <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white">
-      <Navbar
-        actions={
-          <Button type="button" onClick={() => openForm()}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Tambah lamaran</span>
-            <span className="sm:hidden">Tambah</span>
-          </Button>
-        }
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink">Daftar Lamaran</h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Catat, perbarui status, dan pantau semua lamaran kerjamu.
+          </p>
+        </div>
+        <Button type="button" onClick={() => openForm()}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Tambah lamaran
+        </Button>
+      </div>
+
+      <section aria-label="Ringkasan lamaran" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <StatCard label="Total" value={counts.ALL} tone="text-ink" />
+        <StatCard label="Interview" value={counts.INTERVIEW} tone="text-interview" />
+        <StatCard label="Offer" value={counts.OFFER} tone="text-offer" />
+        <StatCard label="Rejected" value={counts.REJECTED} tone="text-rejected" />
+      </section>
+
+      <Toolbar
+        query={query}
+        onQuery={setQuery}
+        filter={filter}
+        onFilter={setFilter}
+        sort={sort}
+        onSort={setSort}
+        counts={counts}
       />
 
-      <main className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:px-6">
-        <section aria-label="Ringkasan lamaran" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard label="Total" value={counts.ALL} tone="text-ink" />
-          <StatCard label="Interview" value={counts.INTERVIEW} tone="text-interview" />
-          <StatCard label="Offer" value={counts.OFFER} tone="text-offer" />
-          <StatCard label="Rejected" value={counts.REJECTED} tone="text-rejected" />
-        </section>
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-rejected/30 bg-rejected-surface px-4 py-3 text-sm text-rejected"
+        >
+          <span>{error}</span>
+          {loadFailed && (
+            <Button type="button" variant="secondary" size="small" onClick={retryLoad}>
+              Coba lagi
+            </Button>
+          )}
+        </div>
+      )}
 
-        <Toolbar
-          query={query}
-          onQuery={setQuery}
-          filter={filter}
-          onFilter={setFilter}
-          sort={sort}
-          onSort={setSort}
-          counts={counts}
-        />
-
-        {error && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-rejected/30 bg-rejected-surface px-4 py-3 text-sm text-rejected"
-          >
-            <span>{error}</span>
-            {loadFailed && (
-              <Button type="button" variant="secondary" size="small" onClick={retryLoad}>
-                Coba lagi
-              </Button>
-            )}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-surface-muted" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-3/4 animate-pulse rounded bg-surface-muted" />
-                    <div className="h-3 w-1/2 animate-pulse rounded bg-surface-muted" />
-                  </div>
-                </div>
-                <div className="h-3 w-full animate-pulse rounded bg-surface-muted" />
-                <div className="mt-auto flex items-center justify-between pt-1">
-                  <div className="h-6 w-20 animate-pulse rounded-full bg-surface-muted" />
-                  <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-surface-muted" />
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]"
+            >
+              <div className="flex items-start gap-3">
+                <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-surface-muted" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-surface-muted" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-surface-muted" />
                 </div>
               </div>
-            ))}
-          </div>
-        ) : visible.length === 0 ? (
-          <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface/60 px-6 py-16 text-center">
-            <LogoMark size={48} accent={false} className="mx-auto text-ink-muted" />
-            <p className="mt-4 text-sm text-ink-secondary">
-              {apps.length === 0
-                ? 'Belum ada lamaran. Mulai catat lamaran pertamamu.'
-                : 'Tidak ada lamaran yang cocok dengan filter ini.'}
-            </p>
-            {apps.length === 0 ? (
-              <Button type="button" onClick={() => openForm()} className="mt-5">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Tambah lamaran pertama
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="secondary"
-                size="small"
-                onClick={() => {
-                  setQuery('')
-                  setFilter('ALL')
-                }}
-                className="mt-4"
-              >
-                Reset filter
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((app) => (
-              <ApplicationCard
-                key={app.id}
-                app={app}
-                onStatus={setStatus}
-                onEdit={openForm}
-                onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
-              />
-            ))}
-          </div>
-        )}
-      </main>
+              <div className="h-3 w-full animate-pulse rounded bg-surface-muted" />
+              <div className="mt-auto flex items-center justify-between pt-1">
+                <div className="h-6 w-20 animate-pulse rounded-full bg-surface-muted" />
+                <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-surface-muted" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface/60 px-6 py-16 text-center">
+          <LogoMark size={48} accent={false} className="mx-auto text-ink-muted" />
+          <p className="mt-4 text-sm text-ink-secondary">
+            {apps.length === 0
+              ? 'Belum ada lamaran. Mulai catat lamaran pertamamu.'
+              : 'Tidak ada lamaran yang cocok dengan filter ini.'}
+          </p>
+          {apps.length === 0 ? (
+            <Button type="button" onClick={() => openForm()} className="mt-5">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Tambah lamaran pertama
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              onClick={() => {
+                setQuery('')
+                setFilter('ALL')
+              }}
+              className="mt-4"
+            >
+              Reset filter
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((app) => (
+            <ApplicationCard
+              key={app.id}
+              app={app}
+              onStatus={setStatus}
+              onEdit={openForm}
+              onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
+            />
+          ))}
+        </div>
+      )}
 
       <ApplicationForm
         key={formState.seq}
