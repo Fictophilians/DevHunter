@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../lib/auth'
 import { Logo } from './Logo'
+import { Button } from './ui/Button'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `inline-flex h-8 items-center rounded-[var(--radius-control)] border px-2.5 text-[13px] transition-colors duration-150 ${
@@ -14,6 +17,14 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
  * action instead of the header guessing.
  */
 export function Navbar({ actions }: { actions?: ReactNode }) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    await logout()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
@@ -30,7 +41,23 @@ export function Navbar({ actions }: { actions?: ReactNode }) {
             </NavLink>
           </nav>
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {(actions || user) && (
+          <div className="flex shrink-0 items-center gap-2">
+            {actions}
+            {user && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="small"
+                onClick={() => void handleLogout()}
+                aria-label="Keluar dari akun"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Keluar</span>
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </header>
   )
