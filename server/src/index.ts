@@ -1,8 +1,11 @@
 import express from "express";
 import cors from "cors";
-import { prisma } from "./db.ts";
-import { applications } from "./applications.ts";
-import { createAuthRouter, ensureAdminUser, requireSession } from "./auth.ts";
+import { prisma } from "./config/db.ts";
+import { ensureAdminUser } from "./lib/password.ts";
+import { requireSession } from "./middleware/auth.ts";
+import { errorHandler } from "./middleware/errorHandler.ts";
+import { applications } from "./routes/applications.ts";
+import { createAuthRouter } from "./routes/auth.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
@@ -33,15 +36,7 @@ app.use("/api", (_req, res) => {
   res.status(404).json({ error: "Not found" });
 });
 
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  const status = (err as { status?: number })?.status;
-  if (status && status >= 400 && status < 500) {
-    res.status(status).json({ error: "Invalid request body" });
-    return;
-  }
-  console.error(err);
-  res.status(500).json({ error: "Internal server error" });
-});
+app.use(errorHandler);
 
 async function start() {
   await ensureAdminUser();

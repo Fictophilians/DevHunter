@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applicationCreateSchema, applicationUpdateSchema } from "./schema.ts";
+import { applicationCreateSchema, applicationUpdateSchema } from "./application.ts";
 
 const valid = { company: "Gojek", role: "Frontend Intern" };
 

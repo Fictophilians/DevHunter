@@ -2,24 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import express from "express";
-import {
-  createAuthRouter,
-  ensureAdminUser,
-  hashPassword,
-  hashToken,
-  readCookie,
-  requireSession,
-  verifyPassword,
-  type AuthRepo,
-  type AuthSession,
-  type AuthUser,
-} from "./auth.ts";
+import { ensureAdminUser, hashPassword, verifyPassword, type UserSeedRepo } from "../lib/password.ts";
+import { hashToken, readCookie, requireSession, type AuthSession, type SessionRepo } from "../middleware/auth.ts";
+import { createAuthRouter, type AuthRouterRepo, type AuthUser } from "./auth.ts";
 
 function makeMemoryRepo(initialUsers: AuthUser[] = []) {
   const users = [...initialUsers];
   const sessions = new Map<string, AuthSession>();
 
-  const repo: AuthRepo = {
+  const repo: AuthRouterRepo & SessionRepo & UserSeedRepo = {
     findUserByUsername: async (username) =>
       users.find((u) => u.username === username) ?? null,
     createUser: async ({ username, passwordHash }) => {
@@ -46,7 +37,7 @@ function makeMemoryRepo(initialUsers: AuthUser[] = []) {
 }
 
 async function withServer(
-  repo: AuthRepo,
+  repo: AuthRouterRepo & SessionRepo,
   isProd: boolean,
   fn: (baseUrl: string) => Promise<void>,
 ) {

@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { prisma } from "./db.ts";
-import { applicationCreateSchema, applicationUpdateSchema } from "./schema.ts";
+import { prisma } from "../config/db.ts";
+import { applicationCreateSchema, applicationUpdateSchema } from "../schemas/application.ts";
 
 export type ApplicationRepo = {
   findMany: (args: { orderBy: { appliedAt: "desc" } }) => Promise<unknown[]>;

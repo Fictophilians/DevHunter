@@ -8,7 +8,7 @@
     "build": "tsc --noEmit",
     "start": "tsx --env-file-if-exists=.env src/index.ts",
     "lint": "tsc --noEmit",
-    "test": "node --test \"src/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\"",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
