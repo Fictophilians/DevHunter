@@ -26,13 +26,11 @@ Landing (/) ──▶ Login (/login) ──▶ Dashboard Lamaran (/app)
 
 ### Sudah Tersedia
 1. **Landing Page (`/`):** Penjelasan manfaat konkret, ilustrasi SVG "bidik", dan CTA ke dashboard.
-2. **Single-User Session Auth (`/login`):** Password hash `scrypt`, cookie `httpOnly` (`dh_session`), route guard ke `/app`, dan tombol keluar di `Navbar`.
-3. **CRUD Lamaran (`/app`):** Tambah, edit penuh (termasuk hapus `link`/`notes` dan atur `appliedAt`), ubah status inline dengan optimistic update + rollback, dan hapus dengan `ConfirmDialog`.
-4. **Ringkasan & Eksplorasi:** 4 kartu metrik (`Total`, `Interview`, `Offer`, `Rejected`), pencarian real-time perusahaan/posisi, filter chip dengan jumlah per status, dan sort (`Terbaru`, `Terlama`, `Perusahaan A–Z`).
-5. **Umpan Balik & Aksesibilitas:** Skeleton loading, toast auto-dismiss (`role="status"`), validasi inline per-field, serta proteksi skema URL `http(s)` terhadap XSS.
-
-### Rencana Lanjutan
-- **AppShell & Grafik Analitik (`/app/dashboard`):** Navigasi aplikasi terdedikasi, SVG `Sparkline` lamaran mingguan, dan `StatusFunnel` tanpa library chart eksternal.
+2. **Single-User Session Auth (`/login`):** Password hash `scrypt`, cookie `httpOnly` (`dh_session`), route guard ke `/app`, dan tombol keluar di sidebar/header.
+3. **AppShell & CRUD Lamaran (`/app`):** Sidebar desktop + bottom-nav mobile, tambah, edit penuh (termasuk hapus `link`/`notes` dan atur `appliedAt`), ubah status inline dengan optimistic update + rollback, dan hapus dengan `ConfirmDialog`.
+4. **Dashboard Analitik (`/app/dashboard`):** Metrik total, tingkat respons, interview, offer, SVG `Sparkline` 8 minggu, SVG `StatusFunnel`, dan daftar 5 lamaran terbaru.
+5. **Ringkasan & Eksplorasi:** 4 kartu metrik (`Total`, `Interview`, `Offer`, `Rejected`), pencarian real-time perusahaan/posisi, filter chip dengan jumlah per status, dan sort (`Terbaru`, `Terlama`, `Perusahaan A–Z`).
+6. **Umpan Balik & Aksesibilitas:** Skeleton loading, toast auto-dismiss (`role="status"`), validasi inline per-field, serta proteksi skema URL `http(s)` terhadap XSS.
 
 ### Non-Goals (Sengaja Tidak Dibuat)
 - Multi-user registration publik atau OAuth sosial.

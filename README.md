@@ -9,10 +9,10 @@ Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, *
 ## Features
 
 - Public landing page (`/`) and cookie-session auth (`/login`) with `scrypt` password hashing
-- Protected application dashboard (`/app`) with CRUD (company, role, status, applied date, link, notes)
-- Inline status updates (Applied / Interview / Offer / Rejected) with optimistic rollback
-- Metric summary widgets, real-time search, per-status filter chips, and sorting
-- Native `<dialog>` modals (create/edit & `ConfirmDialog`), skeleton loading, and toast notifications
+- App shell (`/app` & `/app/dashboard`) with responsive sidebar/bottom navigation
+- Application CRUD (company, role, status, applied date, link, notes) with inline status updates and optimistic rollback
+- Analytics dashboard (`/app/dashboard`) with response rate KPI, hand-crafted SVG weekly sparkline, and status funnel
+- Search, status filter chips, sorting, native `<dialog>` modals, skeleton loading, and toast notifications
 - Light-first design system with Tailwind v4 tokens and custom "bidik" brand mark
 
 ---
@@ -41,12 +41,14 @@ devhunter/
 │   └── src/
 │       ├── context/          # AuthContext
 │       ├── components/
-│       │   ├── layout/       # Navbar, RequireAuth
 │       │   ├── applications/ # ApplicationCard, ApplicationForm, StatCard, Toolbar
+│       │   ├── charts/       # Sparkline, StatusFunnel (hand-crafted SVG)
+│       │   ├── layout/       # AppShell, Navbar, RequireAuth
 │       │   └── ui/           # Button, Chip, ConfirmDialog, Field, Input, Logo, Toast
-│       ├── lib/              # api.ts, auth.ts, avatar.ts, button.ts, status.ts, useToast.ts
-│       └── pages/            # Landing, Login, Applications
+│       ├── lib/              # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useToast.ts
+│       └── pages/            # Landing, Login, Applications, Dashboard
 ├── server/                   # Express API (:4000)
+│   ├── docs/openapi.json     # OpenAPI 3.0.3 API specification
 │   ├── prisma/               # schema.prisma + SQL migrations
 │   └── src/
 │       ├── config/           # db.ts (Prisma singleton)
@@ -85,6 +87,7 @@ Never commit `.env` files — they are gitignored.
 | Variable | Purpose |
 |---|---|
 | `PORT` | API port (default `4000`) |
+| `NODE_ENV` | Set to `production` to enable `Secure` flag on session cookies |
 | `DATABASE_URL` | Runtime PostgreSQL URL (Supabase pooler `:6543` with `?pgbouncer=true&connection_limit=1`, or local Postgres) |
 | `DIRECT_URL` | Direct PostgreSQL URL for `prisma migrate` (Supabase direct `:5432`, or same as `DATABASE_URL` locally) |
 | `CLIENT_ORIGIN` | Comma-separated allowed browser origins (`http://localhost:5173`) |
@@ -118,6 +121,32 @@ npm test -w server       # Server unit & route tests (node:test)
 npm run lint             # oxlint (client) + tsc --noEmit (server)
 npm run build            # Typecheck + production bundle
 ```
+
+---
+
+## API Reference
+
+Full specification in [server/docs/openapi.json](server/docs/openapi.json).
+
+| Method & Path | Auth | Description |
+|---|---|---|
+| `GET /api/health` | Public | Database connectivity check (`up` / `down`) |
+| `POST /api/auth/login` | Public | Verify credentials (`scrypt`), issue `dh_session` cookie |
+| `POST /api/auth/logout` | Public | Delete session record and clear cookie |
+| `GET /api/auth/me` | Session | Return authenticated user |
+| `GET /api/applications` | Session | List applications ordered by `appliedAt` desc |
+| `POST /api/applications` | Session | Create application (`http`/`https` link validation) |
+| `PATCH /api/applications/:id` | Session | Partially update application |
+| `DELETE /api/applications/:id` | Session | Delete application |
+
+---
+
+## Security Notes
+
+- **Sessions:** `dh_session` uses a 32-byte random hex token hashed with SHA-256 in PostgreSQL (`Session`), `HttpOnly`, `SameSite=Lax`, and `Secure` when `NODE_ENV=production`.
+- **Passwords:** Stored as salted `scrypt` (`64`-byte derived key) hashes and verified via `timingSafeEqual`.
+- **Links & Input:** All API payloads are validated with Zod; `link` rejects non-`http(s)` schemes (blocking `javascript:` / `data:` URLs).
+- **Scope Limitation:** Designed as a single-user app seeded from env vars — there is no rate limiter on `/api/auth/login` yet, so avoid exposing the local API publicly without adding rate limiting first.
 
 ---
 

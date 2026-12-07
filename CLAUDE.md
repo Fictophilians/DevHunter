@@ -28,12 +28,14 @@ devhunter/
 │   └── src/
 │       ├── context/        # AuthContext (session state + login/logout)
 │       ├── components/
-│       │   ├── layout/     # Navbar, RequireAuth (and future AppShell)
+│       │   ├── layout/     # Navbar, RequireAuth, AppShell
 │       │   ├── applications/ # Feature components (Card, Form, StatCard, Toolbar)
+│   │   │   ├── charts/     # Hand-crafted SVG charts (Sparkline, StatusFunnel)
 │       │   └── ui/         # Reusable primitives (Button, Chip, ConfirmDialog, Field, Input, Logo, Toast)
-│       ├── lib/            # api.ts, auth.ts, avatar.ts, button.ts, status.ts, useToast.ts
-│       └── pages/          # Route pages (Landing, Login, Applications)
+│       ├── lib/            # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useToast.ts
+│       └── pages/          # Route pages (Landing, Login, Applications, Dashboard)
 └── server/
+    ├── docs/               # openapi.json (OpenAPI 3.0.3 spec)
     ├── prisma/             # schema.prisma + SQL migrations
     └── src/
         ├── config/         # db.ts (Prisma singleton)

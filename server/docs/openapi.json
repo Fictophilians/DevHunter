@@ -1,0 +1,371 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "DevHunter API",
+    "version": "1.1.0",
+    "description": "Personal job and internship application tracker API with HttpOnly cookie sessions."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Local Express development server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "dh_session",
+        "description": "32-byte random hex token stored hashed (SHA-256) in Session. Set via POST /api/auth/login with HttpOnly, SameSite=Lax, and Secure in production."
+      }
+    },
+    "schemas": {
+      "Status": {
+        "type": "string",
+        "enum": ["APPLIED", "INTERVIEW", "OFFER", "REJECTED"]
+      },
+      "User": {
+        "type": "object",
+        "required": ["id", "username"],
+        "properties": {
+          "id": { "type": "string", "example": "cmxcwm1dt0000nbkwjdi4fiff" },
+          "username": { "type": "string", "example": "admin" }
+        }
+      },
+      "Application": {
+        "type": "object",
+        "required": ["id", "company", "role", "status", "appliedAt", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string", "example": "cmx7ehy2r0000nbwoi9a2nyq2" },
+          "company": { "type": "string", "example": "Gojek" },
+          "role": { "type": "string", "example": "Frontend Engineer" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "link": { "type": "string", "nullable": true, "format": "uri", "example": "https://gojek.com/careers/1" },
+          "notes": { "type": "string", "nullable": true, "example": "Referral dari senior" },
+          "appliedAt": { "type": "string", "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ApplicationCreate": {
+        "type": "object",
+        "required": ["company", "role"],
+        "properties": {
+          "company": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "status": { "$ref": "#/components/schemas/Status", "default": "APPLIED" },
+          "link": { "type": "string", "nullable": true, "maxLength": 500, "description": "http:// or https:// only" },
+          "notes": { "type": "string", "nullable": true, "maxLength": 2000 },
+          "appliedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ApplicationUpdate": {
+        "type": "object",
+        "properties": {
+          "company": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "link": { "type": "string", "nullable": true, "maxLength": 500, "description": "http:// or https:// only" },
+          "notes": { "type": "string", "nullable": true, "maxLength": 2000 },
+          "appliedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Check API and PostgreSQL connectivity",
+        "responses": {
+          "200": {
+            "description": "Database reachable",
+            "content": {
+              "application/json": {
+                "example": { "ok": true, "db": "up" }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unreachable",
+            "content": {
+              "application/json": {
+                "example": { "ok": false, "db": "down" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Authenticate and issue HttpOnly session cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "password": { "type": "string", "minLength": 1, "maxLength": 200 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated; sets dh_session cookie",
+            "headers": {
+              "Set-Cookie": {
+                "schema": { "type": "string" },
+                "description": "dh_session=<token>; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "user": { "$ref": "#/components/schemas/User" } }
+                },
+                "example": { "user": { "id": "cmxcwm1dt0000nbkwjdi4fiff", "username": "admin" } }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing username or password",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Username dan password wajib diisi" }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Username atau password salah" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "Revoke current session and clear cookie",
+        "responses": {
+          "204": { "description": "Session cleared" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "summary": "Get current authenticated user",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Active session user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "user": { "$ref": "#/components/schemas/User" } }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired session",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Unauthorized" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications": {
+      "get": {
+        "summary": "List all applications ordered by appliedAt descending",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Array of applications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Application" }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Unauthorized" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new application",
+        "security": [{ "cookieAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ApplicationCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Application" }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error (e.g. non-http(s) link)",
+            "content": {
+              "application/json": {
+                "example": { "error": { "errors": [], "properties": {} } }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Unauthorized" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      ],
+      "patch": {
+        "summary": "Partially update an existing application",
+        "security": [{ "cookieAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ApplicationUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Application" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id or payload",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Invalid payload" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Unauthorized" }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Not found" }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Internal server error" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete an application",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Invalid id" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Unauthorized" }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Not found" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
