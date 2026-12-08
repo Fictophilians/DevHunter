@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { LogOut } from 'lucide-react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
+import { buttonClass } from '../../lib/button'
 import { Logo } from '../ui/Logo'
 import { Button } from '../ui/Button'
 
@@ -47,24 +48,32 @@ export function Navbar({ actions }: { actions?: ReactNode }) {
             </NavLink>
           </nav>
         </div>
-        {(actions || user) && (
-          <div className="flex shrink-0 items-center gap-2">
-            {actions}
-            {user && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="small"
-                disabled={loggingOut}
-                onClick={() => void handleLogout()}
-                aria-label="Keluar dari akun"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Keluar</span>
-              </Button>
-            )}
-          </div>
-        )}
+
+        <div className="flex shrink-0 items-center gap-2">
+          {actions}
+          {user ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="small"
+              disabled={loggingOut}
+              onClick={() => void handleLogout()}
+              aria-label="Keluar dari akun"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Keluar</span>
+            </Button>
+          ) : (
+            <>
+              <Link to="/login" className={buttonClass('ghost', 'small')}>
+                Masuk
+              </Link>
+              <Link to="/register" className={buttonClass('primary', 'small')}>
+                Daftar
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </header>
   )

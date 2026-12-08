@@ -18,7 +18,7 @@ function makeMemoryRepo(initialUsers: AuthUser[] = []) {
     createUser: async ({ username, passwordHash }) => {
       const user: AuthUser = { id: `user-${users.length + 1}`, username, passwordHash };
       users.push(user);
-      return user;
+      return { id: user.id, username: user.username };
     },
     createSession: async ({ tokenHash, userId, expiresAt }) => {
       const user = users.find((u) => u.id === userId);
@@ -43,12 +43,13 @@ async function withServer(
   isProd: boolean,
   fn: (baseUrl: string) => Promise<void>,
   loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 }),
+  registerLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 5 }),
 ) {
   const app = express();
   app.use(express.json());
   app.use("/api", requireSession(repo, isProd));
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
-  app.use("/api/auth", createAuthRouter(repo, isProd, loginLimiter));
+  app.use("/api/auth", createAuthRouter(repo, isProd, loginLimiter, registerLimiter));
   app.get("/api/applications", (_req, res) => res.json([]));
 
   const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
@@ -250,5 +251,86 @@ test("POST /api/auth/login rate limits repeated attempts before password verific
       assert.equal(userLookups, 2);
     },
     strictLimiter,
+  );
+});
+
+test("POST /api/auth/register validates input, creates user + session cookie, and rejects duplicates with 409", async () => {
+  const { repo, users, sessions } = makeMemoryRepo();
+
+  await withServer(repo, false, async (base) => {
+    const badUser = await fetch(`${base}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "ab", password: "password123" }),
+    });
+    assert.equal(badUser.status, 400);
+
+    const badPass = await fetch(`${base}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "adi.dev", password: "123" }),
+    });
+    assert.equal(badPass.status, 400);
+
+    const created = await fetch(`${base}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "adi.dev", password: "secret-password" }),
+    });
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), { user: { id: "user-1", username: "adi.dev" } });
+    assert.equal(users.length, 1);
+    assert.equal(await verifyPassword("secret-password", users[0]!.passwordHash), true);
+
+    const setCookie = created.headers.get("set-cookie") ?? "";
+    assert.match(setCookie, /dh_session=[a-f0-9]{64}/);
+    assert.equal(sessions.size, 1);
+
+    const cookiePair = setCookie.split(";")[0]!;
+    const meRes = await fetch(`${base}/api/auth/me`, { headers: { cookie: cookiePair } });
+    assert.equal(meRes.status, 200);
+
+    const duplicate = await fetch(`${base}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "adi.dev", password: "other-password" }),
+    });
+    assert.equal(duplicate.status, 409);
+  });
+});
+
+test("POST /api/auth/register maps P2002 unique race to 409 and enforces rate limit", async () => {
+  const { repo } = makeMemoryRepo();
+  const racingRepo: AuthRouterRepo & SessionRepo = {
+    ...repo,
+    createUser: async () => {
+      throw new Prisma.PrismaClientKnownRequestError("Unique constraint", {
+        code: "P2002",
+        clientVersion: "6.19.3",
+      });
+    },
+  };
+  const strictRegisterLimiter = createRateLimiter({ windowMs: 60_000, max: 1 });
+
+  await withServer(
+    racingRepo,
+    false,
+    async (base) => {
+      const first = await fetch(`${base}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "racer", password: "password123" }),
+      });
+      assert.equal(first.status, 409);
+
+      const second = await fetch(`${base}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "racer2", password: "password123" }),
+      });
+      assert.equal(second.status, 429);
+    },
+    undefined,
+    strictRegisterLimiter,
   );
 });

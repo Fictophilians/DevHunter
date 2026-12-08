@@ -14,13 +14,16 @@ Referensi skema basis data DevHunter sesuai [server/prisma/schema.prisma](../../
 │ username (UQ)│          │ tokenHash(UQ)│
 │ passwordHash │          │ userId (FK)  │
 │ createdAt    │          │ expiresAt    │
-└──────────────┘          │ createdAt    │
-                          └──────────────┘
-
-┌───────────────────┐
+└──────┬───────┘          │ createdAt    │
+       │                  └──────────────┘
+       │ 1
+       │
+       │ N
+┌──────▼────────────┐
 │    Application    │
 ├───────────────────┤
 │ id (PK)           │
+│ userId (FK)       │
 │ company           │
 │ role              │
 │ status (Enum)     │
@@ -44,6 +47,7 @@ Referensi skema basis data DevHunter sesuai [server/prisma/schema.prisma](../../
 | Kolom | Tipe | Nullable | Default | Keterangan |
 |---|---|---|---|---|
 | `id` | `String` (cuid) | Tidak | `cuid()` | Primary Key |
+| `userId` | `String` | Tidak | – | FK ke `User.id` (`ON DELETE CASCADE`), diindeks (`[userId, appliedAt]`, `[userId, status]`) |
 | `company` | `String` | Tidak | – | Nama perusahaan (1–120 karakter) |
 | `role` | `String` | Tidak | – | Posisi yang dilamar (1–120 karakter) |
 | `status` | `Status` | Tidak | `APPLIED` | Diindeks (`@@index([status])`) |

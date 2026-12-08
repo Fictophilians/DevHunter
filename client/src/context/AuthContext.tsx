@@ -34,6 +34,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user)
   }
 
+  async function register(username: string, password: string) {
+    const res = await api.register(username, password)
+    setUser(res.user)
+  }
+
   async function logout() {
     try {
       await api.logout()
@@ -43,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   )

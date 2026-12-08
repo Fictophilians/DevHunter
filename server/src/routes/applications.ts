@@ -2,16 +2,22 @@ import { Router } from "express";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../config/db.ts";
+import type { PublicUser } from "../middleware/auth.ts";
 import { applicationCreateSchema, applicationUpdateSchema } from "../schemas/application.ts";
 
 export type ApplicationRepo = {
-  findMany: (args: { orderBy: { appliedAt: "desc" } }) => Promise<unknown[]>;
-  create: (args: { data: z.infer<typeof applicationCreateSchema> }) => Promise<unknown>;
+  findMany: (args: {
+    where: { userId: string };
+    orderBy: { appliedAt: "desc" };
+  }) => Promise<unknown[]>;
+  create: (args: {
+    data: z.infer<typeof applicationCreateSchema> & { userId: string };
+  }) => Promise<unknown>;
   update: (args: {
-    where: { id: string };
+    where: { id: string; userId: string };
     data: z.infer<typeof applicationUpdateSchema>;
   }) => Promise<unknown>;
-  delete: (args: { where: { id: string } }) => Promise<unknown>;
+  delete: (args: { where: { id: string; userId: string } }) => Promise<unknown>;
 };
 
 const idParam = z.object({ id: z.string().min(1).max(64) });
@@ -22,8 +28,23 @@ const isNotFound = (err: unknown) =>
 export function createApplicationsRouter(repo: ApplicationRepo = prisma.application) {
   const router = Router();
 
+  router.use((_req, res, next) => {
+    const userId = (res.locals.user as PublicUser | undefined)?.id;
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    next();
+  });
+
+  const currentUserId = (res: { locals: Record<string, unknown> }) =>
+    (res.locals.user as PublicUser).id;
+
   router.get("/", async (_req, res) => {
-    const rows = await repo.findMany({ orderBy: { appliedAt: "desc" } });
+    const rows = await repo.findMany({
+      where: { userId: currentUserId(res) },
+      orderBy: { appliedAt: "desc" },
+    });
     res.json(rows);
   });
 
@@ -33,7 +54,7 @@ export function createApplicationsRouter(repo: ApplicationRepo = prisma.applicat
       res.status(400).json({ error: z.treeifyError(parsed.error) });
       return;
     }
-    const row = await repo.create({ data: parsed.data });
+    const row = await repo.create({ data: { ...parsed.data, userId: currentUserId(res) } });
     res.status(201).json(row);
   });
 
@@ -46,7 +67,7 @@ export function createApplicationsRouter(repo: ApplicationRepo = prisma.applicat
     }
     try {
       const row = await repo.update({
-        where: { id: id.data.id },
+        where: { id: id.data.id, userId: currentUserId(res) },
         data: parsed.data,
       });
       res.json(row);
@@ -63,7 +84,7 @@ export function createApplicationsRouter(repo: ApplicationRepo = prisma.applicat
       return;
     }
     try {
-      await repo.delete({ where: { id: id.data.id } });
+      await repo.delete({ where: { id: id.data.id, userId: currentUserId(res) } });
       res.status(204).end();
     } catch (err) {
       if (!isNotFound(err)) throw err;

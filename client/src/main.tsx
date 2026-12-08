@@ -16,7 +16,8 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login key="login" mode="login" />} />
+          <Route path="/register" element={<Login key="register" mode="register" />} />
           <Route
             path="/app"
             element={

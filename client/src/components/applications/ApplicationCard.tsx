@@ -1,10 +1,13 @@
 import { Building2, ExternalLink, Pencil, Trash2 } from 'lucide-react'
-import { STATUSES, type Application, type Status } from '../../lib/api'
-import { statusTone } from '../../lib/status'
+import type { Application, Status } from '../../lib/api'
 import { avatarTone } from '../../lib/avatar'
-import { StatusBadge } from './StatusBadge'
+import { StatusPillSelect } from './StatusPillSelect'
 
-const dateFormatter = new Intl.DateTimeFormat('id-ID')
+const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
 
 type Props = {
   app: Application
@@ -41,7 +44,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
             type="button"
             onClick={() => onEdit(app)}
             aria-label={`Edit ${app.role} di ${app.company}`}
-            className="rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-surface-muted hover:text-ink-secondary"
+            className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-surface-muted hover:text-ink-secondary"
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -49,7 +52,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
             type="button"
             onClick={() => onDelete(app)}
             aria-label={`Hapus ${app.role} di ${app.company}`}
-            className="rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-rejected-surface hover:text-rejected"
+            className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-rejected-surface hover:text-rejected"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -61,36 +64,25 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
       )}
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <StatusBadge status={app.status} />
-
-        <label className="sr-only" htmlFor={`status-${app.id}`}>
-          Ubah status {app.role}
-        </label>
-        <select
-          id={`status-${app.id}`}
+        <StatusPillSelect
+          id={`status-card-${app.id}`}
           value={app.status}
-          onChange={(e) => onStatus(app.id, e.target.value as Status)}
-          className="h-8 cursor-pointer rounded-[var(--radius-control)] border border-line bg-surface px-2 text-[12px] text-ink-secondary transition-colors duration-150 hover:border-line-strong focus:border-accent focus:outline-none"
-        >
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {statusTone[status].label}
-            </option>
-          ))}
-        </select>
-      </div>
+          label={`Ubah status ${app.role}`}
+          onChange={(next) => onStatus(app.id, next)}
+        />
 
-      {app.link && (
-        <a
-          href={app.link}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="inline-flex items-center gap-1 text-[13px] font-medium text-accent transition-colors duration-150 hover:text-accent-hover"
-        >
-          Lihat lowongan
-          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-        </a>
-      )}
+        {app.link && (
+          <a
+            href={app.link}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-accent transition-colors duration-150 hover:text-accent-hover"
+          >
+            Lihat lowongan
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+        )}
+      </div>
     </article>
   )
 }

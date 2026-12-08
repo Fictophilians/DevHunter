@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api'
 import { Logo } from '../components/ui/Logo'
@@ -7,16 +8,24 @@ import { Field } from '../components/ui/Field'
 import { Input } from '../components/ui/Input'
 import { useAuth } from '../lib/auth'
 
-export function Login() {
-  const { user, loading, login } = useAuth()
+type Mode = 'login' | 'register'
+type FormErrors = { username?: string; password?: string; confirm?: string }
+
+const USERNAME_RE = /^[a-zA-Z0-9._-]+$/
+
+export function Login({ mode = 'login' }: { mode?: Mode }) {
+  const { user, loading, login, register } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const rawFrom = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname
-  const from = rawFrom && rawFrom !== '/login' ? rawFrom : '/app'
+  const from = rawFrom && rawFrom !== '/login' && rawFrom !== '/register' ? rawFrom : '/app'
 
+  const isRegister = mode === 'register'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<{ username?: string; password?: string }>({})
+  const [confirm, setConfirm] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [errors, setErrors] = useState<FormErrors>({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -24,28 +33,55 @@ export function Login() {
     return <Navigate to={from} replace />
   }
 
+  function clearError(field: keyof FormErrors) {
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }))
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault()
 
     const trimmedUser = username.trim()
-    const next: { username?: string; password?: string } = {}
-    if (!trimmedUser) next.username = 'Username wajib diisi.'
-    if (!password) next.password = 'Password wajib diisi.'
+    const next: FormErrors = {}
+    if (!trimmedUser) {
+      next.username = 'Username wajib diisi.'
+    } else if (isRegister) {
+      if (trimmedUser.length < 3 || trimmedUser.length > 32) {
+        next.username = 'Username 3–32 karakter.'
+      } else if (!USERNAME_RE.test(trimmedUser)) {
+        next.username = 'Hanya huruf, angka, titik, _, atau -.'
+      }
+    }
+
+    if (!password) {
+      next.password = 'Password wajib diisi.'
+    } else if (isRegister && password.length < 6) {
+      next.password = 'Password minimal 6 karakter.'
+    }
+
+    if (isRegister && confirm !== password) {
+      next.confirm = 'Konfirmasi password tidak cocok.'
+    }
+
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
     setBusy(true)
     setFormError('')
     try {
-      await login(trimmedUser, password)
+      if (isRegister) {
+        await register(trimmedUser, password)
+      } else {
+        await login(trimmedUser, password)
+      }
       navigate(from, { replace: true })
     } catch (err) {
       if (err instanceof ApiError && err.status === 429 && err.retryAfterSeconds) {
         const mins = Math.ceil(err.retryAfterSeconds / 60)
-        const waitLabel = err.retryAfterSeconds >= 60 ? `${mins} menit` : `${err.retryAfterSeconds} detik`
-        setFormError(`Terlalu banyak percobaan login. Coba lagi dalam ${waitLabel}.`)
+        const waitLabel =
+          err.retryAfterSeconds >= 60 ? `${mins} menit` : `${err.retryAfterSeconds} detik`
+        setFormError(`Terlalu banyak percobaan. Coba lagi dalam ${waitLabel}.`)
       } else {
-        setFormError(err instanceof Error ? err.message : 'Gagal masuk.')
+        setFormError(err instanceof Error ? err.message : 'Gagal memproses permintaan.')
       }
     } finally {
       setBusy(false)
@@ -62,15 +98,46 @@ export function Login() {
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-[400px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink">Masuk ke DevHunter</h1>
-          <p className="mt-1.5 text-sm text-ink-secondary">
-            Masuk untuk melihat dan mengelola daftar lamaranmu.
-          </p>
+          <div
+            role="navigation"
+            aria-label="Pilih masuk atau daftar"
+            className="grid grid-cols-2 gap-1 rounded-[var(--radius-control)] border border-line bg-canvas p-1"
+          >
+            <Link
+              to="/login"
+              className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
+                !isRegister
+                  ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              Masuk
+            </Link>
+            <Link
+              to="/register"
+              className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
+                isRegister
+                  ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              Daftar
+            </Link>
+          </div>
 
-          <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-            <Field label="Username" required error={errors.username}>
+          <h1 className="mt-6 text-xl font-semibold tracking-[-0.02em] text-ink">
+            {isRegister ? 'Buat akun DevHunter' : 'Masuk ke DevHunter'}
+          </h1>
+
+          <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
+            <Field
+              label="Username"
+              required
+              hint={isRegister ? '3–32 karakter: huruf, angka, titik, _, atau -' : undefined}
+              error={errors.username}
+            >
               {({ id, describedBy }) => (
                 <Input
                   id={id}
@@ -81,31 +148,72 @@ export function Login() {
                   value={username}
                   onChange={(e) => {
                     setUsername(e.target.value)
-                    if (errors.username) setErrors((prev) => ({ ...prev, username: undefined }))
+                    clearError('username')
                   }}
                   autoComplete="username"
                 />
               )}
             </Field>
 
-            <Field label="Password" required error={errors.password}>
+            <Field
+              label="Password"
+              required
+              hint={isRegister ? 'Minimal 6 karakter' : undefined}
+              error={errors.password}
+            >
               {({ id, describedBy }) => (
-                <Input
-                  id={id}
-                  type="password"
-                  required
-                  aria-required="true"
-                  aria-describedby={describedBy}
-                  invalid={Boolean(errors.password)}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }))
-                  }}
-                  autoComplete="current-password"
-                />
+                <div className="relative">
+                  <Input
+                    id={id}
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    aria-required="true"
+                    aria-describedby={describedBy}
+                    invalid={Boolean(errors.password)}
+                    value={password}
+                    className="pr-10"
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                      clearError('password')
+                    }}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-[var(--radius-control)] p-1 text-ink-muted transition-colors duration-150 hover:text-ink-secondary"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               )}
             </Field>
+
+            {isRegister && (
+              <Field label="Konfirmasi password" required error={errors.confirm}>
+                {({ id, describedBy }) => (
+                  <Input
+                    id={id}
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    aria-required="true"
+                    aria-describedby={describedBy}
+                    invalid={Boolean(errors.confirm)}
+                    value={confirm}
+                    onChange={(e) => {
+                      setConfirm(e.target.value)
+                      clearError('confirm')
+                    }}
+                    autoComplete="new-password"
+                  />
+                )}
+              </Field>
+            )}
 
             {formError && (
               <p
@@ -117,7 +225,7 @@ export function Login() {
             )}
 
             <Button type="submit" disabled={busy} className="w-full">
-              {busy ? 'Memeriksa…' : 'Masuk'}
+              {busy ? 'Memproses…' : isRegister ? 'Daftar & Masuk' : 'Masuk'}
             </Button>
           </form>
         </div>

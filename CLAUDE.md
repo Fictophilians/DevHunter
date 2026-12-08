@@ -32,7 +32,7 @@ devhunter/
 │       ├── context/        # AuthContext (session state + login/logout)
 │       ├── components/
 │       │   ├── layout/     # Navbar, RequireAuth, AppShell
-│       │   ├── applications/ # Feature components (Card, Form, StatCard, StatusBadge, Toolbar)
+│       │   ├── applications/ # Feature components (Card, Table, Form, StatCard, StatusBadge, StatusPillSelect, Toolbar)
 │   │   │   ├── charts/     # Hand-crafted SVG charts (Sparkline, StatusFunnel)
 │       │   └── ui/         # Reusable primitives (Button, Chip, ConfirmDialog, Field, Input, Logo, Toast)
 │       ├── lib/            # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useApplications.ts, useToast.ts

@@ -59,7 +59,7 @@ export function cookieOptions(isProd: boolean) {
   };
 }
 
-const PUBLIC_PATHS = new Set(["/health", "/auth/login", "/auth/logout"]);
+const PUBLIC_PATHS = new Set(["/health", "/auth/login", "/auth/register", "/auth/logout"]);
 
 export function requireSession(
   repo: SessionRepo = defaultSessionRepo,

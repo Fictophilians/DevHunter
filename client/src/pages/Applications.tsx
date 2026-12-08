@@ -3,8 +3,9 @@ import { Plus } from 'lucide-react'
 import { api, type Application, type NewApplication, type Status } from '../lib/api'
 import { ApplicationCard } from '../components/applications/ApplicationCard'
 import { ApplicationForm } from '../components/applications/ApplicationForm'
+import { ApplicationTable } from '../components/applications/ApplicationTable'
 import { StatCard } from '../components/applications/StatCard'
-import { Toolbar, type SortOrder } from '../components/applications/Toolbar'
+import { Toolbar, type SortOrder, type ViewMode } from '../components/applications/Toolbar'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { LogoMark } from '../components/ui/Logo'
@@ -12,6 +13,16 @@ import { Toaster } from '../components/ui/Toast'
 import { statusTone } from '../lib/status'
 import { useApplications } from '../lib/useApplications'
 import { useToast } from '../lib/useToast'
+
+const VIEW_STORAGE_KEY = 'dh_apps_view'
+
+function readSavedView(): ViewMode {
+  try {
+    return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'table' ? 'table' : 'cards'
+  } catch {
+    return 'cards'
+  }
+}
 
 export function Applications() {
   const { apps, setApps, loading, error, setError, loadFailed, retryLoad } = useApplications()
@@ -28,7 +39,17 @@ export function Applications() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Status | 'ALL'>('ALL')
   const [sort, setSort] = useState<SortOrder>('newest')
+  const [view, setView] = useState<ViewMode>(readSavedView)
   const toast = useToast()
+
+  function changeView(next: ViewMode) {
+    setView(next)
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, next)
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   function openForm(app: Application | null = null) {
     setFormState((prev) => ({ open: true, app, seq: prev.seq + 1 }))
@@ -144,6 +165,8 @@ export function Applications() {
         onFilter={setFilter}
         sort={sort}
         onSort={setSort}
+        view={view}
+        onView={changeView}
         counts={counts}
       />
 
@@ -211,6 +234,28 @@ export function Applications() {
             </Button>
           )}
         </div>
+      ) : view === 'table' ? (
+        <>
+          <div className="hidden md:block">
+            <ApplicationTable
+              apps={visible}
+              onStatus={setStatus}
+              onEdit={openForm}
+              onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:hidden">
+            {visible.map((app) => (
+              <ApplicationCard
+                key={app.id}
+                app={app}
+                onStatus={setStatus}
+                onEdit={openForm}
+                onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
+              />
+            ))}
+          </div>
+        </>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((app) => (

@@ -96,6 +96,12 @@ export const api = {
       { method: 'POST', body: JSON.stringify({ username, password }) },
       false,
     ),
+  register: (username: string, password: string) =>
+    request<{ user: User }>(
+      '/api/auth/register',
+      { method: 'POST', body: JSON.stringify({ username, password }) },
+      false,
+    ),
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }, false),
   list: () => request<Application[]>('/api/applications'),
   create: (body: NewApplication) =>

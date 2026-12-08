@@ -104,6 +104,42 @@
         }
       }
     },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Register a new user account and issue HttpOnly session cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string", "minLength": 3, "maxLength": 32 },
+                  "password": { "type": "string", "minLength": 6, "maxLength": 200 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created and authenticated; sets dh_session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "user": { "$ref": "#/components/schemas/User" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid username or password format" },
+          "409": { "description": "Username already taken" },
+          "429": { "description": "Too many registration attempts" }
+        }
+      }
+    },
     "/api/auth/login": {
       "post": {
         "summary": "Authenticate and issue HttpOnly session cookie",
