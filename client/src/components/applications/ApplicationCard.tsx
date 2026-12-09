@@ -11,14 +11,41 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
 
 type Props = {
   app: Application
+  entering?: boolean
+  leaving?: boolean
+  onEnterEnd?: (id: string) => void
+  onLeaveEnd?: (id: string) => void
   onStatus: (id: string, status: Status) => void
   onEdit: (app: Application) => void
   onDelete: (app: Application) => void
 }
 
-export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
+export function ApplicationCard({
+  app,
+  entering = false,
+  leaving = false,
+  onEnterEnd,
+  onLeaveEnd,
+  onStatus,
+  onEdit,
+  onDelete,
+}: Props) {
+  const motionClass = leaving
+    ? 'animate-leave-card'
+    : entering
+      ? 'animate-enter'
+      : ''
+
   return (
-    <article className="group relative flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-ui hover:border-line-strong focus-within:border-line-strong">
+    <article
+      data-state={leaving ? 'leaving' : undefined}
+      onAnimationEnd={(e) => {
+        if (e.target !== e.currentTarget) return
+        if (leaving && e.animationName === 'card-leave') onLeaveEnd?.(app.id)
+        if (entering && e.animationName === 'card-enter') onEnterEnd?.(app.id)
+      }}
+      className={`group relative flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-ui hover:border-line-strong focus-within:border-line-strong ${motionClass}`}
+    >
       <div className="flex items-start gap-3">
         <CompanyAvatar name={app.company} />
 
@@ -37,7 +64,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
           </p>
         </div>
 
-        <div className="absolute right-2 top-2 flex items-center gap-0.5 transition-ui focus-within:opacity-100 sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:opacity-100">
+        <div className="card-actions absolute right-2 top-2 flex items-center gap-0.5 sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto">
           <button
             type="button"
             onClick={() => onEdit(app)}

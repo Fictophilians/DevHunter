@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { computeDashboardStats } from '../lib/analytics'
 import { buttonClass } from '../lib/button'
 import { useApplications } from '../lib/useApplications'
+import { useFadeSwap } from '../lib/useFadeSwap'
 import { MetricStrip } from '../components/applications/MetricStrip'
 import { CompanyAvatar } from '../components/applications/CompanyAvatar'
 import { StatusBadge } from '../components/applications/StatusBadge'
@@ -21,6 +22,7 @@ const panel = 'rounded-[var(--radius-panel)] border border-line bg-surface'
 
 export function Dashboard() {
   const { apps, loading, error, loadFailed, retryLoad } = useApplications('Gagal memuat ringkasan')
+  const skeletonFading = useFadeSwap(loading)
   const stats = useMemo(() => computeDashboardStats(apps), [apps])
   const responded = stats.counts.INTERVIEW + stats.counts.OFFER + stats.counts.REJECTED
 
@@ -51,17 +53,23 @@ export function Dashboard() {
         </div>
       )}
 
-      {loading ? (
-        <div className="space-y-6" aria-busy="true" aria-label="Memuat ringkasan">
-          <div className="h-[104px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface" />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="h-64 animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-7" />
-            <div className="h-64 animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-5" />
+      <div className="fade-swap">
+        {(loading || skeletonFading) && (
+          <div
+            className={`space-y-6 ${skeletonFading ? 'fade-swap-out' : ''}`}
+            aria-busy="true"
+            aria-label="Memuat ringkasan"
+          >
+            <div className="h-[104px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface" />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <div className="h-64 animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-7" />
+              <div className="h-64 animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-5" />
+            </div>
           </div>
-        </div>
-      ) : loadFailed ? null : (
-        <>
-          <section aria-label="Metrik utama">
+        )}
+        {!loading && !loadFailed && (
+          <div className={`space-y-8 ${skeletonFading ? 'fade-swap-in' : ''}`}>
+            <section aria-label="Metrik utama">
             <MetricStrip
               metrics={[
                 { label: 'Total', value: stats.total },
@@ -136,8 +144,9 @@ export function Dashboard() {
               </ul>
             )}
           </section>
-        </>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

@@ -11,12 +11,25 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
 
 type Props = {
   apps: Application[]
+  enteringIds?: Set<string>
+  leavingIds?: Set<string>
+  onRowEnterEnd?: (id: string) => void
+  onRowLeaveEnd?: (id: string) => void
   onStatus: (id: string, status: Status) => void
   onEdit: (app: Application) => void
   onDelete: (app: Application) => void
 }
 
-export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
+export function ApplicationTable({
+  apps,
+  enteringIds,
+  leavingIds,
+  onRowEnterEnd,
+  onRowLeaveEnd,
+  onStatus,
+  onEdit,
+  onDelete,
+}: Props) {
   return (
     <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
       <table className="w-full border-collapse text-left text-sm">
@@ -38,8 +51,25 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
-          {apps.map((app) => (
-            <tr key={app.id} className="transition-ui hover:bg-sunken/40">
+          {apps.map((app) => {
+            const leaving = leavingIds?.has(app.id) ?? false
+            const entering = enteringIds?.has(app.id) ?? false
+            const motionClass = leaving
+              ? 'animate-leave-card'
+              : entering
+                ? 'animate-enter'
+                : ''
+            return (
+              <tr
+                key={app.id}
+                data-state={leaving ? 'leaving' : undefined}
+                onAnimationEnd={(e) => {
+                  if (e.target !== e.currentTarget) return
+                  if (leaving && e.animationName === 'card-leave') onRowLeaveEnd?.(app.id)
+                  if (entering && e.animationName === 'card-enter') onRowEnterEnd?.(app.id)
+                }}
+                className={`transition-ui hover:bg-sunken/40 ${motionClass}`}
+              >
               <td className="px-4 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <CompanyAvatar name={app.company} size="sm" />
@@ -97,7 +127,8 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
                 </div>
               </td>
             </tr>
-          ))}
+            )
+          })}
         </tbody>
       </table>
     </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { api, type Application, type NewApplication, type Status } from '../lib/api'
 import { ApplicationCard } from '../components/applications/ApplicationCard'
@@ -12,6 +12,7 @@ import { LogoMark } from '../components/ui/Logo'
 import { Toaster } from '../components/ui/Toast'
 import { statusTone } from '../lib/status'
 import { useApplications } from '../lib/useApplications'
+import { useFadeSwap } from '../lib/useFadeSwap'
 import { useToast } from '../lib/useToast'
 
 const VIEW_STORAGE_KEY = 'dh_apps_view'
@@ -40,6 +41,10 @@ export function Applications() {
   const [filter, setFilter] = useState<Status | 'ALL'>('ALL')
   const [sort, setSort] = useState<SortOrder>('newest')
   const [view, setView] = useState<ViewMode>(readSavedView)
+  const [enteringIds, setEnteringIds] = useState<Set<string>>(() => new Set())
+  const [leavingIds, setLeavingIds] = useState<Set<string>>(() => new Set())
+  const leaveTimeouts = useRef(new Map<string, number>())
+  const skeletonFading = useFadeSwap(loading)
   const toast = useToast()
 
   function changeView(next: ViewMode) {
@@ -65,6 +70,7 @@ export function Applications() {
       return
     }
     const created = await api.create(body)
+    setEnteringIds((prev) => new Set(prev).add(created.id))
     setApps((prev) => [created, ...prev])
     toast.success('Lamaran ditambahkan')
   }
@@ -87,6 +93,35 @@ export function Applications() {
     }
   }
 
+  function finishEnter(id: string) {
+    setEnteringIds((prev) => {
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
+  }
+
+  function finishLeave(id: string) {
+    if (!leavingIds.has(id)) return
+    const timeout = leaveTimeouts.current.get(id)
+    if (timeout !== undefined) {
+      window.clearTimeout(timeout)
+      leaveTimeouts.current.delete(id)
+    }
+    setLeavingIds((prev) => {
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
+    setEnteringIds((prev) => {
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
+    setApps((prev) => prev.filter((a) => a.id !== id))
+    toast.success('Lamaran dihapus')
+  }
+
   async function confirmDelete() {
     const target = deleteState.target
     if (!target) return
@@ -94,9 +129,12 @@ export function Applications() {
     setDeleteState((prev) => ({ ...prev, error: '', busy: true }))
     try {
       await api.remove(target.id)
-      setApps((prev) => prev.filter((a) => a.id !== target.id))
+      setLeavingIds((prev) => new Set(prev).add(target.id))
+      // If animationend never fires (background tab, reduced motion edge case),
+      // still remove the row rather than leaving an undeletable ghost.
+      const timeout = window.setTimeout(() => finishLeave(target.id), 160)
+      leaveTimeouts.current.set(target.id, timeout)
       setDeleteState({ target: null, error: '', busy: false })
-      toast.success('Lamaran dihapus')
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Gagal menghapus lamaran'
       setDeleteState((prev) => ({ ...prev, error: message, busy: false }))
@@ -162,24 +200,32 @@ export function Applications() {
         </Button>
       </header>
 
-      {loading ? (
-        <div
-          aria-busy="true"
-          aria-label="Memuat ringkasan lamaran"
-          className="h-[104px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface"
-        />
-      ) : (
-        <section aria-label="Ringkasan lamaran">
-          <MetricStrip
-            metrics={[
-              { label: 'Total', value: counts.ALL },
-              { label: 'Interview', value: counts.INTERVIEW, tone: 'INTERVIEW' },
-              { label: 'Offer', value: counts.OFFER, tone: 'OFFER' },
-              { label: 'Rejected', value: counts.REJECTED, tone: 'REJECTED' },
-            ]}
+      <div className="fade-swap">
+        {(loading || skeletonFading) && (
+          <div
+            aria-busy="true"
+            aria-label="Memuat ringkasan lamaran"
+            className={`h-[104px] rounded-[var(--radius-panel)] border border-line bg-surface ${
+              skeletonFading ? 'fade-swap-out' : 'animate-pulse'
+            }`}
           />
-        </section>
-      )}
+        )}
+        {!loading && (
+          <section
+            aria-label="Ringkasan lamaran"
+            className={skeletonFading ? 'fade-swap-in' : ''}
+          >
+            <MetricStrip
+              metrics={[
+                { label: 'Total', value: counts.ALL },
+                { label: 'Interview', value: counts.INTERVIEW, tone: 'INTERVIEW' },
+                { label: 'Offer', value: counts.OFFER, tone: 'OFFER' },
+                { label: 'Rejected', value: counts.REJECTED, tone: 'REJECTED' },
+              ]}
+            />
+          </section>
+        )}
+      </div>
 
       {!loading && !loadFailed && (
         <Toolbar
@@ -209,94 +255,111 @@ export function Applications() {
         </div>
       )}
 
-      {loading ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3" aria-busy="true">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5"
-            >
-              <div className="flex items-start gap-3">
-                <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-3/4 animate-pulse rounded bg-sunken" />
-                  <div className="h-3 w-1/2 animate-pulse rounded bg-sunken" />
+      <div key={filter} className={loading ? '' : 'animate-filter'}>
+        {loading || skeletonFading ? (
+          <div
+            aria-busy="true"
+            className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3"
+          >
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-3/4 animate-pulse rounded bg-sunken" />
+                    <div className="h-3 w-1/2 animate-pulse rounded bg-sunken" />
+                  </div>
+                </div>
+                <div className="h-3 w-full animate-pulse rounded bg-sunken" />
+                <div className="mt-auto flex items-center justify-between pt-1">
+                  <div className="h-6 w-20 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+                  <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
                 </div>
               </div>
-              <div className="h-3 w-full animate-pulse rounded bg-sunken" />
-              <div className="mt-auto flex items-center justify-between pt-1">
-                <div className="h-6 w-20 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : loadFailed ? null : visible.length === 0 ? (
-        <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
-          <LogoMark size={40} accent={false} className="mx-auto text-line-strong" />
-          <h2 className="mt-4 text-base font-semibold text-ink">
-            {apps.length === 0 ? 'Belum ada lamaran' : 'Tidak ada yang cocok'}
-          </h2>
-          <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-relaxed text-ink-secondary">
-            {apps.length === 0
-              ? 'Lamaran pertama cukup butuh nama perusahaan dan posisi. Sisanya bisa menyusul.'
-              : 'Coba kata kunci lain, atau lepas filter status yang sedang aktif.'}
-          </p>
-          {apps.length === 0 ? (
-            <Button type="button" onClick={() => openForm()} className="mt-5">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Tambah lamaran pertama
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              onClick={() => {
-                setQuery('')
-                setFilter('ALL')
-              }}
-              className="mt-5"
-            >
-              Reset filter
-            </Button>
-          )}
-        </div>
-      ) : view === 'table' ? (
-        <>
-          <div className="hidden md:block">
-            <ApplicationTable
-              apps={visible}
-              onStatus={setStatus}
-              onEdit={openForm}
-              onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
-            />
+            ))}
           </div>
-          <div className="grid grid-cols-1 gap-4 md:hidden">
+        ) : loadFailed ? null : visible.length === 0 ? (
+          <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
+            <LogoMark size={40} accent={false} className="mx-auto text-line-strong" />
+            <h2 className="mt-4 text-base font-semibold text-ink">
+              {apps.length === 0 ? 'Belum ada lamaran' : 'Tidak ada yang cocok'}
+            </h2>
+            <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-relaxed text-ink-secondary">
+              {apps.length === 0
+                ? 'Lamaran pertama cukup butuh nama perusahaan dan posisi. Sisanya bisa menyusul.'
+                : 'Coba kata kunci lain, atau lepas filter status yang sedang aktif.'}
+            </p>
+            {apps.length === 0 ? (
+              <Button type="button" onClick={() => openForm()} className="mt-5">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Tambah lamaran pertama
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                size="small"
+                onClick={() => {
+                  setQuery('')
+                  setFilter('ALL')
+                }}
+                className="mt-5"
+              >
+                Reset filter
+              </Button>
+            )}
+          </div>
+        ) : view === 'table' ? (
+          <>
+            <div className="hidden md:block">
+              <ApplicationTable
+                apps={visible}
+                enteringIds={enteringIds}
+                leavingIds={leavingIds}
+                onRowEnterEnd={finishEnter}
+                onRowLeaveEnd={finishLeave}
+                onStatus={setStatus}
+                onEdit={openForm}
+                onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:hidden">
+              {visible.map((app) => (
+                <ApplicationCard
+                  key={app.id}
+                  app={app}
+                  entering={enteringIds.has(app.id)}
+                  leaving={leavingIds.has(app.id)}
+                  onEnterEnd={finishEnter}
+                  onLeaveEnd={finishLeave}
+                  onStatus={setStatus}
+                  onEdit={openForm}
+                  onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {visible.map((app) => (
               <ApplicationCard
                 key={app.id}
                 app={app}
+                entering={enteringIds.has(app.id)}
+                leaving={leavingIds.has(app.id)}
+                onEnterEnd={finishEnter}
+                onLeaveEnd={finishLeave}
                 onStatus={setStatus}
                 onEdit={openForm}
                 onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
               />
             ))}
           </div>
-        </>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          {visible.map((app) => (
-            <ApplicationCard
-              key={app.id}
-              app={app}
-              onStatus={setStatus}
-              onEdit={openForm}
-              onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
-            />
-          ))}
-        </div>
-      )}
+        )}
+      </div>
 
       <ApplicationForm
         key={formState.seq}

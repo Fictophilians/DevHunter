@@ -195,4 +195,83 @@
   .animate-status {
     animation: status-in var(--duration-fast) var(--ease-standard) both;
   }
+
+  /* Cards explain where they came from and when they are gone. */
+  @keyframes card-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes card-leave {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  @keyframes filter-in {
+    from {
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  .animate-enter {
+    animation: card-enter var(--duration-enter) var(--ease-standard) both;
+  }
+
+  .animate-leave-card {
+    animation: card-leave var(--duration-fast) var(--ease-standard) both;
+  }
+
+  .animate-filter {
+    animation: filter-in var(--duration-filter) var(--ease-standard) both;
+  }
+
+  /* Skeleton and content share one grid cell so the cross-fade cannot reflow. */
+  .fade-swap {
+    display: grid;
+  }
+
+  .fade-swap > * {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+
+  .fade-swap-in {
+    animation: fade-in var(--duration-swap) var(--ease-standard) both;
+  }
+
+  .fade-swap-out {
+    animation: fade-out var(--duration-swap) var(--ease-standard) both;
+    pointer-events: none;
+  }
+
+  /* Hidden card actions slide 2px as they appear; pointer events stay gated. */
+  @media (hover: hover) and (pointer: fine) {
+    .card-actions {
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity var(--duration-fast) var(--ease-standard),
+        transform var(--duration-fast) var(--ease-standard);
+    }
+
+    .group:hover .card-actions,
+    .group:focus-within .card-actions {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
