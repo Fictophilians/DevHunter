@@ -180,3 +180,19 @@
     scale: 1 1;
   }
 }
+
+@layer utilities {
+  /* A status change is a state change, not a decoration: dot and label swap in
+     place over 120ms. Keyed elements remount only the presentation layer, so
+     the native select keeps focus. */
+  @keyframes status-in {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  .animate-status {
+    animation: status-in var(--duration-fast) var(--ease-standard) both;
+  }
+}
