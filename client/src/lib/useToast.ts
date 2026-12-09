@@ -4,41 +4,44 @@ import type { Toast, ToastKind } from '../components/ui/Toast'
 const DURATION = 5000
 const EXIT = 140
 
-type Timer = { timeout: number; remaining: number; startedAt: number }
+type Timer = { id: number; remaining: number; startedAt: number }
 
 export function useToast() {
   const [toasts, setToasts] = useState<Toast[]>([])
   const seq = useRef(0)
   const timers = useRef(new Map<number, Timer>())
-  const leaving = useRef(new Set<number>())
 
   const clear = useCallback((id: number) => {
     const timer = timers.current.get(id)
-    if (timer) window.clearTimeout(timer.timeout)
+    if (timer?.id) window.clearTimeout(timer.id)
+    if (timer) timer.id = 0
+  }, [])
+
+  const remove = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id))
+    timers.current.delete(id)
   }, [])
 
   const dismiss = useCallback(
     (id: number) => {
-      if (leaving.current.has(id)) return
-      leaving.current.add(id)
+      const timer = timers.current.get(id)
+      if (!timer || timer.remaining < 0) return
+      timer.remaining = -1 // leaving: ignore further holds
       clear(id)
       setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, leaving: true } : t)))
-      const timeout = window.setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id))
-        timers.current.delete(id)
-        leaving.current.delete(id)
-      }, EXIT)
-      timers.current.set(id, { timeout, remaining: 0, startedAt: 0 })
+      timer.id = window.setTimeout(() => remove(id), EXIT)
     },
-    [clear],
+    [clear, remove],
   )
 
   const arm = useCallback(
     (id: number, remaining: number) => {
       clear(id)
-      const startedAt = Date.now()
-      const timeout = window.setTimeout(() => dismiss(id), remaining)
-      timers.current.set(id, { timeout, remaining, startedAt })
+      timers.current.set(id, {
+        id: window.setTimeout(() => dismiss(id), remaining),
+        remaining,
+        startedAt: Date.now(),
+      })
     },
     [clear, dismiss],
   )
@@ -52,31 +55,26 @@ export function useToast() {
     [arm],
   )
 
-  const pause = useCallback(
-    (id: number) => {
+  /** Held on hover or focus; resumes with the time that was left. */
+  const hold = useCallback(
+    (id: number, held: boolean) => {
       const timer = timers.current.get(id)
-      if (!timer || leaving.current.has(id) || timer.timeout === 0) return
-      const remaining = Math.max(0, timer.remaining - (Date.now() - timer.startedAt))
-      window.clearTimeout(timer.timeout)
-      timers.current.set(id, { ...timer, timeout: 0, remaining, startedAt: 0 })
-      if (remaining === 0) dismiss(id)
+      if (!timer || timer.remaining < 0) return
+      if (held && timer.id) {
+        const remaining = Math.max(0, timer.remaining - (Date.now() - timer.startedAt))
+        clear(id)
+        timer.remaining = remaining
+        if (remaining === 0) dismiss(id)
+      } else if (!held && !timer.id && timer.remaining > 0) {
+        arm(id, timer.remaining)
+      }
     },
-    [dismiss],
-  )
-
-  const resume = useCallback(
-    (id: number) => {
-      const timer = timers.current.get(id)
-      if (!timer || leaving.current.has(id) || timer.timeout !== 0) return
-      if (timer.remaining > 0) arm(id, timer.remaining)
-      else dismiss(id)
-    },
-    [arm, dismiss],
+    [arm, clear, dismiss],
   )
 
   useEffect(
     () => () => {
-      for (const timer of timers.current.values()) window.clearTimeout(timer.timeout)
+      for (const timer of timers.current.values()) if (timer.id) window.clearTimeout(timer.id)
     },
     [],
   )
@@ -84,8 +82,7 @@ export function useToast() {
   return {
     toasts,
     dismiss,
-    pause,
-    resume,
+    hold,
     success: (m: string) => push('success', m),
     error: (m: string) => push('error', m),
   }

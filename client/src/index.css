@@ -383,6 +383,59 @@
     animation: reveal var(--duration-enter) var(--ease-standard) both;
   }
 
+  /*
+   * Mobile navigation slides down from the header and back up on close.
+   * display uses allow-discrete so the panel stays painted for the exit;
+   * inert (set by Navbar) removes it from tab order while it is closed.
+   */
+  .mobile-nav {
+    display: none;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard),
+      display var(--duration-base) allow-discrete;
+  }
+
+  @media (max-width: 767px) {
+    .mobile-nav[data-open='true'] {
+      display: block;
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      .mobile-nav[data-open='true'] {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+    }
+  }
+
+  /* The auth form is a route swap, so the panel slides with the reading
+     direction: register enters from the right, login from the left. */
+  @keyframes form-from-right {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+
+  @keyframes form-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+
+  .auth-panel-register {
+    animation: form-from-right var(--duration-enter) var(--ease-standard) both;
+  }
+
+  .auth-panel-login {
+    animation: form-from-left var(--duration-enter) var(--ease-standard) both;
+  }
+
   /* Hidden card actions slide 2px as they appear. Pointer events are gated for
      every fine pointer, not just sm and up, so a narrow desktop window cannot
      bring back invisible click targets. */

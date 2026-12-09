@@ -26,7 +26,7 @@ const points = [
  * screen with a preview so a new visitor sees the product before signing up.
  * The preview is decoration only — every real control stays in the form column.
  */
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({ mode, children }: { mode: 'login' | 'register'; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-2">
       <div className="flex min-h-screen flex-col">
@@ -37,7 +37,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="flex flex-1 items-center px-4 pb-14 pt-2 sm:px-6">
-          <div className="mx-auto w-full max-w-[400px]">{children}</div>
+          <div
+            className={`mx-auto w-full max-w-[400px] ${
+              mode === 'register' ? 'auth-panel-register' : 'auth-panel-login'
+            }`}
+          >
+            {children}
+          </div>
         </main>
       </div>
 

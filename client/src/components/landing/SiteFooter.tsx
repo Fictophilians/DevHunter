@@ -64,8 +64,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
           </div>
         </dl>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <p className="mono-label text-ink-muted">Dibuat untuk melacak, bukan pajangan</p>
+        <div className="flex flex-wrap items-center justify-end py-4">
           <a href="#atas" className={linkClass}>
             Kembali ke atas
           </a>

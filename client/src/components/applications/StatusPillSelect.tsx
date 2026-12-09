@@ -31,7 +31,7 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as Status)}
-        className="h-7 cursor-pointer appearance-none bg-transparent pl-1.5 pr-6 text-transparent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        className="h-7 cursor-pointer appearance-none bg-transparent pl-1.5 pr-6 text-current focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         {STATUSES.map((status) => (
           <option key={status} value={status} className="bg-surface text-ink">
@@ -39,13 +39,6 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
           </option>
         ))}
       </select>
-      <span
-        key={`label-${value}`}
-        aria-hidden="true"
-        className="animate-status pointer-events-none absolute left-[14px] top-1/2 -translate-y-1/2"
-      >
-        {tone.label}
-      </span>
       <ChevronDown
         className="pointer-events-none absolute right-1.5 h-3 w-3 opacity-70"
         aria-hidden="true"

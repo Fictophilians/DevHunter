@@ -115,12 +115,13 @@ export function Navbar() {
         </div>
       </div>
 
-      {open && (
-        <nav
-          id="menu-publik"
-          aria-label="Navigasi utama"
-          className="border-t border-line bg-surface md:hidden"
-        >
+      <nav
+        id="menu-publik"
+        aria-label="Navigasi utama"
+        data-open={open}
+        inert={!open}
+        className="mobile-nav border-t border-line bg-surface md:hidden"
+      >
           {sections.map((section) => (
             <a key={section.href} href={section.href} className={stackedLink} onClick={() => setOpen(false)}>
               {section.label}
@@ -150,8 +151,7 @@ export function Navbar() {
               </Link>
             </>
           )}
-        </nav>
-      )}
+      </nav>
     </header>
   )
 }

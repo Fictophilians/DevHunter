@@ -104,7 +104,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
   }
 
   return (
-    <AuthShell>
+    <AuthShell mode={isRegister ? 'register' : 'login'}>
       <nav aria-label="Pilih masuk atau daftar" className="flex gap-6 border-b border-line">
         <Link to="/login" aria-current={!isRegister ? 'page' : undefined} className={tabClass(!isRegister)}>
           Masuk

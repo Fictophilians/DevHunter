@@ -10,16 +10,18 @@ export function useFadeSwap(loading: boolean) {
   const [wasLoading, setWasLoading] = useState(loading)
   const [showOld, setShowOld] = useState(false)
 
+  // Adjusting during render avoids an extra paint before the old layer appears.
+  // Starting a new load cancels an earlier fade; finishing one starts it.
   if (wasLoading !== loading) {
     setWasLoading(loading)
-    if (!loading) setShowOld(true)
+    setShowOld(!loading)
   }
 
   useEffect(() => {
-    if (!showOld) return
+    if (!showOld || loading) return
     const timer = window.setTimeout(() => setShowOld(false), SWAP_MS)
     return () => window.clearTimeout(timer)
-  }, [showOld])
+  }, [showOld, loading])
 
-  return showOld
+  return showOld && !loading
 }

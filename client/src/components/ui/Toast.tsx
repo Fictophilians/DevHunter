@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import type { SyntheticEvent } from 'react'
 import { CheckCircle2, X, XCircle } from 'lucide-react'
 
 export type ToastKind = 'success' | 'error'
@@ -12,26 +12,17 @@ const tone: Record<ToastKind, { icon: typeof CheckCircle2; color: string; border
 export function Toaster({
   toasts,
   onDismiss,
-  onPause,
-  onResume,
+  onHold,
 }: {
   toasts: Toast[]
   onDismiss: (id: number) => void
-  onPause: (id: number) => void
-  onResume: (id: number) => void
+  onHold: (id: number, held: boolean) => void
 }) {
-  const hovered = useRef(new Set<number>())
-  const focused = useRef(new Set<number>())
-
-  useEffect(() => {
-    const active = new Set(toasts.map((t) => t.id))
-    for (const id of hovered.current) if (!active.has(id)) hovered.current.delete(id)
-    for (const id of focused.current) if (!active.has(id)) focused.current.delete(id)
-  }, [toasts])
-
-  function sync(id: number) {
-    if (hovered.current.has(id) || focused.current.has(id)) onPause(id)
-    else onResume(id)
+  // CSS pseudo-classes already know whether the pointer or focus is still
+  // inside, so leaving one while the other remains cannot resume the timer.
+  function release(e: SyntheticEvent<HTMLDivElement>, id: number) {
+    const el = e.currentTarget
+    onHold(id, el.matches(':hover') || el.matches(':focus-within'))
   }
 
   return (
@@ -46,24 +37,10 @@ export function Toaster({
           <div
             key={t.id}
             data-state={t.leaving ? 'leaving' : 'visible'}
-            onMouseEnter={() => {
-              hovered.current.add(t.id)
-              sync(t.id)
-            }}
-            onMouseLeave={(e) => {
-              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
-              hovered.current.delete(t.id)
-              sync(t.id)
-            }}
-            onFocusCapture={() => {
-              focused.current.add(t.id)
-              sync(t.id)
-            }}
-            onBlurCapture={(e) => {
-              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
-              focused.current.delete(t.id)
-              sync(t.id)
-            }}
+            onMouseEnter={() => onHold(t.id, true)}
+            onMouseLeave={(e) => release(e, t.id)}
+            onFocusCapture={() => onHold(t.id, true)}
+            onBlurCapture={(e) => release(e, t.id)}
             onClick={() => onDismiss(t.id)}
             className={`toast-surface flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-card)] border border-line ${border} border-l-[3px] bg-surface px-4 py-3 shadow-[var(--shadow-pop)]`}
           >

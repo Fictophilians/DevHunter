@@ -155,6 +155,8 @@ Satu skala dipakai di seluruh aplikasi, didefinisikan sebagai token di `client/s
 | `--duration-draw` | `600ms` | Garis grafik, sekali saat mount |
 | `--duration-grow` | `400ms` | Bar grafik, stagger 30ms, sekali saat mount |
 
+Dua transisi arah juga memakai skala ini: panel nav mobile masuk/keluar 180ms dari atas, dan panel auth masuk 200ms dari sisi tujuan (`Daftar` dari kanan, `Masuk` dari kiri). Keduanya hanya memakai opacity + transform dan mematuhi `prefers-reduced-motion`.
+
 Aturan properti: hanya `opacity`, `transform`, dan `stroke-dashoffset`. Tidak ada `width`, `height`, `margin`, `padding`, `top`, atau `left`. Focus ring tidak dianimasikan — outline harus muncul instan.
 
 `@media (prefers-reduced-motion: reduce)` memaksa durasi dan delay ke nol. Semua keyframe ditulis sehingga frame akhir adalah state terlihat, jadi reduced motion tidak pernah meninggalkan elemen invisible.
@@ -312,6 +314,9 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 | Ghost/ikon | transparan | `--color-ink-secondary` | – | bg `--color-sunken`, teks ink |
 | Danger (ikon) | transparan | `--color-ink-muted` | – | bg `--color-rejected-surface`, teks `--color-rejected` |
 
+Tinggi: 40 (default), 32 (small). Radius 6. Padding horizontal 16. Tidak ada varian berwarna selain danger.
+Disabled: opacity 50%, `cursor: not-allowed`.
+
 ### 6.9 `SiteFooter`
 
 Footer landing dibaca sebagai kolofon dokumen, bukan panel navigasi kedua.
@@ -320,12 +325,9 @@ Footer landing dibaca sebagai kolofon dokumen, bukan panel navigasi kedua.
 - Identitas memakai `LogoMark` 20px + wordmark 15px/600; jangan memakai `Logo` 28px milik header.
 - Navigasi hanya memuat tautan yang benar-benar ada: `#fitur`, `#cara-kerja`, dan `Dashboard`/`Masuk`/`Daftar` sesuai status auth. Tidak ada tautan placeholder.
 - Strip fakta memakai teknik `gap-px` di atas `bg-line` seperti `MetricStrip`: Versi, Tumpukan, Data. Di mobile menjadi 2 kolom dengan sel Data membentang.
-- Baris penutup memuat kalimat pendek + anchor `Kembali ke atas` ke `#atas`, yang dipasang pada wrapper halaman Landing.
+- Baris penutup hanya memuat anchor `Kembali ke atas` ke `#atas`, yang dipasang pada wrapper halaman Landing. Tidak ada tagline dekoratif di baris ini.
 - Target tautan minimal 40px tinggi. Hover/fokus memakai `.transition-ui`; tidak ada animasi baru, shadow, gradient, atau ikon baru.
 - Tidak ada CTA kedua di footer — CTA sudah ada tepat di atasnya.
-
-Tinggi: 40 (default), 32 (small). Radius 6. Padding horizontal 16. Tidak ada varian berwarna selain danger.
-Disabled: opacity 50%, `cursor: not-allowed`.
 
 ---
 
@@ -340,7 +342,7 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 
 **Aturan:** setiap aksi yang mengubah data **wajib** punya umpan balik terlihat. Tidak ada kegagalan senyap.
 
-Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, status pill cross-fade di tempat, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Landing hanya reveal sekali saat mount; menggulir tidak memicu animasi ulang.
+Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, dot status pill cross-fade di tempat sementara label tetap teks `<select>` asli, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Landing hanya reveal sekali saat mount; menggulir tidak memicu animasi ulang.
 
 **Konfirmasi hapus:** memakai komponen reusable `<ConfirmDialog>` berbasis `<dialog>`.
 

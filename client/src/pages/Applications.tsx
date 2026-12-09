@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { api, type Application, type NewApplication, type Status } from '../lib/api'
 import { ApplicationCard } from '../components/applications/ApplicationCard'
@@ -43,10 +43,18 @@ export function Applications() {
   const [view, setView] = useState<ViewMode>(readSavedView)
   const [enteringIds, setEnteringIds] = useState<Set<string>>(() => new Set())
   const [leavingIds, setLeavingIds] = useState<Set<string>>(() => new Set())
-  const leaveTimeouts = useRef(new Map<string, number>())
-  const pendingLeaves = useRef(new Set<string>())
+  // One ref does both jobs: it guards against a double finish and keeps the
+  // fallback timer for rows whose animationend never fires.
+  const pendingLeaves = useRef(new Map<string, number>())
   const skeletonFading = useFadeSwap(loading)
   const toast = useToast()
+
+  useEffect(() => {
+    const timeouts = pendingLeaves.current
+    return () => {
+      for (const timeout of timeouts.values()) window.clearTimeout(timeout)
+    }
+  }, [])
 
   function changeView(next: ViewMode) {
     setView(next)
@@ -103,12 +111,10 @@ export function Applications() {
   }
 
   function finishLeave(id: string) {
-    if (!pendingLeaves.current.delete(id)) return
-    const timeout = leaveTimeouts.current.get(id)
-    if (timeout !== undefined) {
-      window.clearTimeout(timeout)
-      leaveTimeouts.current.delete(id)
-    }
+    const timeout = pendingLeaves.current.get(id)
+    if (timeout === undefined) return
+    window.clearTimeout(timeout)
+    pendingLeaves.current.delete(id)
     setLeavingIds((prev) => {
       const next = new Set(prev)
       next.delete(id)
@@ -130,12 +136,11 @@ export function Applications() {
     setDeleteState((prev) => ({ ...prev, error: '', busy: true }))
     try {
       await api.remove(target.id)
-      pendingLeaves.current.add(target.id)
       setLeavingIds((prev) => new Set(prev).add(target.id))
       // If animationend never fires (background tab, reduced motion edge case),
       // still remove the row rather than leaving an undeletable ghost.
       const timeout = window.setTimeout(() => finishLeave(target.id), 160)
-      leaveTimeouts.current.set(target.id, timeout)
+      pendingLeaves.current.set(target.id, timeout)
       setDeleteState({ target: null, error: '', busy: false })
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Gagal menghapus lamaran'
@@ -383,12 +388,7 @@ export function Applications() {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteState({ target: null, error: '', busy: false })}
       />
-      <Toaster
-        toasts={toast.toasts}
-        onDismiss={toast.dismiss}
-        onPause={toast.pause}
-        onResume={toast.resume}
-      />
+      <Toaster toasts={toast.toasts} onDismiss={toast.dismiss} onHold={toast.hold} />
     </div>
   )
 }
