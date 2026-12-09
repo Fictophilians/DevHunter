@@ -47,7 +47,10 @@ export function AuthShell({ mode, children }: { mode: 'login' | 'register'; chil
         </main>
       </div>
 
-      <aside className="hidden border-l border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-y-auto lg:px-12 lg:py-14">
+      <aside
+        aria-hidden="true"
+        className="hidden border-l border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-y-auto lg:px-12 lg:py-14"
+      >
         <div className="mx-auto w-full max-w-[440px]">
           <p className="mono-label text-ink-muted">devhunter / pratinjau</p>
           <h2 className="mt-3 text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-ink">

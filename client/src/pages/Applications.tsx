@@ -65,6 +65,16 @@ export function Applications() {
     }
   }
 
+  function changeFilter(next: Status | 'ALL') {
+    setFilter(next)
+    setEnteringIds(new Set())
+  }
+
+  function changeQuery(next: string) {
+    setQuery(next)
+    setEnteringIds(new Set())
+  }
+
   function openForm(app: Application | null = null) {
     setFormState((prev) => ({ open: true, app, seq: prev.seq + 1 }))
   }
@@ -237,9 +247,9 @@ export function Applications() {
       {!loading && !loadFailed && (
         <Toolbar
           query={query}
-          onQuery={setQuery}
+          onQuery={changeQuery}
           filter={filter}
-          onFilter={setFilter}
+          onFilter={changeFilter}
           sort={sort}
           onSort={setSort}
           view={view}
@@ -262,11 +272,13 @@ export function Applications() {
         </div>
       )}
 
-      <div key={filter} className={loading ? '' : 'animate-filter'}>
-        {loading || skeletonFading ? (
+      <div className="fade-swap">
+        {(loading || skeletonFading) && (
           <div
             aria-busy="true"
-            className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3"
+            className={`grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3 ${
+              skeletonFading ? 'fade-swap-out' : ''
+            }`}
           >
             {Array.from({ length: 6 }).map((_, i) => (
               <div
@@ -288,7 +300,11 @@ export function Applications() {
               </div>
             ))}
           </div>
-        ) : loadFailed ? null : visible.length === 0 ? (
+        )}
+        {!loading && !loadFailed && (
+          <div className={skeletonFading ? 'fade-swap-in' : ''}>
+            <div key={filter} className="animate-filter">
+              {visible.length === 0 ? (
           <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
             <LogoMark size={40} accent={false} className="mx-auto text-line-strong" />
             <h2 className="mt-4 text-base font-semibold text-ink">
@@ -310,8 +326,8 @@ export function Applications() {
                 variant="secondary"
                 size="small"
                 onClick={() => {
-                  setQuery('')
-                  setFilter('ALL')
+                  changeQuery('')
+                  changeFilter('ALL')
                 }}
                 className="mt-5"
               >
@@ -364,6 +380,9 @@ export function Applications() {
                 onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
               />
             ))}
+          </div>
+        )}
+            </div>
           </div>
         )}
       </div>

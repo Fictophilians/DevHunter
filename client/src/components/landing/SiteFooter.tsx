@@ -50,15 +50,15 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <dl className="grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-3">
-          <div className="bg-canvas py-3 sm:px-4">
+          <div className="bg-canvas px-3 py-3 sm:px-4">
             <dt className="mono-label text-ink-muted">Versi</dt>
             <dd className="mt-1 text-[13px] text-ink">0.1.0</dd>
           </div>
-          <div className="bg-canvas py-3 sm:px-4">
+          <div className="bg-canvas px-3 py-3 sm:px-4">
             <dt className="mono-label text-ink-muted">Tumpukan</dt>
             <dd className="mt-1 text-[13px] text-ink">React · Express · Postgres</dd>
           </div>
-          <div className="col-span-2 bg-canvas py-3 sm:col-span-1 sm:px-4">
+          <div className="col-span-2 bg-canvas px-3 py-3 sm:col-span-1 sm:px-4">
             <dt className="mono-label text-ink-muted">Data</dt>
             <dd className="mt-1 text-[13px] text-ink">Postgres per akun</dd>
           </div>

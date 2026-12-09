@@ -61,7 +61,7 @@ Didefinisikan di `client/src/index.css` sebagai CSS variables + `@theme` Tailwin
 | `--color-line-strong` | `#D6D3D1` | Border input, kartu interaktif |
 | `--color-ink` | `#0C0A09` | Judul, angka |
 | `--color-ink-secondary` | `#44403C` | Body, label form |
-| `--color-ink-muted` | `#78716C` | Placeholder, metadata, tanggal |
+| `--color-ink-muted` | `#6C6560` | Placeholder, metadata, tanggal |
 
 ### 4.2 Warna — Aksi & Merek
 

@@ -21,7 +21,7 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
     >
       <span
         key={value}
-        className={`animate-status pointer-events-none ml-2 h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`}
+        className={`animate-status pointer-events-none absolute left-2 h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`}
         aria-hidden="true"
       />
       <label className="sr-only" htmlFor={id}>
@@ -31,7 +31,7 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as Status)}
-        className="h-7 cursor-pointer appearance-none bg-transparent pl-1.5 pr-6 text-current focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        className="h-7 cursor-pointer appearance-none bg-transparent pl-5 pr-6 text-current focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         {STATUSES.map((status) => (
           <option key={status} value={status} className="bg-surface text-ink">

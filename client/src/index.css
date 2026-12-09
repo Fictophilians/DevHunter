@@ -22,7 +22,7 @@
   /* Text */
   --color-ink: #0c0a09;
   --color-ink-secondary: #44403c;
-  --color-ink-muted: #78716c;
+  --color-ink-muted: #6c6560;
 
   /* Action — primary controls */
   --color-action: #161412;
@@ -122,7 +122,8 @@
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
+    *::after,
+    *::backdrop {
       animation-duration: 0.01ms !important;
       animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
@@ -283,6 +284,7 @@
 
   .animate-leave-card {
     animation: card-leave var(--duration-fast) var(--ease-standard) both;
+    pointer-events: none;
   }
 
   .animate-filter {

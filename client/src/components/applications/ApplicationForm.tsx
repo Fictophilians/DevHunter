@@ -70,7 +70,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
   }
 
   function requestClose() {
-    dialogRef.current?.close()
+    if (!busy) dialogRef.current?.close()
   }
 
   async function submit(event: React.FormEvent) {
@@ -115,6 +115,9 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
   return (
     <dialog
       ref={dialogRef}
+      onCancel={(e) => {
+        if (busy) e.preventDefault()
+      }}
       onClose={onClose}
       onClick={(e) => {
         // Clicking the backdrop (the dialog element itself) dismisses.
@@ -136,9 +139,10 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
           </div>
           <button
             type="button"
+            disabled={busy}
             onClick={requestClose}
             aria-label="Tutup dialog"
-            className="-mr-1 -mt-1 rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
+            className="-mr-1 -mt-1 rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -256,7 +260,13 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
         )}
 
         <div className="flex gap-2 border-t border-line pt-4">
-          <Button type="button" variant="secondary" onClick={requestClose} className="flex-1">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy}
+            onClick={requestClose}
+            className="flex-1"
+          >
             Batal
           </Button>
           <Button type="submit" disabled={busy} className="flex-1">
