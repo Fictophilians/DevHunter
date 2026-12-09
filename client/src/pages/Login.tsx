@@ -16,7 +16,7 @@ type FormErrors = { username?: string; password?: string; confirm?: string }
 const USERNAME_RE = /^[a-zA-Z0-9._-]+$/
 
 const tabClass = (active: boolean) =>
-  `-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors duration-150 ${
+  `-mb-px border-b-2 pb-2.5 text-sm font-medium transition-ui ${
     active
       ? 'border-ink text-ink'
       : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink'
@@ -183,7 +183,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-[var(--radius-control)] p-1 text-ink-muted transition-colors duration-150 hover:text-ink-secondary"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-[var(--radius-control)] p-1 text-ink-muted transition-ui hover:text-ink-secondary"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />

@@ -38,7 +38,7 @@ export function Toaster({
                 onDismiss(t.id)
               }}
               aria-label="Tutup notifikasi"
-              className="shrink-0 rounded-[var(--radius-control)] p-0.5 text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink-secondary"
+              className="shrink-0 rounded-[var(--radius-control)] p-0.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

@@ -138,7 +138,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
             type="button"
             onClick={requestClose}
             aria-label="Tutup dialog"
-            className="-mr-1 -mt-1 rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink-secondary"
+            className="-mr-1 -mt-1 rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

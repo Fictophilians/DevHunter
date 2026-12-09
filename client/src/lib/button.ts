@@ -2,7 +2,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive'
 type Size = 'default' | 'small'
 
 const base =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium transition-ui active-press disabled:cursor-not-allowed disabled:opacity-50'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-action text-action-ink hover:bg-action-hover',

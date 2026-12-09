@@ -12,9 +12,9 @@ const sections = [
   { href: '#cara-kerja', label: 'Cara kerja' },
 ]
 
-const inlineLink = 'text-[13px] font-medium text-ink-secondary transition-colors hover:text-ink'
+const inlineLink = 'text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink'
 const stackedLink =
-  'block border-b border-line px-4 py-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-sunken hover:text-ink'
+  'block border-b border-line px-4 py-3 text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink'
 
 /**
  * Public header. One header for every width: links collapse into a disclosure
@@ -45,7 +45,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-20 border-b transition-colors ${
+      className={`sticky top-0 z-20 border-b transition-ui ${
         scrolled ? 'border-line bg-surface/95 backdrop-blur-md' : 'border-transparent bg-canvas/85 backdrop-blur-sm'
       }`}
     >
@@ -108,7 +108,7 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="menu-publik"
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-secondary transition-colors hover:bg-sunken hover:text-ink md:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-secondary transition-ui hover:bg-sunken hover:text-ink md:hidden"
           >
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
@@ -135,7 +135,7 @@ export function Navbar() {
                 type="button"
                 disabled={loggingOut}
                 onClick={() => void handleLogout()}
-                className="block w-full cursor-pointer px-4 py-3 text-left text-sm font-medium text-ink-secondary transition-colors hover:bg-sunken hover:text-ink disabled:opacity-50"
+                className="block w-full cursor-pointer px-4 py-3 text-left text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink disabled:opacity-50"
               >
                 Keluar
               </button>

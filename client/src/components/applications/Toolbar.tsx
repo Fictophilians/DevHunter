@@ -44,7 +44,7 @@ export function Toolbar({
             onChange={(e) => onQuery(e.target.value)}
             placeholder="Cari perusahaan atau posisi…"
             aria-label="Cari lamaran"
-            className="h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 hover:border-ink-muted focus:border-action focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            className="h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted transition-ui hover:border-ink-muted focus:border-action focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </div>
 
@@ -70,7 +70,7 @@ export function Toolbar({
               onClick={() => onView('cards')}
               aria-pressed={view === 'cards'}
               aria-label="Tampilan kartu"
-              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-colors duration-150 ${
+              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-ui ${
                 view === 'cards'
                   ? 'bg-action-subtle text-ink'
                   : 'text-ink-secondary hover:bg-sunken hover:text-ink'
@@ -84,7 +84,7 @@ export function Toolbar({
               onClick={() => onView('table')}
               aria-pressed={view === 'table'}
               aria-label="Tampilan tabel"
-              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-colors duration-150 ${
+              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-ui ${
                 view === 'table'
                   ? 'bg-action-subtle text-ink'
                   : 'text-ink-secondary hover:bg-sunken hover:text-ink'

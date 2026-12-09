@@ -32,7 +32,6 @@
 
   /* Brand — the mark's dot and the primary chart series only */
   --color-brand: #0f766e;
-  --color-brand-subtle: #f0fdfa;
 
   /* Status — text/bg pairs checked for >= 4.5:1 contrast */
   --color-applied: #1e40af;
@@ -75,6 +74,21 @@
   /* Elevation — only overlays get a shadow */
   --shadow-pop: 0 8px 20px rgb(12 10 9 / 0.12);
   --shadow-overlay: 0 24px 48px rgb(12 10 9 / 0.16);
+
+  /*
+   * Motion — one scale for the whole app. See .md/DESIGN/design.md §4.8.
+   * Exits are always shorter than entrances: leaving should feel immediate,
+   * arriving should feel deliberate. One curve, no exceptions.
+   */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-enter: 200ms;
+  --duration-exit: 140ms;
+  --duration-filter: 100ms;
+  --duration-swap: 150ms;
+  --duration-draw: 600ms;
+  --duration-grow: 400ms;
 }
 
 @layer base {
@@ -110,6 +124,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
@@ -128,5 +143,40 @@
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  /*
+   * The only hover/focus transition in the app. Colour, opacity, and transform
+   * only — never layout. Replaces `transition-colors duration-150` so the
+   * timing is one decision instead of twenty. Focus outlines are deliberately
+   * absent: a focus ring must appear instantly.
+   */
+  .transition-ui {
+    transition-property: color, background-color, border-color, opacity, transform,
+      translate, scale;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  /* Press feedback: 1px, without shrinking the touch target. */
+  .active-press:active {
+    transform: translateY(1px);
+  }
+
+  /*
+   * Active markers scale from their left edge instead of moving between items.
+   * NavLink supplies aria-current, so no extra state is needed.
+   */
+  .rail-marker::before {
+    content: '';
+    position: absolute;
+    background-color: var(--color-ink);
+    scale: 0 1;
+    transform-origin: left center;
+    transition: scale var(--duration-enter) var(--ease-standard);
+  }
+
+  .rail-marker[aria-current='page']::before {
+    scale: 1 1;
   }
 }

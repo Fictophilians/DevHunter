@@ -18,7 +18,7 @@ type Props = {
 
 export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
   return (
-    <article className="group relative flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors duration-150 hover:border-line-strong focus-within:border-line-strong">
+    <article className="group relative flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-ui hover:border-line-strong focus-within:border-line-strong">
       <div className="flex items-start gap-3">
         <CompanyAvatar name={app.company} />
 
@@ -37,12 +37,12 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
           </p>
         </div>
 
-        <div className="absolute right-2 top-2 flex items-center gap-0.5 transition-opacity duration-150 focus-within:opacity-100 sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:opacity-100">
+        <div className="absolute right-2 top-2 flex items-center gap-0.5 transition-ui focus-within:opacity-100 sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:opacity-100">
           <button
             type="button"
             onClick={() => onEdit(app)}
             aria-label={`Edit ${app.role} di ${app.company}`}
-            className="cursor-pointer rounded-[var(--radius-control)] bg-surface/90 p-1.5 text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink-secondary"
+            className="cursor-pointer rounded-[var(--radius-control)] bg-surface/90 p-1.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -50,7 +50,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
             type="button"
             onClick={() => onDelete(app)}
             aria-label={`Hapus ${app.role} di ${app.company}`}
-            className="cursor-pointer rounded-[var(--radius-control)] bg-surface/90 p-1.5 text-ink-muted transition-colors duration-150 hover:bg-rejected-surface hover:text-rejected"
+            className="cursor-pointer rounded-[var(--radius-control)] bg-surface/90 p-1.5 text-ink-muted transition-ui hover:bg-rejected-surface hover:text-rejected"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -74,7 +74,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
             href={app.link}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-medium text-ink transition-colors duration-150 hover:text-ink-secondary"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-medium text-ink transition-ui hover:text-ink-secondary"
           >
             Lihat lowongan
             <ExternalLink className="h-3 w-3" aria-hidden="true" />

@@ -11,20 +11,20 @@ const navItems = [
 ] as const
 
 const navItemClass =
-  'relative flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-sm transition-colors duration-150 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:content-[\'\']'
+  'rail-marker relative flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-sm transition-ui before:absolute before:left-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2'
 
 const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
   `${navItemClass} ${
     isActive
-      ? 'bg-sunken font-semibold text-ink before:bg-ink'
-      : 'font-medium text-ink-secondary before:bg-transparent hover:bg-sunken hover:text-ink'
+      ? 'bg-sunken font-semibold text-ink'
+      : 'font-medium text-ink-secondary hover:bg-sunken hover:text-ink'
   }`
 
 const bottomLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex flex-1 flex-col items-center justify-center gap-1 border-t-2 px-2 pb-2 pt-1.5 transition-colors duration-150 ${
+  `rail-marker relative flex flex-1 flex-col items-center justify-center gap-1 px-2 pb-2 pt-1.5 transition-ui before:absolute before:inset-x-0 before:top-0 before:h-0.5 ${
     isActive
-      ? 'border-ink font-semibold text-ink'
-      : 'border-transparent font-medium text-ink-muted hover:text-ink'
+      ? 'font-semibold text-ink'
+      : 'font-medium text-ink-muted hover:text-ink'
   }`
 
 function initialOf(name?: string) {

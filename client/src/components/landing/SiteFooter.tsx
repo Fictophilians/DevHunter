@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-const linkClass = 'text-[13px] text-ink-secondary transition-colors hover:text-ink'
+const linkClass = 'text-[13px] text-ink-secondary transition-ui hover:text-ink'
 
 export function SiteFooter({ signedIn }: { signedIn: boolean }) {
   return (

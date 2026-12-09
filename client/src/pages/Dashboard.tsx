@@ -99,7 +99,7 @@ export function Dashboard() {
               <h2 className="text-[15px] font-semibold text-ink">Lamaran terbaru</h2>
               <Link
                 to="/app"
-                className="text-[13px] font-medium text-ink-secondary transition-colors hover:text-ink"
+                className="text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink"
               >
                 Lihat semua
               </Link>
@@ -117,7 +117,7 @@ export function Dashboard() {
                 {stats.recent.map((app) => (
                   <li
                     key={app.id}
-                    className="flex items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-sunken/50"
+                    className="flex items-center gap-3 px-5 py-3 transition-ui hover:bg-sunken/50"
                   >
                     <CompanyAvatar name={app.company} size="sm" />
                     <div className="min-w-0 flex-1">
