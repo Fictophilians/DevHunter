@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { computeDashboardStats } from '../lib/analytics'
 import { buttonClass } from '../lib/button'
 import { useApplications } from '../lib/useApplications'
-import { StatCard } from '../components/applications/StatCard'
+import { MetricStrip } from '../components/applications/MetricStrip'
 import { CompanyAvatar } from '../components/applications/CompanyAvatar'
 import { StatusBadge } from '../components/applications/StatusBadge'
 import { Sparkline } from '../components/charts/Sparkline'
@@ -50,14 +50,7 @@ export function Dashboard() {
 
       {loading ? (
         <div className="space-y-6" aria-busy="true">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-24 animate-pulse rounded-[var(--radius-card)] border border-line bg-surface p-5"
-              />
-            ))}
-          </div>
+          <div className="h-[104px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface" />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="h-64 animate-pulse rounded-[var(--radius-card)] border border-line bg-surface p-5" />
             <div className="h-64 animate-pulse rounded-[var(--radius-card)] border border-line bg-surface p-5" />
@@ -65,11 +58,19 @@ export function Dashboard() {
         </div>
       ) : loadFailed ? null : (
         <>
-          <section aria-label="Metrik utama" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <StatCard label="Total lamaran" value={stats.total} tone="text-ink" />
-            <StatCard label="Tingkat respons" value={`${stats.responseRate}%`} tone="text-action" />
-            <StatCard label="Interview" value={stats.counts.INTERVIEW} tone="text-interview" />
-            <StatCard label="Offer" value={stats.counts.OFFER} tone="text-offer" />
+          <section aria-label="Metrik utama">
+            <MetricStrip
+              metrics={[
+                { label: 'Total lamaran', value: stats.total },
+                {
+                  label: 'Tingkat respons',
+                  value: `${stats.responseRate}%`,
+                  hint: `${stats.counts.INTERVIEW + stats.counts.OFFER + stats.counts.REJECTED} dari ${stats.total} dibalas`,
+                },
+                { label: 'Interview', value: stats.counts.INTERVIEW, tone: 'INTERVIEW' },
+                { label: 'Offer', value: stats.counts.OFFER, tone: 'OFFER' },
+              ]}
+            />
           </section>
 
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">

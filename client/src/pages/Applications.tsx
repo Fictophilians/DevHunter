@@ -4,7 +4,7 @@ import { api, type Application, type NewApplication, type Status } from '../lib/
 import { ApplicationCard } from '../components/applications/ApplicationCard'
 import { ApplicationForm } from '../components/applications/ApplicationForm'
 import { ApplicationTable } from '../components/applications/ApplicationTable'
-import { StatCard } from '../components/applications/StatCard'
+import { MetricStrip } from '../components/applications/MetricStrip'
 import { Toolbar, type SortOrder, type ViewMode } from '../components/applications/Toolbar'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -151,11 +151,15 @@ export function Applications() {
         </Button>
       </div>
 
-      <section aria-label="Ringkasan lamaran" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard label="Total" value={counts.ALL} tone="text-ink" />
-        <StatCard label="Interview" value={counts.INTERVIEW} tone="text-interview" />
-        <StatCard label="Offer" value={counts.OFFER} tone="text-offer" />
-        <StatCard label="Rejected" value={counts.REJECTED} tone="text-rejected" />
+      <section aria-label="Ringkasan lamaran">
+        <MetricStrip
+          metrics={[
+            { label: 'Total', value: counts.ALL },
+            { label: 'Interview', value: counts.INTERVIEW, tone: 'INTERVIEW' },
+            { label: 'Offer', value: counts.OFFER, tone: 'OFFER' },
+            { label: 'Rejected', value: counts.REJECTED, tone: 'REJECTED' },
+          ]}
+        />
       </section>
 
       <Toolbar
