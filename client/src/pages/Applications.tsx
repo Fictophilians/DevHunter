@@ -381,7 +381,12 @@ export function Applications() {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteState({ target: null, error: '', busy: false })}
       />
-      <Toaster toasts={toast.toasts} onDismiss={toast.dismiss} />
+      <Toaster
+        toasts={toast.toasts}
+        onDismiss={toast.dismiss}
+        onPause={toast.pause}
+        onResume={toast.resume}
+      />
     </div>
   )
 }

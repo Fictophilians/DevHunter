@@ -259,6 +259,37 @@
     pointer-events: none;
   }
 
+  /*
+   * Toasts use transitions, not keyframes: they can be triggered twice in a
+   * second and must retarget from wherever they currently are.
+   */
+  .toast-surface {
+    opacity: 0;
+    transform: translateY(8px);
+    transition-property: opacity, transform;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  .toast-surface[data-state='visible'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .toast-surface[data-state='leaving'] {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+    transition-duration: var(--duration-exit);
+    pointer-events: none;
+  }
+
+  @starting-style {
+    .toast-surface[data-state='visible'] {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
   /* Hidden card actions slide 2px as they appear; pointer events stay gated. */
   @media (hover: hover) and (pointer: fine) {
     .card-actions {

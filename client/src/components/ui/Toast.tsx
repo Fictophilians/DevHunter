@@ -1,7 +1,7 @@
 import { CheckCircle2, X, XCircle } from 'lucide-react'
 
 export type ToastKind = 'success' | 'error'
-export type Toast = { id: number; kind: ToastKind; message: string }
+export type Toast = { id: number; kind: ToastKind; message: string; leaving?: boolean }
 
 const tone: Record<ToastKind, { icon: typeof CheckCircle2; color: string; border: string }> = {
   success: { icon: CheckCircle2, color: 'text-offer', border: 'border-l-offer-dot' },
@@ -11,9 +11,13 @@ const tone: Record<ToastKind, { icon: typeof CheckCircle2; color: string; border
 export function Toaster({
   toasts,
   onDismiss,
+  onPause,
+  onResume,
 }: {
   toasts: Toast[]
   onDismiss: (id: number) => void
+  onPause: (id: number) => void
+  onResume: (id: number) => void
 }) {
   return (
     <div
@@ -26,8 +30,15 @@ export function Toaster({
         return (
           <div
             key={t.id}
+            data-state={t.leaving ? 'leaving' : 'visible'}
+            onMouseEnter={() => onPause(t.id)}
+            onMouseLeave={() => onResume(t.id)}
+            onFocusCapture={() => onPause(t.id)}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onResume(t.id)
+            }}
             onClick={() => onDismiss(t.id)}
-            className={`flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-card)] border border-line ${border} border-l-[3px] bg-surface px-4 py-3 shadow-[var(--shadow-pop)]`}
+            className={`toast-surface flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-card)] border border-line ${border} border-l-[3px] bg-surface px-4 py-3 shadow-[var(--shadow-pop)]`}
           >
             <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${color}`} aria-hidden="true" />
             <p className="flex-1 text-[13px] leading-5 text-ink">{t.message}</p>
