@@ -13,7 +13,7 @@ export function Landing() {
   const { user } = useAuth()
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div id="atas" className="min-h-screen bg-canvas text-ink">
       <Navbar />
 
       <main>

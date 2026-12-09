@@ -312,6 +312,18 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 | Ghost/ikon | transparan | `--color-ink-secondary` | – | bg `--color-sunken`, teks ink |
 | Danger (ikon) | transparan | `--color-ink-muted` | – | bg `--color-rejected-surface`, teks `--color-rejected` |
 
+### 6.9 `SiteFooter`
+
+Footer landing dibaca sebagai kolofon dokumen, bukan panel navigasi kedua.
+
+- Tiga lapis: identitas + navigasi cepat, strip fakta tiga sel, lalu baris penutup.
+- Identitas memakai `LogoMark` 20px + wordmark 15px/600; jangan memakai `Logo` 28px milik header.
+- Navigasi hanya memuat tautan yang benar-benar ada: `#fitur`, `#cara-kerja`, dan `Dashboard`/`Masuk`/`Daftar` sesuai status auth. Tidak ada tautan placeholder.
+- Strip fakta memakai teknik `gap-px` di atas `bg-line` seperti `MetricStrip`: Versi, Tumpukan, Data. Di mobile menjadi 2 kolom dengan sel Data membentang.
+- Baris penutup memuat kalimat pendek + anchor `Kembali ke atas` ke `#atas`, yang dipasang pada wrapper halaman Landing.
+- Target tautan minimal 40px tinggi. Hover/fokus memakai `.transition-ui`; tidak ada animasi baru, shadow, gradient, atau ikon baru.
+- Tidak ada CTA kedua di footer — CTA sudah ada tepat di atasnya.
+
 Tinggi: 40 (default), 32 (small). Radius 6. Padding horizontal 16. Tidak ada varian berwarna selain danger.
 Disabled: opacity 50%, `cursor: not-allowed`.
 
