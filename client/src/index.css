@@ -158,9 +158,10 @@
     transition-timing-function: var(--ease-standard);
   }
 
-  /* Press feedback: 1px, without shrinking the touch target. */
+  /* Press feedback: 1px, without shrinking the touch target or replacing an
+     existing transform such as the eye button's -translate-y-1/2. */
   .active-press:active {
-    transform: translateY(1px);
+    translate: 0 1px;
   }
 
   /*
@@ -382,11 +383,14 @@
     animation: reveal var(--duration-enter) var(--ease-standard) both;
   }
 
-  /* Hidden card actions slide 2px as they appear; pointer events stay gated. */
+  /* Hidden card actions slide 2px as they appear. Pointer events are gated for
+     every fine pointer, not just sm and up, so a narrow desktop window cannot
+     bring back invisible click targets. */
   @media (hover: hover) and (pointer: fine) {
     .card-actions {
       opacity: 0;
       transform: translateY(-2px);
+      pointer-events: none;
       transition: opacity var(--duration-fast) var(--ease-standard),
         transform var(--duration-fast) var(--ease-standard);
     }
@@ -395,6 +399,7 @@
     .group:focus-within .card-actions {
       opacity: 1;
       transform: none;
+      pointer-events: auto;
     }
   }
 }

@@ -44,6 +44,7 @@ export function Applications() {
   const [enteringIds, setEnteringIds] = useState<Set<string>>(() => new Set())
   const [leavingIds, setLeavingIds] = useState<Set<string>>(() => new Set())
   const leaveTimeouts = useRef(new Map<string, number>())
+  const pendingLeaves = useRef(new Set<string>())
   const skeletonFading = useFadeSwap(loading)
   const toast = useToast()
 
@@ -102,7 +103,7 @@ export function Applications() {
   }
 
   function finishLeave(id: string) {
-    if (!leavingIds.has(id)) return
+    if (!pendingLeaves.current.delete(id)) return
     const timeout = leaveTimeouts.current.get(id)
     if (timeout !== undefined) {
       window.clearTimeout(timeout)
@@ -129,6 +130,7 @@ export function Applications() {
     setDeleteState((prev) => ({ ...prev, error: '', busy: true }))
     try {
       await api.remove(target.id)
+      pendingLeaves.current.add(target.id)
       setLeavingIds((prev) => new Set(prev).add(target.id))
       // If animationend never fires (background tab, reduced motion edge case),
       // still remove the row rather than leaving an undeletable ghost.

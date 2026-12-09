@@ -64,7 +64,7 @@ export function ApplicationCard({
           </p>
         </div>
 
-        <div className="card-actions absolute right-2 top-2 flex items-center gap-0.5 sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto">
+        <div className="card-actions absolute right-2 top-2 flex items-center gap-0.5">
           <button
             type="button"
             onClick={() => onEdit(app)}

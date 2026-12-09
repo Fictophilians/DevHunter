@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { CheckCircle2, X, XCircle } from 'lucide-react'
 
 export type ToastKind = 'success' | 'error'
@@ -19,6 +20,20 @@ export function Toaster({
   onPause: (id: number) => void
   onResume: (id: number) => void
 }) {
+  const hovered = useRef(new Set<number>())
+  const focused = useRef(new Set<number>())
+
+  useEffect(() => {
+    const active = new Set(toasts.map((t) => t.id))
+    for (const id of hovered.current) if (!active.has(id)) hovered.current.delete(id)
+    for (const id of focused.current) if (!active.has(id)) focused.current.delete(id)
+  }, [toasts])
+
+  function sync(id: number) {
+    if (hovered.current.has(id) || focused.current.has(id)) onPause(id)
+    else onResume(id)
+  }
+
   return (
     <div
       role="status"
@@ -31,11 +46,23 @@ export function Toaster({
           <div
             key={t.id}
             data-state={t.leaving ? 'leaving' : 'visible'}
-            onMouseEnter={() => onPause(t.id)}
-            onMouseLeave={() => onResume(t.id)}
-            onFocusCapture={() => onPause(t.id)}
+            onMouseEnter={() => {
+              hovered.current.add(t.id)
+              sync(t.id)
+            }}
+            onMouseLeave={(e) => {
+              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+              hovered.current.delete(t.id)
+              sync(t.id)
+            }}
+            onFocusCapture={() => {
+              focused.current.add(t.id)
+              sync(t.id)
+            }}
             onBlurCapture={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onResume(t.id)
+              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+              focused.current.delete(t.id)
+              sync(t.id)
             }}
             onClick={() => onDismiss(t.id)}
             className={`toast-surface flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-card)] border border-line ${border} border-l-[3px] bg-surface px-4 py-3 shadow-[var(--shadow-pop)]`}
