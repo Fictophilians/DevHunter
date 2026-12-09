@@ -1,16 +1,17 @@
 # Design — DevHunter
 
 > Peta visual & sistem desain. Sumber kebenaran untuk warna, tipografi, komponen, dan perilaku UI.
-> Terakhir diperbarui: 2026-11-29
+> Terakhir diperbarui: 2026-12-09
 
 ---
 
 ## 1. Tujuan
 
-Dashboard personal untuk melacak lamaran kerja/magang. Satu pengguna, satu layar utama, tiga aksi inti: **tambah**, **ubah status**, **hapus**.
+Pelacak lamaran kerja/magang. Halaman publik menjelaskan produk; aplikasi menangani tiga aksi inti — **tambah**, **ubah status**, **hapus** — plus satu halaman ringkasan.
 
 Prinsip:
-- **Satu layar, tanpa navigasi.** Semua yang dibutuhkan ada di halaman utama. Tidak ada sidebar sampai ada route kedua.
+- **Monokrom; warna hanya untuk status.** Tidak ada warna dekoratif. Sebuah hue selalu berarti satu status lamaran, tidak pernah sekadar hiasan.
+- **Garis, bukan bayangan.** Hierarki digambar dengan border 1px. Shadow hanya dipakai elemen yang benar-benar mengambang di atas halaman (dialog, toast).
 - **Data dulu, dekorasi belakangan.** Angka dan status harus terbaca dalam <1 detik.
 - **Gerak hanya untuk memberi umpan balik.** Tidak ada animasi dekoratif.
 
@@ -22,20 +23,26 @@ Prinsip:
 |---|---|
 | [Internshala — Job application tracker](https://dribbble.com/shots/27921716-Internshala-Job-application-tracker) | Baris statistik di atas, chip status berwarna, kartu lamaran dengan logo perusahaan |
 | [Trackly — Job Application Tracker](https://dribbble.com/shots/27584947-Trackly-Job-Application-Tracker) | Toolbar pencarian + filter, hirarki tipografi yang tenang, kartu bersudut lembut |
+| `D:\Restolink` (proyek lokal) | Ritme dokumen: nomor section mono, header kartu ber-divider, label mesin, tabel padat |
 
-**Catatan:** kedua tautan tidak dapat diambil otomatis (Dribbble memblokir fetch). Yang di atas adalah pola umum kedua shot tersebut. Kalau ada detail spesifik yang kamu suka (mis. kolom kanban, sidebar, tabel), bilang — akan disesuaikan.
+**Catatan:** kedua tautan Dribbble tidak dapat diambil otomatis (Dribbble memblokir fetch). Yang di atas adalah pola umum kedua shot tersebut. Restolink dipakai sebagai bukti struktur, bukan template: tidak ada merek, teks, atau layout-nya yang disalin.
 
-**Yang TIDAK diambil:** sidebar navigasi, grafik analitik, onboarding multi-step. Belum ada gunanya untuk 1 halaman.
+**Yang TIDAK diambil:** hero scrollytelling, mega-menu dropdown, maskot, ilustrasi 3D, dan gradien dekoratif.
 
 ---
 
 ## 3. Arah Visual
 
-**Light-first, tenang, satu aksen.**
+**Monokrom presisi, satu warna bermakna.**
 
-Alasan: halaman ini dibaca pagi hari sambil ngelamar kerja, bukan dipakai 8 jam seperti code editor. Latar terang + kontras rendah lebih nyaman untuk pemindaian cepat.
+Alasan: aplikasi ini dipakai untuk memindai status, bukan untuk dipamerkan. Kalau tombol, link, fokus, dan chip semuanya berwarna, tidak ada lagi yang menonjol. Jadi permukaan dibuat netral (stone), aksi utama memakai ink hampir hitam, dan warna sepenuhnya diserahkan ke empat status lamaran.
 
-Tema gelap **ditunda** sampai token stabil. Struktur token di bawah sudah siap untuk itu (semua warna lewat variabel).
+Konsekuensi yang disengaja:
+- Tidak ada gradien, glow, atau bayangan kartu.
+- Sudut rapat (6/8/10px) supaya terasa seperti alat, bukan halaman marketing.
+- Label mesin (mono, uppercase, tracking 0.08em) untuk nomor section, metadata, dan status.
+
+Tema gelap **ditunda** sampai token stabil. Struktur token sudah siap (semua warna lewat variabel).
 
 ---
 
@@ -45,25 +52,28 @@ Didefinisikan di `client/src/index.css` sebagai CSS variables + `@theme` Tailwin
 
 ### 4.1 Warna — Permukaan & Teks
 
+| Token (`@theme`) | Nilai | Dipakai untuk |
+|---|---|---|
+| `--color-canvas` | `#FAFAF9` | Latar halaman |
+| `--color-surface` | `#FFFFFF` | Kartu, modal, input |
+| `--color-sunken` | `#F5F5F4` | Header tabel, hover baris, skeleton, avatar |
+| `--color-line` | `#E7E5E4` | Garis default |
+| `--color-line-strong` | `#D6D3D1` | Border input, kartu interaktif |
+| `--color-ink` | `#0C0A09` | Judul, angka |
+| `--color-ink-secondary` | `#44403C` | Body, label form |
+| `--color-ink-muted` | `#78716C` | Placeholder, metadata, tanggal |
+
+### 4.2 Warna — Aksi & Merek
+
 | Token | Nilai | Dipakai untuk |
 |---|---|---|
-| `--canvas` | `#F6F7F9` | Latar halaman |
-| `--surface` | `#FFFFFF` | Kartu, modal, input |
-| `--surface-muted` | `#F1F3F6` | Header tabel, hover baris, skeleton |
-| `--border` | `#E4E7EC` | Garis default |
-| `--border-strong` | `#D0D5DD` | Input focus-idle, pemisah tegas |
-| `--text` | `#101828` | Judul, angka |
-| `--text-secondary` | `#475467` | Body, label form |
-| `--text-muted` | `#98A2B3` | Placeholder, metadata, tanggal |
+| `--color-action` | `#161412` | Tombol primer, fokus ring, teks link |
+| `--color-action-hover` | `#292524` | Hover tombol primer |
+| `--color-action-subtle` | `#F5F5F4` | Latar chip aktif / nav aktif |
+| `--color-action-ink` | `#FAFAF9` | Teks di atas `--color-action` |
+| `--color-brand` | `#0F766E` | Titik logo dan seri utama grafik — **hanya** itu |
 
-### 4.2 Warna — Aksen
-
-| Token | Nilai | Dipakai untuk |
-|---|---|---|
-| `--accent` | `#4F46E5` | Tombol primer, link, focus ring |
-| `--accent-hover` | `#4338CA` | Hover tombol primer |
-| `--accent-subtle` | `#EEF2FF` | Latar chip aktif, highlight |
-| `--accent-text` | `#3730A3` | Teks di atas `--accent-subtle` |
+Tidak ada token aksen berwarna untuk tombol. Warna di luar status dan merek dilarang masuk ke komponen.
 
 ### 4.3 Warna — Status
 
@@ -71,29 +81,30 @@ Setiap status = `bg` + `text` + `dot`. Kontras teks ≥ 4.5:1 terhadap `bg`.
 
 | Status | Label | bg | text | dot |
 |---|---|---|---|---|
-| `APPLIED` | Applied | `#EFF6FF` | `#1D4ED8` | `#3B82F6` |
-| `INTERVIEW` | Interview | `#FFFBEB` | `#B45309` | `#F59E0B` |
-| `OFFER` | Offer | `#ECFDF5` | `#047857` | `#10B981` |
-| `REJECTED` | Rejected | `#FFF1F2` | `#BE123C` | `#F43F5E` |
+| `APPLIED` | Applied | `#EFF6FF` | `#1E40AF` | `#2563EB` |
+| `INTERVIEW` | Interview | `#FFFBEB` | `#92400E` | `#D97706` |
+| `OFFER` | Offer | `#ECFDF5` | `#065F46` | `#059669` |
+| `REJECTED` | Rejected | `#FFF1F2` | `#9F1239` | `#E11D48` |
 
-Status tidak pernah dibedakan **hanya** lewat warna — selalu ada label teks.
+Status tidak pernah dibedakan **hanya** lewat warna — selalu ada label teks. Avatar perusahaan memakai `--color-sunken` netral dan **tidak boleh** meminjam palet status.
 
 ### 4.4 Tipografi
 
-Keluarga: `Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`
-Mono (angka metrik): `ui-monospace, "JetBrains Mono", monospace` — opsional, hanya untuk angka besar.
+Keluarga: Inter Variable untuk UI.
+Mono: `ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace` — tanpa dependency font tambahan.
 
-| Peran | Size / Line-height | Weight | Tracking |
-|---|---|---|---|
-| Display (angka metrik) | 30 / 36 | 600 | -0.02em |
-| H1 (judul halaman) | 24 / 32 | 600 | -0.02em |
-| H2 (judul modal) | 18 / 28 | 600 | -0.01em |
-| Body | 14 / 22 | 400 | 0 |
-| Body strong (role) | 15 / 22 | 600 | 0 |
-| Small (label, meta) | 13 / 18 | 500 | 0 |
-| Micro (tanggal, hint) | 12 / 16 | 400 | 0 |
+| Peran | Token | Size / Line-height | Weight | Tracking |
+|---|---|---|---|---|
+| Display (hero) | `text-display` | 44 / 46 | 600 | -0.035em |
+| Metrik | `text-metric` | 34 / 38 | 600 | -0.03em |
+| H1 halaman | — | 24–26 / 32 | 600 | -0.02em |
+| H2 section | — | 24 / 32 | 600 | -0.02em |
+| Body | — | 14–15 / 22 | 400 | 0 |
+| Small (label, meta) | — | 13 / 18 | 500 | 0 |
+| Micro (tanggal, hint) | — | 12 / 16 | 400 | 0 |
+| **Label mesin** | `.mono-label` | 11 / 16 | 500 mono | 0.08em, uppercase |
 
-Angka metrik pakai `font-variant-numeric: tabular-nums`.
+`.mono-label` dipakai untuk nomor section, status pill, metadata tabel, dan footer. Angka metrik selalu `font-variant-numeric: tabular-nums` (`.tabular`).
 
 ### 4.5 Spasi
 
@@ -101,30 +112,30 @@ Skala 4px: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64`.
 
 | Konteks | Nilai |
 |---|---|
-| Padding kartu | 20 |
+| Padding kartu | 20 (24 di panel besar) |
 | Gap grid kartu | 16 |
-| Jarak antar-section | 32 |
+| Jarak antar-section | 32–48 |
 | Padding halaman (mobile / desktop) | 16 / 24 |
 | Padding modal | 24 |
 
 ### 4.6 Radius
 
-| Elemen | Radius |
-|---|---|
-| Input, tombol kecil | 8 |
-| Tombol, kartu | 12 |
-| Modal | 16 |
-| Chip / pill | 999 |
+| Elemen | Token | Nilai |
+|---|---|---|
+| Input, tombol, chip, status pill | `--radius-control` | 6 |
+| Kartu | `--radius-card` | 8 |
+| Panel, modal | `--radius-panel` | 10 |
 
-### 4.7 Bayangan
+Tidak ada `rounded-full` kecuali titik status 6px.
 
-| Token | Nilai |
-|---|---|
-| `--shadow-sm` | `0 1px 2px rgba(16,24,40,.06)` |
-| `--shadow-md` | `0 4px 12px rgba(16,24,40,.08)` |
-| `--shadow-lg` | `0 24px 48px rgba(16,24,40,.16)` |
+### 4.7 Elevasi
 
-Kartu: `--shadow-sm` + `--border`. Hover: `--shadow-md`, border jadi `--border-strong`.
+| Token | Nilai | Dipakai |
+|---|---|---|
+| `--shadow-pop` | `0 8px 20px rgb(12 10 9 / .12)` | Toast |
+| `--shadow-overlay` | `0 24px 48px rgb(12 10 9 / .16)` | Dialog |
+
+**Kartu tidak punya shadow.** Pemisah = `--color-line`; hover = `--color-line-strong`.
 
 ### 4.8 Gerak
 
@@ -134,7 +145,7 @@ Kartu: `--shadow-sm` + `--border`. Hover: `--shadow-md`, border jadi `--border-s
 | Modal masuk | 200ms | `ease-out` (opacity + scale .98→1) |
 | Toast masuk | 200ms | `ease-out` (translateY 8px→0) |
 
-Semua transisi dibungkus `@media (prefers-reduced-motion: reduce)` → `transition: none`.
+Semua transisi dibungkus `@media (prefers-reduced-motion: reduce)` → durasi ~0.
 
 ---
 
@@ -142,28 +153,39 @@ Semua transisi dibungkus `@media (prefers-reduced-motion: reduce)` → `transiti
 
 ### 5.1 App Shell
 
+Ada dua kerangka, bukan tiga.
+
+**Publik** (`/`, `/login`, `/register`) — header sticky 64px yang border-nya baru muncul setelah halaman digulir. Di bawah `md` tautan masuk ke panel disclosure, bukan disembunyikan tanpa jejak.
+
+**Aplikasi** (`/app`, `/app/dashboard`) — sidebar 240px di `md` ke atas, bottom navigation di bawahnya:
+
 ```
-┌─────────────────────────────────────────┐
-│ Header (sticky, 64px)                   │
-│  [logo] DevHunter          [+ Tambah]   │
-├─────────────────────────────────────────┤
-│ max-width 1200, padding 24              │
-│                                         │
-│  ┌────┐ ┌────┐ ┌────┐ ┌────┐           │  ← stat row
-│  │ 42 │ │  6 │ │  2 │ │ 11 │           │
-│  └────┘ └────┘ └────┘ └────┘           │
-│                                         │
-│  [🔍 cari…]  (Semua)(Applied)(…)        │  ← toolbar
-│                                         │
-│  ┌──────┐ ┌──────┐ ┌──────┐             │
-│  │ card │ │ card │ │ card │             │  ← grid
-│  └──────┘ └──────┘ └──────┘             │
-└─────────────────────────────────────────┘
+┌──────────┬────────────────────────────────┐
+│ [logo]   │  H1 halaman        [+ Tambah]  │
+│          ├────────────────────────────────┤
+│ Lamaran  │  ┌────┐┌────┐┌────┐┌────┐      │
+│ Dashboard│  └────┘└────┘└────┘└────┘      │
+│          │  [cari] [chip][chip][chip]     │
+│          │  ┌──────┐┌──────┐┌──────┐      │
+│ user  ⏻  │  └──────┘└──────┘└──────┘      │
+└──────────┴────────────────────────────────┘
 ```
 
-- **Tanpa sidebar.** Header sticky `top: 0`, `backdrop-filter: blur(8px)`, latar `--surface` @ 85% opacity, border bawah.
-- Konten maksimal 1200px, terpusat.
-- Footer minimal: versi + link repo. Opsional.
+- Sidebar memakai grup nav; item aktif ditandai `--color-action-subtle` + teks ink.
+- Konten maksimal 1120px, padding 24.
+- Bottom nav mobile memakai indikator batang 2px, bukan blok penuh.
+- **Tanpa shadow** di sidebar/header: hanya border 1px.
+
+### 5.2 Landing
+
+Urutan bagian, semuanya bernomor mono:
+
+1. Hero 7/5 — teks di kiri, panel produk statis di kanan.
+2. `#fitur` — tren mingguan + empat status.
+3. `#cara-kerja` — tiga langkah dalam satu baris ber-divider.
+4. CTA, lalu footer bertingkat.
+
+Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
 
 ### 5.2 Grid Responsif
 
@@ -187,17 +209,17 @@ Semua transisi dibungkus `@media (prefers-reduced-motion: reduce)` → `transiti
 ## 6. Komponen
 
 ### 6.1 `StatCard`
-- Label 12px `--text-muted` uppercase tracking 0.04em.
-- Angka 30px/600 tabular-nums, warna: Total `--text`, Interview `--status-interview-text`, Offer `--status-offer-text`, Rejected `--status-rejected-text`.
-- Latar `--surface`, border `--border`, radius 12, padding 20.
-- Tanpa ikon. Tanpa sparkline. (Bisa ditambah kalau ada data historis.)
+- Label 12px `--color-ink-muted` uppercase tracking 0.04em.
+- Angka 30px/600 tabular-nums, warna: Total `--color-ink`, Interview `--color-interview`, Offer `--color-offer`, Rejected `--color-rejected`.
+- Latar `--color-surface`, border `--color-line`, radius 8, padding 20. Tanpa shadow.
+- Tanpa ikon. Tanpa sparkline di kartu; grafik punya panelnya sendiri.
 
 ### 6.2 `Toolbar`
-- **Search**: input dengan ikon kaca pembesar 16px, tinggi 40, radius 8. Placeholder: "Cari perusahaan atau posisi…". Debounce 200ms (opsional; 1 halaman, filter lokal instan sudah cukup).
+- **Search**: input dengan ikon kaca pembesar 16px, tinggi 40, radius 6. Placeholder: "Cari perusahaan atau posisi…". Filter lokal instan.
 - **Filter**: segmented chips, bukan `<select>`. `(Semua) (Applied) (Interview) (Offer) (Rejected)`.
-  - Chip aktif: `--accent-subtle` bg, `--accent-text`, border `--accent`.
-  - Chip idle: `--surface`, `--text-secondary`, border `--border`.
-  - Setiap chip menampilkan jumlah: `Applied 12`.
+  - Chip aktif: bg `--color-action-subtle`, border `--color-action`, teks `--color-ink`, label semibold.
+  - Chip idle: `--color-surface`, `--color-ink-secondary`, border `--color-line-strong`.
+  - Setiap chip menampilkan jumlah dengan angka tabular: `Applied 12`.
 - Alasan ganti dari `<select>`: 5 opsi, semuanya terlihat sekaligus, satu klik bukan dua.
 
 ### 6.3 `ApplicationCard`
@@ -212,48 +234,48 @@ Semua transisi dibungkus `@media (prefers-reduced-motion: reduce)` → `transiti
 │  Lihat lowongan ↗                │
 └──────────────────────────────────┘
 ```
-- Avatar: kotak 36px radius 8, inisial huruf pertama perusahaan, warna deterministik dari hash nama (pilih dari 6 warna turunan palet status).
+- Avatar: kotak 36px radius 6, inisial huruf pertama perusahaan, **selalu** `--color-sunken` netral. Warna status tidak boleh dipakai di sini.
 - Role: 15px/600, truncate 1 baris.
-- Company + tanggal: 13px `--text-muted`.
+- Company + tanggal: 13px `--color-ink-muted`.
 - Status pill: 12px/500, dot 6px, radius 999.
 - Notes: 13px, `line-clamp-2`, hanya render kalau ada.
-- Aksi: tombol hapus muncul saat hover/fokus (di mobile selalu tampil). Pakai ikon `Trash2` 16px, `--text-muted` → `#BE123C` saat hover.
+- Aksi: tombol hapus muncul saat hover/fokus (di mobile selalu tampil). Pakai ikon `Trash2` 16px, `--color-ink-muted` → `--color-rejected` saat hover.
 - Seluruh kartu bisa diklik untuk buka detail — **ditunda** sampai ada halaman detail.
 
 ### 6.4 `ApplicationForm` (modal)
 - Pakai elemen native `<dialog>` + `showModal()`. Dapat gratis: Esc, focus trap, `::backdrop`, `aria-modal`.
-- Lebar 480px, radius 16, padding 24, `--shadow-lg`.
+- Lebar 480px, radius 10, padding 24, `--shadow-overlay`.
 - Field: Perusahaan\*, Posisi\*, Status (select), Link lowongan, Catatan (textarea 3 baris).
-- Label di atas input, 13px/500 `--text-secondary`. Wajib ditandai `*` + `aria-required`.
-- Tinggi input 40, radius 8, border `--border-strong`; fokus: border `--accent` + ring 3px `--accent` @ 20%.
-- Error validasi: teks 12px `#BE123C` di bawah field, `aria-describedby`, `aria-invalid="true"`.
+- Label di atas input, 13px/500 `--color-ink-secondary`. Wajib ditandai `*` + `aria-required`.
+- Tinggi input 40, radius 6, border `--color-line-strong`; fokus: outline 2px `--color-action` dengan offset 2px.
+- Error validasi: teks 12px `--color-rejected` di bawah field, `aria-describedby`, `aria-invalid="true"`.
 - Tombol: primer "Simpan" (full width), sekunder "Batal". Saat submit: label → "Menyimpan…", tombol disabled.
 
 ### 6.5 `Toast`
-- Posisi: kanan bawah, `bottom: 24; right: 24`, stack vertikal gap 8.
-- Lebar maks 360, radius 12, padding 12 16, `--shadow-md`, border kiri 3px (hijau/merah).
+- Posisi: kanan bawah (`bottom: 24; right: 24`), di mobile naik ke `bottom: 80` agar tidak menutup bottom nav. Stack vertikal gap 8.
+- Lebar maks 360, radius 8, padding 12 16, `--shadow-pop`, border kiri 3px (hijau/merah).
 - Isi: ikon + pesan 13px. Auto-dismiss 3 detik. Klik untuk tutup.
 - Varian: `success` (Offer green), `error` (Rejected red).
 - `role="status"` + `aria-live="polite"`.
 
 ### 6.6 `EmptyState`
-- Ikon `Briefcase` 32px `--text-muted`, teks 14px `--text-secondary`, tombol primer "Tambah lamaran pertama".
+- Ikon `Briefcase` 32px `--color-ink-muted`, teks 14px `--color-ink-secondary`, tombol primer "Tambah lamaran pertama".
 - Dua varian teks: belum ada data vs filter tidak cocok (yang kedua tanpa CTA, plus link "Reset filter").
 
 ### 6.7 `Skeleton`
-- Bentuk persis seperti kartu (tinggi sama), latar `--surface-muted`, `animate-pulse`.
+- Bentuk persis seperti kartu (tinggi sama), latar `--color-sunken`, `animate-pulse`.
 - Render 6 buah saat load pertama.
 
 ### 6.8 Tombol
 
 | Varian | bg | text | border | Hover |
 |---|---|---|---|---|
-| Primer | `--accent` | `#FFF` | – | `--accent-hover` |
-| Sekunder | `--surface` | `--text-secondary` | `--border-strong` | bg `--surface-muted` |
-| Ghost/ikon | transparan | `--text-muted` | – | bg `--surface-muted` |
-| Danger (ikon) | transparan | `--text-muted` | – | text `#BE123C` |
+| Primer | `--color-action` | `--color-action-ink` | – | `--color-action-hover` |
+| Sekunder | `--color-surface` | `--color-ink` | `--color-line-strong` | border `--color-ink-muted`, bg `--color-sunken` |
+| Ghost/ikon | transparan | `--color-ink-secondary` | – | bg `--color-sunken`, teks ink |
+| Danger (ikon) | transparan | `--color-ink-muted` | – | bg `--color-rejected-surface`, teks `--color-rejected` |
 
-Tinggi: 40 (default), 32 (small). Radius 8. Padding horizontal 16.
+Tinggi: 40 (default), 32 (small). Radius 6. Padding horizontal 16. Tidak ada varian berwarna selain danger.
 Disabled: opacity 50%, `cursor: not-allowed`.
 
 ---
@@ -276,7 +298,7 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 ## 8. Aksesibilitas
 
 - Kontras teks ≥ 4.5:1, teks besar ≥ 3:1.
-- Focus ring: `outline: 2px solid var(--accent); outline-offset: 2px` — jangan pernah `outline: none` tanpa pengganti.
+- Focus ring: `outline: 2px solid var(--color-action); outline-offset: 2px` — jangan pernah `outline: none` tanpa pengganti.
 - Tombol ikon wajib `aria-label` deskriptif ("Hapus Frontend Engineer di Gojek").
 - Modal: `<dialog>` native → `aria-modal`, Esc, focus trap gratis.
 - Toast: `role="status"`, `aria-live="polite"`.
@@ -319,15 +341,15 @@ Alasan:
 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
   <path d="M9 3H6a3 3 0 0 0-3 3v3M15 3h3a3 3 0 0 1 3 3v3M9 21H6a3 3 0 0 1-3-3v-3M15 21h3a3 3 0 0 0 3-3v-3"
         stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
-  <circle cx="12" cy="12" r="1.8" fill="#4F46E5"/>
+  <circle cx="12" cy="12" r="1.8" fill="#0F766E"/>
 </svg>
 ```
 
 Spesifikasi: `stroke-width: 2`, `stroke-linecap: square`, `fill: none` (kecuali titik). Sudut luar radius 3, panjang sisi 6. Titik `r=1.8` di `(12,12)`.
 
-Varian mono: ganti `fill="#4F46E5"` → `fill="currentColor"`.
+Varian mono: ganti `fill="#0F766E"` → `fill="currentColor"`.
 
-Favicon: mark putih di atas kotak `#4F46E5` radius 6, kanvas 32×32.
+Favicon: mark putih di atas kotak `#161412` radius 6, kanvas 32×32.
 
 ### 9.2 Wordmark
 "DevHunter" — Inter 700, 18px, tracking -0.02em, warna `--text`.
@@ -337,9 +359,9 @@ Huruf "H" **tidak** diberi aksen — titik di mark sudah cukup jadi satu-satunya
 ### 9.3 Deliverable
 | File | Isi |
 |---|---|
-| `client/public/logos/logo.svg` | Mark 24×24, sudut `currentColor`, titik `#4F46E5` |
+| `client/public/logos/logo.svg` | Mark 24×24, sudut `currentColor`, titik `#0F766E` |
 | `client/public/logos/logo-mono.svg` | Versi semua `currentColor` (untuk favicon gelap / print) |
-| `client/public/favicon.svg` | Mark putih di atas kotak `--accent` radius 6, 32×32 |
+| `client/public/favicon.svg` | Mark putih di atas kotak `--color-action` radius 6, 32×32 |
 | `.md/DESIGN/design.md` §9 | Aturan pakai |
 
 Aturan pakai:
@@ -354,7 +376,7 @@ Hindari: gradien pelangi, emoji di UI, ilustrasi 3D, maskot, dan mark yang butuh
 ### 9.5 Pemakaian di UI
 - Header: mark 28px + wordmark.
 - Favicon: mark putih di kotak aksen.
-- Empty state: mark versi besar 48px `--text-muted`, tanpa wordmark.
+- Empty state: mark versi besar 48px `--color-ink-muted`, tanpa wordmark.
 - Loading: mark dengan `animate-pulse` — **jangan** spinner.
 
 ---
@@ -364,9 +386,8 @@ Hindari: gradien pelangi, emoji di UI, ilustrasi 3D, maskot, dan mark yang butuh
 | Item | Alasan | Kapan ditambah |
 |---|---|---|
 | Dark mode | Token sudah siap, permintaan belum ada | Setelah token stabil & ada waktu |
-| Sidebar / multi-route | 1 halaman | Saat ada halaman detail/statistik |
 | Kanban board | Butuh drag & drop + library | Kalau user minta pipeline visual |
-| Grafik tren lamaran | Butuh data historis | Setelah ≥3 bulan data |
+| Notifikasi email | Butuh layanan email + template | Saat ada reset password |
 | Ilustrasi kustom | Mahal, tidak menambah fungsi | Tidak perlu |
 | Animasi dekoratif | Mengganggu pemindaian cepat | Tidak perlu |
-| i18n | Satu pengguna | Kalau ada pengguna lain |
+| i18n | Semua pengguna berbahasa Indonesia | Kalau ada pengguna luar |
