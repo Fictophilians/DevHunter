@@ -370,6 +370,18 @@
     animation: grow-x var(--duration-grow) var(--ease-standard) both;
   }
 
+  /* Landing sections arrive once on mount. Scrolling never re-triggers them. */
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .reveal {
+    animation: reveal var(--duration-enter) var(--ease-standard) both;
+  }
+
   /* Hidden card actions slide 2px as they appear; pointer events stay gated. */
   @media (hover: hover) and (pointer: fine) {
     .card-actions {

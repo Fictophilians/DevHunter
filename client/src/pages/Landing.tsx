@@ -19,7 +19,7 @@ export function Landing() {
       <main>
         <section className="border-b border-line">
           <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
+            <div className="reveal lg:col-span-7">
               <p className="mono-label flex items-center gap-2 text-ink-muted">
                 <span className="h-1.5 w-1.5 shrink-0 bg-ink" aria-hidden="true" />
                 Pelacak lamaran developer
@@ -59,7 +59,7 @@ export function Landing() {
               </div>
             </div>
 
-            <div className="flex justify-center lg:col-span-5 lg:justify-end">
+            <div className="reveal flex justify-center lg:col-span-5 lg:justify-end">
               <ProductPanel />
             </div>
           </div>
@@ -73,7 +73,7 @@ export function Landing() {
               title="Data dulu, dekorasi belakangan"
               description="Angka dan status harus terbaca dalam satu pandangan, bukan setelah menggulir kartu."
             />
-            <div className="mt-8">
+            <div className="reveal mt-8">
               <ProofSection />
             </div>
           </div>
@@ -91,14 +91,14 @@ export function Landing() {
               title="Tiga langkah, tanpa onboarding"
               description="Tidak ada tur produk. Begitu akun dibuat, kamu langsung bisa mencatat lamaran pertama."
             />
-            <div className="mt-8">
+            <div className="reveal mt-8">
               <WorkflowRow />
             </div>
           </div>
         </section>
 
         <section aria-labelledby="cta-heading">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-14 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-16">
+          <div className="reveal mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-14 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-16">
             <div>
               <h2 id="cta-heading" className="text-xl font-semibold tracking-[-0.02em] text-ink">
                 Rapikan catatan lamaranmu sekarang.
