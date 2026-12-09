@@ -204,8 +204,11 @@ Di mobile panel kanan hilang total; sebagai gantinya ada baris legenda status 11
 | Breakpoint | Metric strip | Kartu | Dashboard |
 |---|---|---|---|
 | < 640 | 2 kolom | 1 kolom | 1 kolom |
-| 640–1023 | 4 kolom | 2 kolom | 1 kolom |
-| ≥ 1024 | 4 kolom | 3 kolom | grafik 7/5 |
+| 640–1023 | 4 kolom | 1 kolom | 1 kolom |
+| 1024–1279 | 4 kolom | 2 kolom | grafik 7/5 |
+| ≥ 1280 | 4 kolom | 3 kolom | grafik 7/5 |
+
+Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya menyisakan ~250px per kartu, cukup untuk memotong judul dan menghilangkan nama perusahaan.
 
 ### 5.5 Z-index
 
