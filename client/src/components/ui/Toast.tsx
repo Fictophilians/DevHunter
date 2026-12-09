@@ -19,7 +19,7 @@ export function Toaster({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 right-6 z-50 flex w-[min(360px,calc(100vw-3rem))] flex-col gap-2"
+      className="fixed bottom-20 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 md:bottom-6 md:right-6"
     >
       {toasts.map((t) => {
         const { icon: Icon, color, border } = tone[t.kind]

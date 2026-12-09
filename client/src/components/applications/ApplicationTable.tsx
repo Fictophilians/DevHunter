@@ -20,6 +20,7 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
   return (
     <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]">
       <table className="w-full border-collapse text-left text-sm">
+        <caption className="sr-only">Daftar lamaran</caption>
         <thead>
           <tr className="border-b border-line bg-surface-muted/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
             <th scope="col" className="px-4 py-3">

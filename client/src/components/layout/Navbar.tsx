@@ -1,36 +1,27 @@
-import { useState, type ReactNode } from 'react'
 import { LogOut } from 'lucide-react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import { buttonClass } from '../../lib/button'
+import { useLogout } from '../../lib/useLogout'
 import { Logo } from '../ui/Logo'
 import { Button } from '../ui/Button'
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+const navItemClass = (isActive: boolean) =>
   `inline-flex h-8 items-center rounded-[var(--radius-control)] border px-2.5 text-[13px] transition-colors duration-150 ${
     isActive
       ? 'border-accent/30 bg-accent-subtle font-semibold text-accent-ink'
       : 'border-transparent font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink'
   }`
 
-/**
- * Shared header. `actions` is the right-hand slot so each page owns its primary
- * action instead of the header guessing.
- */
-export function Navbar({ actions }: { actions?: ReactNode }) {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  const [loggingOut, setLoggingOut] = useState(false)
+const navLinkClass = ({ isActive }: { isActive: boolean }) => navItemClass(isActive)
 
-  async function handleLogout() {
-    setLoggingOut(true)
-    try {
-      await logout()
-      navigate('/login', { replace: true })
-    } finally {
-      setLoggingOut(false)
-    }
-  }
+/**
+ * Public header for the landing page. Guests get a link to the feature section
+ * instead of a `Dashboard` link that would only bounce them to `/login`.
+ */
+export function Navbar() {
+  const { user } = useAuth()
+  const { loggingOut, handleLogout } = useLogout()
 
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur-md">
@@ -39,18 +30,23 @@ export function Navbar({ actions }: { actions?: ReactNode }) {
           <Link to="/" aria-label="DevHunter — beranda" className="shrink-0">
             <Logo />
           </Link>
-          <nav aria-label="Navigasi utama" className="flex items-center gap-1">
-            <NavLink to="/" end className={(s) => `hidden sm:inline-flex ${navLinkClass(s)}`}>
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 sm:flex">
+            <NavLink to="/" end className={navLinkClass}>
               Beranda
             </NavLink>
-            <NavLink to="/app" className={navLinkClass}>
-              Dashboard
-            </NavLink>
+            {user ? (
+              <NavLink to="/app" className={navLinkClass}>
+                Dashboard
+              </NavLink>
+            ) : (
+              <a href="#fitur" className={navItemClass(false)}>
+                Fitur
+              </a>
+            )}
           </nav>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {actions}
           {user ? (
             <Button
               type="button"

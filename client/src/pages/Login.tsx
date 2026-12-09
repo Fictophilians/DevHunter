@@ -17,8 +17,13 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
   const { user, loading, login, register } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const rawFrom = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname
-  const from = rawFrom && rawFrom !== '/login' && rawFrom !== '/register' ? rawFrom : '/app'
+  const fromState = (location.state as {
+    from?: { pathname?: string; search?: string; hash?: string }
+  } | null)?.from
+  const from =
+    fromState?.pathname && fromState.pathname !== '/login' && fromState.pathname !== '/register'
+      ? `${fromState.pathname}${fromState.search ?? ''}${fromState.hash ?? ''}`
+      : '/app'
 
   const isRegister = mode === 'register'
   const [username, setUsername] = useState('')
@@ -39,6 +44,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
+    if (busy) return
 
     const trimmedUser = username.trim()
     const next: FormErrors = {}
@@ -107,6 +113,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
           >
             <Link
               to="/login"
+              aria-current={!isRegister ? 'page' : undefined}
               className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
                 !isRegister
                   ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
@@ -117,6 +124,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
             </Link>
             <Link
               to="/register"
+              aria-current={isRegister ? 'page' : undefined}
               className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
                 isRegister
                   ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
@@ -146,6 +154,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
                   aria-describedby={describedBy}
                   invalid={Boolean(errors.username)}
                   value={username}
+                  maxLength={isRegister ? 32 : 64}
                   onChange={(e) => {
                     setUsername(e.target.value)
                     clearError('username')
@@ -171,6 +180,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
                     aria-describedby={describedBy}
                     invalid={Boolean(errors.password)}
                     value={password}
+                    maxLength={200}
                     className="pr-10"
                     onChange={(e) => {
                       setPassword(e.target.value)

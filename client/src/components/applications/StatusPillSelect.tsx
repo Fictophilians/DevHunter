@@ -30,7 +30,7 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as Status)}
-        className="h-7 cursor-pointer appearance-none rounded-full bg-transparent pl-1.5 pr-6 text-[12px] font-medium text-current focus:outline-none"
+        className="h-7 cursor-pointer appearance-none rounded-full bg-transparent pl-1.5 pr-6 text-[12px] font-medium text-current focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {STATUSES.map((status) => (
           <option key={status} value={status} className="bg-surface text-ink">

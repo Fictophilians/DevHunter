@@ -23,7 +23,7 @@ export function computeDashboardStats(apps: Application[], now = new Date()) {
   }
 
   const total = apps.length
-  const responded = counts.INTERVIEW + counts.OFFER
+  const responded = counts.INTERVIEW + counts.OFFER + counts.REJECTED
   const responseRate = total === 0 ? 0 : Math.round((responded / total) * 100)
 
   const currentMonday = startOfMondayWeek(now)

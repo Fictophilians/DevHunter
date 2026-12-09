@@ -1,6 +1,6 @@
 # Project: DevHunter
 
-Personal job & internship application tracker with cookie-based single-user auth, light-first design system, and Supabase PostgreSQL persistence.
+Personal job & internship application tracker with cookie-based multi-user auth, light-first design system, and Supabase PostgreSQL persistence.
 
 ## Tech Stack
 - **Client (`client/`):** React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), React Router v7, Lucide Icons, `oxlint`
@@ -29,11 +29,11 @@ devhunter/
 ├── client/
 │   ├── public/logos/       # Brand SVGs (logo.svg, logo-mono.svg)
 │   └── src/
-│       ├── context/        # AuthContext (session state + login/logout)
+│       ├── context/        # AuthContext (session state + login/register/logout)
 │       ├── components/
 │       │   ├── layout/     # Navbar, RequireAuth, AppShell
 │       │   ├── applications/ # Feature components (Card, Table, Form, StatCard, StatusBadge, StatusPillSelect, Toolbar)
-│   │   │   ├── charts/     # Hand-crafted SVG charts (Sparkline, StatusFunnel)
+│       │   ├── charts/     # Hand-crafted SVG charts (Sparkline, StatusFunnel)
 │       │   └── ui/         # Reusable primitives (Button, Chip, ConfirmDialog, Field, Input, Logo, Toast)
 │       ├── lib/            # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useApplications.ts, useToast.ts
 │       └── pages/          # Route pages (Landing, Login, Applications, Dashboard)

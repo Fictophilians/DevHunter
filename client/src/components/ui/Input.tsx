@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const base =
   'w-full rounded-[var(--radius-control)] border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-surface-muted'
@@ -30,7 +30,7 @@ export function Textarea({ invalid, className = '', ...rest }: TextareaProps) {
   )
 }
 
-type SelectProps = InputHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }
+type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }
 
 export function Select({ invalid, className = '', ...rest }: SelectProps) {
   return (

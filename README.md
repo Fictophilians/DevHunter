@@ -8,7 +8,8 @@ Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, *
 
 ## Features
 
-- Public landing page (`/`) and cookie-session auth (`/login`) with `scrypt` password hashing
+- Public landing page (`/`) and cookie-session auth (`/login` & `/register`) with `scrypt` password hashing
+- Public registration with automatic sign-in and per-user data isolation (`Application.userId`)
 - App shell (`/app` & `/app/dashboard`) with responsive sidebar/bottom navigation
 - Application CRUD (company, role, status, applied date, link, notes) with inline status updates and optimistic rollback
 - Analytics dashboard (`/app/dashboard`) with response rate KPI, hand-crafted SVG weekly sparkline, and status funnel
@@ -132,6 +133,7 @@ Full specification in [server/docs/openapi.json](server/docs/openapi.json).
 |---|---|---|
 | `GET /api/health` | Public | Database connectivity check (`up` / `down`) |
 | `POST /api/auth/login` | Public | Verify credentials (`scrypt`), issue `dh_session` cookie |
+| `POST /api/auth/register` | Public | Create an account (409 on duplicate), then issue `dh_session` cookie |
 | `POST /api/auth/logout` | Public | Delete session record and clear cookie |
 | `GET /api/auth/me` | Session | Return authenticated user |
 | `GET /api/applications` | Session | List applications ordered by `appliedAt` desc |
@@ -145,8 +147,9 @@ Full specification in [server/docs/openapi.json](server/docs/openapi.json).
 
 - **Sessions:** `dh_session` uses a 32-byte random hex token hashed with SHA-256 in PostgreSQL (`Session`), `HttpOnly`, `SameSite=Lax`, and `Secure` when `NODE_ENV=production`.
 - **Passwords:** Stored as salted `scrypt` (`64`-byte derived key) hashes and verified via `timingSafeEqual`.
+- **Accounts:** Public registration auto-signs in the new account. Every application query is scoped to `userId`, so one account can never read or modify another account's rows.
+- **Rate limits:** Login is limited to 10 attempts per 15 minutes per IP, registration to 5 per 15 minutes per IP; both return `429` with `Retry-After`.
 - **Links & Input:** All API payloads are validated with Zod; `link` rejects non-`http(s)` schemes (blocking `javascript:` / `data:` URLs).
-- **Scope Limitation:** Designed as a single-user app seeded from env vars — there is no rate limiter on `/api/auth/login` yet, so avoid exposing the local API publicly without adding rate limiting first.
 
 ---
 

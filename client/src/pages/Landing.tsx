@@ -130,7 +130,7 @@ export function Landing() {
         <section
           id="fitur"
           aria-labelledby="fitur-heading"
-          className="border-y border-line bg-surface"
+          className="scroll-mt-16 border-y border-line bg-surface"
         >
           <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
             <h2 id="fitur-heading" className="text-2xl font-semibold tracking-[-0.02em]">
@@ -174,12 +174,20 @@ export function Landing() {
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-7 text-[13px] text-ink-muted sm:px-6">
           <p>DevHunter — pelacak lamaran kerja developer.</p>
           <div className="flex items-center gap-4">
-            <Link to="/login" className="hover:text-ink">
-              Masuk
-            </Link>
-            <Link to="/register" className="hover:text-ink">
-              Daftar
-            </Link>
+            {user ? (
+              <Link to="/app" className="hover:text-ink">
+                Buka dashboard
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="hover:text-ink">
+                  Masuk
+                </Link>
+                <Link to="/register" className="hover:text-ink">
+                  Daftar
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </footer>

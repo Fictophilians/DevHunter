@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import { BarChart3, Briefcase, LogOut } from 'lucide-react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
+import { useLogout } from '../../lib/useLogout'
 import { Button } from '../ui/Button'
 import { Logo } from '../ui/Logo'
 
@@ -25,19 +25,8 @@ const bottomLinkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export function AppShell() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  const [loggingOut, setLoggingOut] = useState(false)
-
-  async function handleLogout() {
-    setLoggingOut(true)
-    try {
-      await logout()
-      navigate('/login', { replace: true })
-    } finally {
-      setLoggingOut(false)
-    }
-  }
+  const { user } = useAuth()
+  const { loggingOut, handleLogout } = useLogout()
 
   return (
     <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white md:flex">

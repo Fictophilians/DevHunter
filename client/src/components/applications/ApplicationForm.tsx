@@ -75,6 +75,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
+    if (busy) return
 
     const trimmedCompany = company.trim()
     const trimmedRole = role.trim()
