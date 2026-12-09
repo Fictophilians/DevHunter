@@ -6,11 +6,11 @@ type Props = {
   className?: string
 }
 
-export function StatusBadge({ status, className = 'py-1' }: Props) {
+export function StatusBadge({ status, className = '' }: Props) {
   const tone = statusTone[status]
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium ${tone.surface} ${tone.text} ${tone.border} ${className}`}
+      className={`mono-label inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] border px-2 ${tone.surface} ${tone.text} ${tone.border} ${className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
       {tone.label}

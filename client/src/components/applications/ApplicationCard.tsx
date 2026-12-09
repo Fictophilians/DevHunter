@@ -1,6 +1,6 @@
 import { Building2, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import type { Application, Status } from '../../lib/api'
-import { avatarTone } from '../../lib/avatar'
+import { CompanyAvatar } from './CompanyAvatar'
 import { StatusPillSelect } from './StatusPillSelect'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
@@ -17,17 +17,10 @@ type Props = {
 }
 
 export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
-  const avatar = avatarTone(app.company)
-
   return (
     <article className="group flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-150 hover:border-line-strong hover:shadow-[var(--shadow-raised)] focus-within:shadow-[var(--shadow-raised)]">
       <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-sm font-semibold ${avatar}`}
-        >
-          {app.company.charAt(0).toUpperCase()}
-        </span>
+        <CompanyAvatar name={app.company} />
 
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[15px] font-semibold leading-[22px] text-ink">{app.role}</h3>

@@ -1,11 +1,12 @@
 /**
  * Logo — "bidik" mark from design.md §9.1.
- * Four viewfinder corners imply a "D"; the centre dot is the one accent.
- * Corners inherit currentColor so the mark works on light and dark.
+ * Four viewfinder corners imply a "D"; the centre dot is the single brand
+ * colour in the product. Corners inherit currentColor so the mark works on
+ * light and dark.
  */
 type Props = {
   size?: number
-  /** Render the centre dot in the accent colour. */
+  /** Render the centre dot in the brand colour. */
   accent?: boolean
   className?: string
 }
@@ -26,7 +27,7 @@ export function LogoMark({ size = 28, accent = true, className = '' }: Props) {
         strokeWidth="2"
         strokeLinecap="square"
       />
-      <circle cx="12" cy="12" r="1.8" fill={accent ? 'var(--color-action)' : 'currentColor'} />
+      <circle cx="12" cy="12" r="1.8" fill={accent ? 'var(--color-brand)' : 'currentColor'} />
     </svg>
   )
 }

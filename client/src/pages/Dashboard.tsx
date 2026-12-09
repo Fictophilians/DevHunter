@@ -2,10 +2,10 @@ import { useMemo } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { computeDashboardStats } from '../lib/analytics'
-import { avatarTone } from '../lib/avatar'
 import { buttonClass } from '../lib/button'
 import { useApplications } from '../lib/useApplications'
 import { StatCard } from '../components/applications/StatCard'
+import { CompanyAvatar } from '../components/applications/CompanyAvatar'
 import { StatusBadge } from '../components/applications/StatusBadge'
 import { Sparkline } from '../components/charts/Sparkline'
 import { StatusFunnel } from '../components/charts/StatusFunnel'
@@ -112,12 +112,7 @@ export function Dashboard() {
                     className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-xs font-semibold ${avatarTone(app.company)}`}
-                      >
-                        {app.company.charAt(0).toUpperCase()}
-                      </span>
+                      <CompanyAvatar name={app.company} size="sm" />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink">{app.role}</p>
                         <p className="truncate text-xs text-ink-muted">
@@ -125,7 +120,7 @@ export function Dashboard() {
                         </p>
                       </div>
                     </div>
-                    <StatusBadge status={app.status} className="py-0.5" />
+                    <StatusBadge status={app.status} />
                   </li>
                 ))}
               </ul>

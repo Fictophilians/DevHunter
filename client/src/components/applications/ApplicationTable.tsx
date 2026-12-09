@@ -1,6 +1,6 @@
 import { ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import type { Application, Status } from '../../lib/api'
-import { avatarTone } from '../../lib/avatar'
+import { CompanyAvatar } from './CompanyAvatar'
 import { StatusPillSelect } from './StatusPillSelect'
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
@@ -42,12 +42,7 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
             <tr key={app.id} className="transition-colors duration-150 hover:bg-sunken/40">
               <td className="px-4 py-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-xs font-semibold ${avatarTone(app.company)}`}
-                  >
-                    {app.company.charAt(0).toUpperCase()}
-                  </span>
+                  <CompanyAvatar name={app.company} size="sm" />
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">{app.role}</p>
                     <p className="truncate text-xs text-ink-secondary">

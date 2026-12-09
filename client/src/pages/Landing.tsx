@@ -1,10 +1,10 @@
 import { ArrowRight, BarChart3, ListChecks, Target } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../components/applications/StatusBadge'
+import { CompanyAvatar } from '../components/applications/CompanyAvatar'
 import { Navbar } from '../components/layout/Navbar'
 import type { Status } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { avatarTone } from '../lib/avatar'
 import { buttonClass } from '../lib/button'
 
 const features = [
@@ -63,11 +63,7 @@ function HeroPreview() {
             }`}
           >
             <div className="flex min-w-0 items-center gap-3">
-              <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-xs font-semibold ${avatarTone(item.company)}`}
-              >
-                {item.company.charAt(0)}
-              </span>
+              <CompanyAvatar name={item.company} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-ink">{item.role}</p>
                 <p className="truncate text-xs text-ink-muted">
@@ -75,7 +71,7 @@ function HeroPreview() {
                 </p>
               </div>
             </div>
-            <StatusBadge status={item.status} className="py-0.5" />
+            <StatusBadge status={item.status} />
           </div>
         ))}
       </div>
