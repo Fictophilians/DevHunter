@@ -2,16 +2,25 @@ import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api'
-import { Logo } from '../components/ui/Logo'
+import { AuthShell } from '../components/auth/AuthShell'
 import { Button } from '../components/ui/Button'
 import { Field } from '../components/ui/Field'
 import { Input } from '../components/ui/Input'
+import { STATUSES } from '../lib/api'
+import { statusTone } from '../lib/status'
 import { useAuth } from '../lib/auth'
 
 type Mode = 'login' | 'register'
 type FormErrors = { username?: string; password?: string; confirm?: string }
 
 const USERNAME_RE = /^[a-zA-Z0-9._-]+$/
+
+const tabClass = (active: boolean) =>
+  `-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors duration-150 ${
+    active
+      ? 'border-ink text-ink'
+      : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink'
+  }`
 
 export function Login({ mode = 'login' }: { mode?: Mode }) {
   const { user, loading, login, register } = useAuth()
@@ -95,51 +104,33 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center px-4 sm:px-6">
-          <Link to="/" aria-label="DevHunter — beranda">
-            <Logo />
-          </Link>
-        </div>
-      </header>
+    <AuthShell>
+      <nav aria-label="Pilih masuk atau daftar" className="flex gap-6 border-b border-line">
+        <Link to="/login" aria-current={!isRegister ? 'page' : undefined} className={tabClass(!isRegister)}>
+          Masuk
+        </Link>
+        <Link
+          to="/register"
+          aria-current={isRegister ? 'page' : undefined}
+          className={tabClass(isRegister)}
+        >
+          Daftar
+        </Link>
+      </nav>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-10">
-        <div className="w-full max-w-[400px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:p-8">
-          <div
-            role="navigation"
-            aria-label="Pilih masuk atau daftar"
-            className="grid grid-cols-2 gap-1 rounded-[var(--radius-control)] border border-line bg-canvas p-1"
-          >
-            <Link
-              to="/login"
-              aria-current={!isRegister ? 'page' : undefined}
-              className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
-                !isRegister
-                  ? 'bg-surface font-semibold text-ink'
-                  : 'text-ink-secondary hover:text-ink'
-              }`}
-            >
-              Masuk
-            </Link>
-            <Link
-              to="/register"
-              aria-current={isRegister ? 'page' : undefined}
-              className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
-                isRegister
-                  ? 'bg-surface font-semibold text-ink'
-                  : 'text-ink-secondary hover:text-ink'
-              }`}
-            >
-              Daftar
-            </Link>
-          </div>
+      <div className="mt-8">
+        <p className="mono-label text-ink-muted">{isRegister ? 'Akun baru' : 'Selamat datang'}</p>
+        <h1 className="mt-2 text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">
+          {isRegister ? 'Buat akun DevHunter' : 'Masuk ke DevHunter'}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+          {isRegister
+            ? 'Cukup username dan password. Tanpa verifikasi email.'
+            : 'Lanjutkan mencatat lamaran yang sedang berjalan.'}
+        </p>
+      </div>
 
-          <h1 className="mt-6 text-xl font-semibold tracking-[-0.02em] text-ink">
-            {isRegister ? 'Buat akun DevHunter' : 'Masuk ke DevHunter'}
-          </h1>
-
-          <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
+      <form onSubmit={submit} className="mt-7 space-y-5" noValidate>
             <Field
               label="Username"
               required
@@ -238,8 +229,25 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
               {busy ? 'Memproses…' : isRegister ? 'Daftar & Masuk' : 'Masuk'}
             </Button>
           </form>
-        </div>
-      </main>
-    </div>
+
+          <p className="mono-label mt-6 text-ink-muted">
+            {isRegister ? 'Gratis · data terpisah per akun' : 'Sesi berakhir saat kamu keluar'}
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 lg:hidden">
+            {STATUSES.map((status) => (
+              <span
+                key={status}
+                className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${statusTone[status].dot}`}
+                  aria-hidden="true"
+                />
+                {statusTone[status].label}
+              </span>
+            ))}
+          </div>
+    </AuthShell>
   )
 }
