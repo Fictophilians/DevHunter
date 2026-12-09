@@ -157,24 +157,27 @@ Ada dua kerangka, bukan tiga.
 
 **Publik** (`/`, `/login`, `/register`) — header sticky 64px yang border-nya baru muncul setelah halaman digulir. Di bawah `md` tautan masuk ke panel disclosure, bukan disembunyikan tanpa jejak.
 
-**Aplikasi** (`/app`, `/app/dashboard`) — sidebar 240px di `md` ke atas, bottom navigation di bawahnya:
+**Aplikasi** (`/app`, `/app/dashboard`) — rail 240px di `md` ke atas, bottom tabs di bawahnya:
 
 ```
 ┌──────────┬────────────────────────────────┐
 │ [logo]   │  H1 halaman        [+ Tambah]  │
-│          ├────────────────────────────────┤
-│ Lamaran  │  ┌────┐┌────┐┌────┐┌────┐      │
-│ Dashboard│  └────┘└────┘└────┘└────┘      │
-│          │  [cari] [chip][chip][chip]     │
-│          │  ┌──────┐┌──────┐┌──────┐      │
-│ user  ⏻  │  └──────┘└──────┘└──────┘      │
+│──────────├────────────────────────────────┤
+│ MENU     │  ┌────┬────┬────┬────┐          │
+│ │Lamaran │  │ 12 │  3 │  1 │  3 │  ← strip │
+│  Dashboard│  └────┴────┴────┴────┘          │
+│          │  [cari] [chip][chip][chip]       │
+│          │  ┌──────┐┌──────┐┌──────┐        │
+│ [D] user │  └──────┘└──────┘└──────┘        │
 └──────────┴────────────────────────────────┘
 ```
 
-- Sidebar memakai grup nav; item aktif ditandai `--color-action-subtle` + teks ink.
+- Rail memakai label mono `MENU`; item aktif ditandai batang kiri 2px + `--color-action-subtle` + teks `--color-ink`.
+- Blok akun di dasar rail: tile inisial netral, username, tombol keluar ikon-only.
 - Konten maksimal 1120px, padding 24.
-- Bottom nav mobile memakai indikator batang 2px, bukan blok penuh.
-- **Tanpa shadow** di sidebar/header: hanya border 1px.
+- Bottom tabs mobile memakai indikator batang atas 2px, bukan blok penuh, dan menghormati `safe-area-inset-bottom`.
+- Skip link "Langsung ke konten" muncul saat fokus; `<main id="konten" tabindex="-1">` menerima fokusnya.
+- **Tanpa shadow** di rail/header: hanya border 1px.
 
 ### 5.2 Landing
 
@@ -187,19 +190,29 @@ Urutan bagian, semuanya bernomor mono:
 
 Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
 
-### 5.2 Grid Responsif
+### 5.3 Auth
 
-| Breakpoint | Stat row | Kartu |
-|---|---|---|
-| < 640 | 2 kolom | 1 kolom |
-| 640–1023 | 4 kolom | 2 kolom |
-| ≥ 1024 | 4 kolom | 3 kolom |
+Dua kolom dari `lg` ke atas, satu kolom di bawahnya:
 
-### 5.3 Z-index
+1. **Form** (kiri) — maksimal 400px, tanpa kartu; tab masuk/daftar berupa underline.
+2. **Panel pratinjau** (kanan) — latar `--color-surface`, border kiri 1px, berisi panel daftar statis (aria-hidden), lalu tiga poin bernomor `01–03`.
+
+Di mobile panel kanan hilang total; sebagai gantinya ada baris legenda status 11px di bawah form. Tidak ada ilustrasi atau testimoni palsu.
+
+### 5.4 Grid Responsif
+
+| Breakpoint | Metric strip | Kartu | Dashboard |
+|---|---|---|---|
+| < 640 | 2 kolom | 1 kolom | 1 kolom |
+| 640–1023 | 4 kolom | 2 kolom | 1 kolom |
+| ≥ 1024 | 4 kolom | 3 kolom | grafik 7/5 |
+
+### 5.5 Z-index
 
 | Lapisan | Nilai |
 |---|---|
-| Header | 10 |
+| Header mobile aplikasi | 10 |
+| Header publik, bottom tabs | 20 |
 | Dropdown/popover | 20 |
 | Modal (`<dialog>`) | native |
 | Toast | 50 |
@@ -208,11 +221,13 @@ Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
 
 ## 6. Komponen
 
-### 6.1 `StatCard`
-- Label 12px `--color-ink-muted` uppercase tracking 0.04em.
-- Angka 30px/600 tabular-nums, warna: Total `--color-ink`, Interview `--color-interview`, Offer `--color-offer`, Rejected `--color-rejected`.
-- Latar `--color-surface`, border `--color-line`, radius 8, padding 20. Tanpa shadow.
-- Tanpa ikon. Tanpa sparkline di kartu; grafik punya panelnya sendiri.
+### 6.1 `MetricStrip`
+- Satu panel `--color-surface`, border `--color-line`, radius 10; sel dipisah garis 1px (teknik `gap-px` di atas latar `--color-line`), bukan empat kartu terpisah.
+- Label pakai `.mono-label` warna `--color-ink-muted`.
+- Angka `text-metric` (34/38, 600) + `.tabular`. Warna: Total `--color-ink`; Interview/Offer/Rejected memakai `--color-interview` / `--color-offer` / `--color-rejected`.
+- `hint` opsional 12px `--color-ink-muted` — dipakai di "Tingkat respons" (`7 dari 12 dibalas`).
+- 2 kolom di mobile, 4 kolom dari `sm`. Padding sel 16/20.
+- Tanpa ikon, tanpa grafik di dalam strip.
 
 ### 6.2 `Toolbar`
 - **Search**: input dengan ikon kaca pembesar 16px, tinggi 40, radius 6. Placeholder: "Cari perusahaan atau posisi…". Filter lokal instan.
@@ -220,6 +235,7 @@ Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
   - Chip aktif: bg `--color-action-subtle`, border `--color-action`, teks `--color-ink`, label semibold.
   - Chip idle: `--color-surface`, `--color-ink-secondary`, border `--color-line-strong`.
   - Setiap chip menampilkan jumlah dengan angka tabular: `Applied 12`.
+- Baris chip membungkus (`flex-wrap`) di layar sempit; tidak ada status yang disembunyikan di balik scroll horizontal.
 - Alasan ganti dari `<select>`: 5 opsi, semuanya terlihat sekaligus, satu klik bukan dua.
 
 ### 6.3 `ApplicationCard`
@@ -236,8 +252,8 @@ Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
 ```
 - Avatar: kotak 36px radius 6, inisial huruf pertama perusahaan, **selalu** `--color-sunken` netral. Warna status tidak boleh dipakai di sini.
 - Role: 15px/600, truncate 1 baris.
-- Company + tanggal: 13px `--color-ink-muted`.
-- Status pill: 12px/500, dot 6px, radius 999.
+- Company + tanggal: 13px `--color-ink-muted`. Nama perusahaan truncate, tanggal `shrink-0 whitespace-nowrap` supaya tidak melipat dua baris.
+- Status pill: 11px mono uppercase, dot 6px, radius 6, tinggi 24.
 - Notes: 13px, `line-clamp-2`, hanya render kalau ada.
 - Aksi: tombol hapus muncul saat hover/fokus (di mobile selalu tampil). Pakai ikon `Trash2` 16px, `--color-ink-muted` → `--color-rejected` saat hover.
 - Seluruh kartu bisa diklik untuk buka detail — **ditunda** sampai ada halaman detail.
@@ -245,11 +261,12 @@ Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
 ### 6.4 `ApplicationForm` (modal)
 - Pakai elemen native `<dialog>` + `showModal()`. Dapat gratis: Esc, focus trap, `::backdrop`, `aria-modal`.
 - Lebar 480px, radius 10, padding 24, `--shadow-overlay`.
+- Eyebrow `.mono-label` "formulir" di atas judul, sebagai pembeda dari isi field.
 - Field: Perusahaan\*, Posisi\*, Status (select), Link lowongan, Catatan (textarea 3 baris).
 - Label di atas input, 13px/500 `--color-ink-secondary`. Wajib ditandai `*` + `aria-required`.
 - Tinggi input 40, radius 6, border `--color-line-strong`; fokus: outline 2px `--color-action` dengan offset 2px.
 - Error validasi: teks 12px `--color-rejected` di bawah field, `aria-describedby`, `aria-invalid="true"`.
-- Tombol: primer "Simpan" (full width), sekunder "Batal". Saat submit: label → "Menyimpan…", tombol disabled.
+- Footer aksi dipisah garis 1px dari field terakhir: primer "Simpan" (full width), sekunder "Batal". Saat submit: label → "Menyimpan…", tombol disabled.
 
 ### 6.5 `Toast`
 - Posisi: kanan bawah (`bottom: 24; right: 24`), di mobile naik ke `bottom: 80` agar tidak menutup bottom nav. Stack vertikal gap 8.
@@ -259,12 +276,15 @@ Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
 - `role="status"` + `aria-live="polite"`.
 
 ### 6.6 `EmptyState`
-- Ikon `Briefcase` 32px `--color-ink-muted`, teks 14px `--color-ink-secondary`, tombol primer "Tambah lamaran pertama".
-- Dua varian teks: belum ada data vs filter tidak cocok (yang kedua tanpa CTA, plus link "Reset filter").
+- Panel border putus-putus, mark 40px `--color-line-strong` (dekoratif), label mono, judul 16px/600, satu kalimat 14px `--color-ink-secondary`, lalu CTA.
+- Dua varian: belum ada data (CTA "Tambah lamaran pertama") vs filter tidak cocok (tombol "Reset filter").
+- Wadah memakai `role` bawaan dari struktur judul + paragraf; tidak perlu `role="status"` karena bukan hasil aksi asinkron.
 
 ### 6.7 `Skeleton`
-- Bentuk persis seperti kartu (tinggi sama), latar `--color-sunken`, `animate-pulse`.
-- Render 6 buah saat load pertama.
+- Metric strip: satu blok setinggi 104px, bukan empat kotak.
+- Kartu: tinggi dan susunan sama dengan kartu asli, termasuk radius pill 6.
+- Panel grafik: 264px. Latar `--color-sunken`, `animate-pulse`.
+- Toolbar tidak dirender selama load supaya chip tidak menampilkan angka nol palsu.
 
 ### 6.8 Tombol
 
@@ -287,7 +307,7 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 | Tambah lamaran | Modal tutup, kartu muncul di atas, toast "Lamaran ditambahkan" | Modal tetap terbuka, error di field / banner, tombol aktif lagi |
 | Ubah status | Pill langsung berubah (optimistic), toast "Status → Interview" | Pill balik ke nilai lama, toast error |
 | Hapus | Konfirmasi → kartu hilang, toast "Lamaran dihapus" | Kartu tetap, toast error |
-| Muat awal | Skeleton 6 kartu | Banner error + tombol "Coba lagi" |
+| Muat awal | Skeleton strip + panel/kartu; toolbar tidak dirender | Banner error + tombol "Coba lagi" |
 
 **Aturan:** setiap aksi yang mengubah data **wajib** punya umpan balik terlihat. Tidak ada kegagalan senyap.
 
@@ -306,6 +326,8 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 - Target sentuh ≥ 40×40px.
 - `prefers-reduced-motion` dihormati.
 - Semua form field punya `<label>` terhubung (bukan placeholder sebagai label).
+- Skip link "Langsung ke konten" di awal shell aplikasi; `<main>` menerima fokus.
+- Tab order mengikuti urutan visual; panel pratinjau di halaman auth seluruhnya `aria-hidden` karena dekoratif.
 
 ---
 
