@@ -41,7 +41,7 @@ export function StatusFunnel({
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
-        className="h-6 w-full overflow-hidden rounded-[var(--radius-control)] bg-surface-muted"
+        className="h-6 w-full overflow-hidden rounded-[var(--radius-control)] bg-sunken"
         role="img"
         aria-label={`Sebaran ${total} lamaran: ${summary}.`}
       >

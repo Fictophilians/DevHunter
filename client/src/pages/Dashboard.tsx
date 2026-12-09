@@ -67,7 +67,7 @@ export function Dashboard() {
         <>
           <section aria-label="Metrik utama" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <StatCard label="Total lamaran" value={stats.total} tone="text-ink" />
-            <StatCard label="Tingkat respons" value={`${stats.responseRate}%`} tone="text-accent" />
+            <StatCard label="Tingkat respons" value={`${stats.responseRate}%`} tone="text-action" />
             <StatCard label="Interview" value={stats.counts.INTERVIEW} tone="text-interview" />
             <StatCard label="Offer" value={stats.counts.OFFER} tone="text-offer" />
           </section>
@@ -93,14 +93,14 @@ export function Dashboard() {
           <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
             <div className="mb-4 flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-ink">Lamaran terbaru</h2>
-              <Link to="/app" className="text-[13px] font-medium text-accent hover:text-accent-hover">
+              <Link to="/app" className="text-[13px] font-medium text-action hover:text-action-hover">
                 Lihat semua
               </Link>
             </div>
             {stats.recent.length === 0 ? (
               <p className="py-6 text-center text-sm text-ink-muted">
                 Belum ada aktivitas.{' '}
-                <Link to="/app" className="font-medium text-accent hover:underline">
+                <Link to="/app" className="font-medium text-action hover:underline">
                   Tambah lamaran pertama
                 </Link>
               </p>

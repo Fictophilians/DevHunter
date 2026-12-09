@@ -44,7 +44,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
             type="button"
             onClick={() => onEdit(app)}
             aria-label={`Edit ${app.role} di ${app.company}`}
-            className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-surface-muted hover:text-ink-secondary"
+            className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink-secondary"
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -76,7 +76,7 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
             href={app.link}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-accent transition-colors duration-150 hover:text-accent-hover"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-action transition-colors duration-150 hover:text-action-hover"
           >
             Lihat lowongan
             <ExternalLink className="h-3 w-3" aria-hidden="true" />

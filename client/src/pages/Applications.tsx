@@ -192,16 +192,16 @@ export function Applications() {
               className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]"
             >
               <div className="flex items-start gap-3">
-                <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-surface-muted" />
+                <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 w-3/4 animate-pulse rounded bg-surface-muted" />
-                  <div className="h-3 w-1/2 animate-pulse rounded bg-surface-muted" />
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-sunken" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-sunken" />
                 </div>
               </div>
-              <div className="h-3 w-full animate-pulse rounded bg-surface-muted" />
+              <div className="h-3 w-full animate-pulse rounded bg-sunken" />
               <div className="mt-auto flex items-center justify-between pt-1">
-                <div className="h-6 w-20 animate-pulse rounded-full bg-surface-muted" />
-                <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-surface-muted" />
+                <div className="h-6 w-20 animate-pulse rounded-full bg-sunken" />
+                <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
               </div>
             </div>
           ))}

@@ -22,7 +22,7 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">Daftar lamaran</caption>
         <thead>
-          <tr className="border-b border-line bg-surface-muted/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+          <tr className="border-b border-line bg-sunken/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
             <th scope="col" className="px-4 py-3">
               Posisi & Perusahaan
             </th>
@@ -39,7 +39,7 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
         </thead>
         <tbody className="divide-y divide-line">
           {apps.map((app) => (
-            <tr key={app.id} className="transition-colors duration-150 hover:bg-surface-muted/40">
+            <tr key={app.id} className="transition-colors duration-150 hover:bg-sunken/40">
               <td className="px-4 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span
@@ -78,7 +78,7 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
                       target="_blank"
                       rel="noreferrer noopener"
                       aria-label={`Buka lowongan ${app.role} di ${app.company}`}
-                      className="rounded-[var(--radius-control)] p-1.5 text-accent transition-colors duration-150 hover:bg-accent-subtle hover:text-accent-hover"
+                      className="rounded-[var(--radius-control)] p-1.5 text-action transition-colors duration-150 hover:bg-action-subtle hover:text-action-hover"
                     >
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
@@ -87,7 +87,7 @@ export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
                     type="button"
                     onClick={() => onEdit(app)}
                     aria-label={`Edit ${app.role} di ${app.company}`}
-                    className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-surface-muted hover:text-ink-secondary"
+                    className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-colors duration-150 hover:bg-sunken hover:text-ink-secondary"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>

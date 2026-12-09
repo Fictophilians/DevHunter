@@ -9,8 +9,8 @@ import { Button } from '../ui/Button'
 const navItemClass = (isActive: boolean) =>
   `inline-flex h-8 items-center rounded-[var(--radius-control)] border px-2.5 text-[13px] transition-colors duration-150 ${
     isActive
-      ? 'border-accent/30 bg-accent-subtle font-semibold text-accent-ink'
-      : 'border-transparent font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink'
+      ? 'border-action/30 bg-action-subtle font-semibold text-action-ink'
+      : 'border-transparent font-medium text-ink-secondary hover:bg-sunken hover:text-ink'
   }`
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) => navItemClass(isActive)

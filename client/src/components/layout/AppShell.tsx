@@ -13,14 +13,14 @@ const navItems = [
 const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2.5 rounded-[var(--radius-control)] border px-3 py-2 text-sm transition-colors duration-150 ${
     isActive
-      ? 'border-accent/30 bg-accent-subtle font-semibold text-accent-ink'
-      : 'border-transparent font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink'
+      ? 'border-action/30 bg-action-subtle font-semibold text-action-ink'
+      : 'border-transparent font-medium text-ink-secondary hover:bg-sunken hover:text-ink'
   }`
 
 const bottomLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2 text-[11px] transition-colors duration-150 ${
     isActive
-      ? 'border-accent bg-accent-subtle/60 font-semibold text-accent-ink'
+      ? 'border-action bg-action-subtle/60 font-semibold text-action-ink'
       : 'border-transparent font-medium text-ink-muted hover:text-ink'
   }`
 
@@ -29,7 +29,7 @@ export function AppShell() {
   const { loggingOut, handleLogout } = useLogout()
 
   return (
-    <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white md:flex">
+    <div className="min-h-screen bg-canvas text-ink selection:bg-action selection:text-white md:flex">
       {/* Desktop sidebar */}
       <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-r md:border-line md:bg-surface">
         <div className="flex h-16 items-center border-b border-line px-5">

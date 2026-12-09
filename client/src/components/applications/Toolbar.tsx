@@ -44,7 +44,7 @@ export function Toolbar({
             onChange={(e) => onQuery(e.target.value)}
             placeholder="Cari perusahaan atau posisi…"
             aria-label="Cari lamaran"
-            className="h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 hover:border-ink-muted focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 hover:border-ink-muted focus:border-action focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </div>
 
@@ -72,8 +72,8 @@ export function Toolbar({
               aria-label="Tampilan kartu"
               className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-colors duration-150 ${
                 view === 'cards'
-                  ? 'bg-accent-subtle text-accent-ink'
-                  : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'
+                  ? 'bg-action-subtle text-action-ink'
+                  : 'text-ink-secondary hover:bg-sunken hover:text-ink'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -86,8 +86,8 @@ export function Toolbar({
               aria-label="Tampilan tabel"
               className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-colors duration-150 ${
                 view === 'table'
-                  ? 'bg-accent-subtle text-accent-ink'
-                  : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'
+                  ? 'bg-action-subtle text-action-ink'
+                  : 'text-ink-secondary hover:bg-sunken hover:text-ink'
               }`}
             >
               <Table2 className="h-3.5 w-3.5" aria-hidden="true" />

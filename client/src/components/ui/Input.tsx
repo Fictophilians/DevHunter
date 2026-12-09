@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const base =
-  'w-full rounded-[var(--radius-control)] border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-surface-muted'
+  'w-full rounded-[var(--radius-control)] border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 focus:border-action focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:bg-sunken'
 
 const state = (invalid?: boolean) =>
   invalid ? 'border-rejected' : 'border-line-strong hover:border-ink-muted'

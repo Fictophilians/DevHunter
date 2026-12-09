@@ -56,10 +56,10 @@ export function Sparkline({ weeks }: { weeks: WeekBucket[] }) {
           y2={padY + innerH}
           stroke="var(--color-line)"
         />
-        <polygon points={areaPoints} fill="var(--color-accent-subtle)" />
+        <polygon points={areaPoints} fill="var(--color-action-subtle)" />
         <polyline
           fill="none"
-          stroke="var(--color-accent)"
+          stroke="var(--color-action)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -73,8 +73,8 @@ export function Sparkline({ weeks }: { weeks: WeekBucket[] }) {
               cx={p.x}
               cy={p.y}
               r={isLast ? 4.5 : 3.5}
-              fill={isLast ? 'var(--color-accent)' : 'var(--color-surface)'}
-              stroke="var(--color-accent)"
+              fill={isLast ? 'var(--color-action)' : 'var(--color-surface)'}
+              stroke="var(--color-action)"
               strokeWidth="2"
             />
           )

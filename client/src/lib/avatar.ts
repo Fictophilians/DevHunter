@@ -8,8 +8,8 @@ const tints = [
   'bg-interview-surface text-interview',
   'bg-offer-surface text-offer',
   'bg-rejected-surface text-rejected',
-  'bg-accent-subtle text-accent-ink',
-  'bg-surface-muted text-ink-secondary',
+  'bg-action-subtle text-action-ink',
+  'bg-sunken text-ink-secondary',
 ]
 
 export function avatarTone(name: string): string {

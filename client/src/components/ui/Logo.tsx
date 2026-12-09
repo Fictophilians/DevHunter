@@ -26,7 +26,7 @@ export function LogoMark({ size = 28, accent = true, className = '' }: Props) {
         strokeWidth="2"
         strokeLinecap="square"
       />
-      <circle cx="12" cy="12" r="1.8" fill={accent ? 'var(--color-accent)' : 'currentColor'} />
+      <circle cx="12" cy="12" r="1.8" fill={accent ? 'var(--color-action)' : 'currentColor'} />
     </svg>
   )
 }

@@ -2,57 +2,79 @@
 @import "@fontsource-variable/inter";
 
 /* ---------------------------------------------------------------------------
-   Design tokens — see design.md §4
-   Light-first. Dark mode deferred; every colour flows through a token so a
-   dark theme only needs this block overridden.
+   Design tokens — "Precision Console".
+   See .md/DESIGN/design.md §4.
+
+   Two rules hold the whole system together:
+   1. The interface is monochrome. `action` is near-black ink, never a hue, so
+      a colour on screen always means exactly one thing: an application status.
+   2. Borders carry structure; shadows are reserved for true overlays. Cards sit
+      on the page, they do not float above it.
 --------------------------------------------------------------------------- */
 @theme {
-  /* Surfaces & text */
-  --color-canvas: #f6f7f9;
+  /* Surfaces */
+  --color-canvas: #fafaf9;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f3f6;
-  --color-line: #e4e7ec;
-  --color-line-strong: #d0d5dd;
-  --color-ink: #101828;
-  --color-ink-secondary: #475467;
-  --color-ink-muted: #98a2b3;
+  --color-sunken: #f5f5f4;
+  --color-line: #e7e5e4;
+  --color-line-strong: #d6d3d1;
 
-  /* Accent */
-  --color-accent: #4f46e5;
-  --color-accent-hover: #4338ca;
-  --color-accent-subtle: #eef2ff;
-  --color-accent-ink: #3730a3;
+  /* Text */
+  --color-ink: #0c0a09;
+  --color-ink-secondary: #44403c;
+  --color-ink-muted: #78716c;
 
-  /* Status — text/bg pairs are checked for >= 4.5:1 contrast */
-  --color-applied: #1d4ed8;
+  /* Action — primary controls */
+  --color-action: #161412;
+  --color-action-hover: #292524;
+  --color-action-subtle: #f5f5f4;
+  --color-action-ink: #fafaf9;
+
+  /* Brand — the mark's dot and the primary chart series only */
+  --color-brand: #0f766e;
+  --color-brand-subtle: #f0fdfa;
+
+  /* Status — text/bg pairs checked for >= 4.5:1 contrast */
+  --color-applied: #1e40af;
   --color-applied-surface: #eff6ff;
-  --color-applied-dot: #3b82f6;
+  --color-applied-dot: #2563eb;
 
-  --color-interview: #b45309;
+  --color-interview: #92400e;
   --color-interview-surface: #fffbeb;
-  --color-interview-dot: #f59e0b;
+  --color-interview-dot: #d97706;
 
-  --color-offer: #047857;
+  --color-offer: #065f46;
   --color-offer-surface: #ecfdf5;
-  --color-offer-dot: #10b981;
+  --color-offer-dot: #059669;
 
-  --color-rejected: #be123c;
+  --color-rejected: #9f1239;
   --color-rejected-surface: #fff1f2;
-  --color-rejected-dot: #f43f5e;
+  --color-rejected-dot: #e11d48;
 
   /* Type */
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas,
+    monospace;
 
-  /* Radius */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 600;
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
-  --shadow-raised: 0 4px 12px rgb(16 24 40 / 0.08);
-  --shadow-overlay: 0 24px 48px rgb(16 24 40 / 0.16);
+  --text-metric: 2.125rem;
+  --text-metric--line-height: 1.1;
+  --text-metric--letter-spacing: -0.03em;
+  --text-metric--font-weight: 600;
+
+  /* Radius — tight corners read as tooling, not as a marketing page */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-panel: 10px;
+
+  /* Elevation — only overlays get a shadow */
+  --shadow-pop: 0 8px 20px rgb(12 10 9 / 0.12);
+  --shadow-overlay: 0 24px 48px rgb(12 10 9 / 0.16);
 }
 
 @layer base {
@@ -67,6 +89,11 @@
     color: var(--color-ink);
   }
 
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-canvas);
+  }
+
   /* Numbers in metrics must not jitter when they change. */
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -74,7 +101,7 @@
 
   /* Never remove a focus ring without replacing it. */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-action);
     outline-offset: 2px;
   }
 
@@ -86,5 +113,20 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@layer components {
+  /*
+   * Machine label: section numbers, field hints, table headers, timestamps.
+   * Mono + uppercase + tracking is what separates "tool" from "landing page".
+   */
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem; /* 11px */
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 }

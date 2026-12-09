@@ -58,7 +58,7 @@ function HeroPreview() {
             key={item.company}
             className={`flex items-center justify-between gap-3 rounded-[var(--radius-card)] border bg-surface px-4 py-3.5 shadow-[var(--shadow-card)] ${
               item.highlighted
-                ? 'scale-[1.03] border-accent shadow-[var(--shadow-raised)]'
+                ? 'scale-[1.03] border-action shadow-[var(--shadow-raised)]'
                 : 'border-line'
             }`}
           >
@@ -93,7 +93,7 @@ export function Landing() {
       <main>
         <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-accent">
+            <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-action">
               Pelacak lamaran developer
             </p>
             <h1 className="mt-4 max-w-[18ch] text-4xl font-bold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
@@ -142,7 +142,7 @@ export function Landing() {
                   key={title}
                   className="rounded-[var(--radius-panel)] border border-line bg-canvas p-6"
                 >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-accent-subtle text-accent-ink">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-action-subtle text-action-ink">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h3 className="mt-4 text-base font-semibold">{title}</h3>
