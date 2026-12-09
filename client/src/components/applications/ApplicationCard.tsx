@@ -18,7 +18,7 @@ type Props = {
 
 export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
   return (
-    <article className="group flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-150 hover:border-line-strong hover:shadow-[var(--shadow-raised)] focus-within:shadow-[var(--shadow-raised)]">
+    <article className="group flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors duration-150 hover:border-line-strong focus-within:border-line-strong">
       <div className="flex items-start gap-3">
         <CompanyAvatar name={app.company} />
 

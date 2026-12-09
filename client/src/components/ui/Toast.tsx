@@ -27,7 +27,7 @@ export function Toaster({
           <div
             key={t.id}
             onClick={() => onDismiss(t.id)}
-            className={`flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-card)] border border-line ${border} border-l-[3px] bg-surface px-4 py-3 shadow-[var(--shadow-raised)]`}
+            className={`flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-card)] border border-line ${border} border-l-[3px] bg-surface px-4 py-3 shadow-[var(--shadow-pop)]`}
           >
             <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${color}`} aria-hidden="true" />
             <p className="flex-1 text-[13px] leading-5 text-ink">{t.message}</p>

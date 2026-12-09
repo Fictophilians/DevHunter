@@ -189,7 +189,7 @@ export function Applications() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]"
+              className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5"
             >
               <div className="flex items-start gap-3">
                 <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />

@@ -105,7 +105,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-4 py-10">
-        <div className="w-full max-w-[400px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
+        <div className="w-full max-w-[400px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:p-8">
           <div
             role="navigation"
             aria-label="Pilih masuk atau daftar"
@@ -116,7 +116,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
               aria-current={!isRegister ? 'page' : undefined}
               className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
                 !isRegister
-                  ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
+                  ? 'bg-surface font-semibold text-ink'
                   : 'text-ink-secondary hover:text-ink'
               }`}
             >
@@ -127,7 +127,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
               aria-current={isRegister ? 'page' : undefined}
               className={`flex h-8 items-center justify-center rounded-[6px] text-[13px] font-medium transition-colors duration-150 ${
                 isRegister
-                  ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
+                  ? 'bg-surface font-semibold text-ink'
                   : 'text-ink-secondary hover:text-ink'
               }`}
             >

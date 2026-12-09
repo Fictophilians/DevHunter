@@ -56,9 +56,9 @@ function HeroPreview() {
         {samplePipeline.map((item) => (
           <div
             key={item.company}
-            className={`flex items-center justify-between gap-3 rounded-[var(--radius-card)] border bg-surface px-4 py-3.5 shadow-[var(--shadow-card)] ${
+            className={`flex items-center justify-between gap-3 rounded-[var(--radius-card)] border bg-surface px-4 py-3.5 ${
               item.highlighted
-                ? 'scale-[1.03] border-action shadow-[var(--shadow-raised)]'
+                ? 'border-action'
                 : 'border-line'
             }`}
           >

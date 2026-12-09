@@ -73,7 +73,7 @@ export function Dashboard() {
           </section>
 
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
+            <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
               <div className="mb-4 flex items-baseline justify-between gap-2">
                 <h2 className="text-[15px] font-semibold text-ink">Lamaran per minggu</h2>
                 <span className="text-xs text-ink-muted">8 minggu terakhir</span>
@@ -81,7 +81,7 @@ export function Dashboard() {
               <Sparkline weeks={stats.weeks} />
             </div>
 
-            <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
+            <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
               <div className="mb-4 flex items-baseline justify-between gap-2">
                 <h2 className="text-[15px] font-semibold text-ink">Sebaran status</h2>
                 <span className="text-xs text-ink-muted">{stats.total} total</span>
@@ -90,7 +90,7 @@ export function Dashboard() {
             </div>
           </section>
 
-          <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
             <div className="mb-4 flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-ink">Lamaran terbaru</h2>
               <Link to="/app" className="text-[13px] font-medium text-action hover:text-action-hover">

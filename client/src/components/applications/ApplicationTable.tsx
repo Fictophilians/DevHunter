@@ -18,7 +18,7 @@ type Props = {
 
 export function ApplicationTable({ apps, onStatus, onEdit, onDelete }: Props) {
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]">
+    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">Daftar lamaran</caption>
         <thead>
