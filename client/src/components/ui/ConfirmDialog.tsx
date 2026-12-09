@@ -51,7 +51,7 @@ export function ConfirmDialog({
       }}
       aria-labelledby={titleId}
       aria-describedby={descId}
-      className="m-auto w-[calc(100vw-2rem)] max-w-[420px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)] backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+      className="dialog-surface m-auto w-[calc(100vw-2rem)] max-w-[420px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)]"
     >
       <p className="mono-label text-ink-muted">konfirmasi</p>
       <h2 id={titleId} className="mt-2 text-[18px] font-semibold leading-7 text-ink">

@@ -179,6 +179,53 @@
   .rail-marker[aria-current='page']::before {
     scale: 1 1;
   }
+
+  /*
+   * Native dialog motion. allow-discrete keeps the element painted while it
+   * leaves the top layer; @starting-style supplies the frame before first
+   * paint. Without both, browsers simply show and hide the dialog instantly.
+   */
+  .dialog-surface {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-standard);
+    transition-behavior: allow-discrete;
+  }
+
+  .dialog-surface[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .dialog-surface[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.99);
+    }
+  }
+
+  .dialog-surface::backdrop {
+    background-color: rgb(12 10 9 / 0);
+    backdrop-filter: blur(0);
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-standard);
+    transition-behavior: allow-discrete;
+  }
+
+  .dialog-surface[open]::backdrop {
+    background-color: rgb(12 10 9 / 0.4);
+    backdrop-filter: blur(2px);
+  }
+
+  @starting-style {
+    .dialog-surface[open]::backdrop {
+      background-color: rgb(12 10 9 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
 }
 
 @layer utilities {

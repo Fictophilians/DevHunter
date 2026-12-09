@@ -121,7 +121,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
         if (e.target === dialogRef.current) requestClose()
       }}
       aria-labelledby="application-form-title"
-      className="m-auto w-[calc(100vw-2rem)] max-w-[480px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)] backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+      className="dialog-surface m-auto w-[calc(100vw-2rem)] max-w-[480px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)]"
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="flex items-start justify-between gap-4">
