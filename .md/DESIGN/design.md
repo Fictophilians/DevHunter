@@ -139,13 +139,27 @@ Tidak ada `rounded-full` kecuali titik status 6px.
 
 ### 4.8 Gerak
 
-| Interaksi | Durasi | Easing |
-|---|---|---|
-| Hover / fokus | 150ms | `ease-out` |
-| Modal masuk | 200ms | `ease-out` (opacity + scale .98→1) |
-| Toast masuk | 200ms | `ease-out` (translateY 8px→0) |
+Gerak hanya boleh menjelaskan tiga hal: **dari mana sesuatu datang**, **perubahan state di tempat**, dan **bahwa sesuatu sudah pergi**. Kalau tidak bisa disebut salah satu dari itu, jangan dianimasikan.
 
-Semua transisi dibungkus `@media (prefers-reduced-motion: reduce)` → durasi ~0.
+Satu skala dipakai di seluruh aplikasi, didefinisikan sebagai token di `client/src/index.css`:
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Satu-satunya kurva; tidak ada easing lain |
+| `--duration-fast` | `120ms` | Hover/fokus, aksi kartu, status pill, kartu keluar |
+| `--duration-base` | `180ms` | Toast masuk, dialog |
+| `--duration-enter` | `200ms` | Kartu masuk, reveal landing, indikator nav |
+| `--duration-exit` | `140ms` | Toast keluar — selalu lebih cepat dari masuk |
+| `--duration-filter` | `100ms` | Fade grid saat chip filter berubah |
+| `--duration-swap` | `150ms` | Skeleton → konten |
+| `--duration-draw` | `600ms` | Garis grafik, sekali saat mount |
+| `--duration-grow` | `400ms` | Bar grafik, stagger 30ms, sekali saat mount |
+
+Aturan properti: hanya `opacity`, `transform`, dan `stroke-dashoffset`. Tidak ada `width`, `height`, `margin`, `padding`, `top`, atau `left`. Focus ring tidak dianimasikan — outline harus muncul instan.
+
+`@media (prefers-reduced-motion: reduce)` memaksa durasi dan delay ke nol. Semua keyframe ditulis sehingga frame akhir adalah state terlihat, jadi reduced motion tidak pernah meninggalkan elemen invisible.
+
+**Ditolak:** count-up angka metrik, parallax, marquee, animasi reorder list, `transition-all`, animasi tinggi panel, spring/bounce, dan apa pun yang jalan ulang tiap keystroke di kolom cari.
 
 ---
 
@@ -274,7 +288,7 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 ### 6.5 `Toast`
 - Posisi: kanan bawah (`bottom: 24; right: 24`), di mobile naik ke `bottom: 80` agar tidak menutup bottom nav. Stack vertikal gap 8.
 - Lebar maks 360, radius 8, padding 12 16, `--shadow-pop`, border kiri 3px (hijau/merah).
-- Isi: ikon + pesan 13px. Auto-dismiss 3 detik. Klik untuk tutup.
+- Isi: ikon + pesan 13px. Auto-dismiss 5 detik; hitungan berhenti saat toast di-hover atau menerima fokus, lalu lanjut dengan sisa waktu. Toast masuk naik 8px + fade 180ms, keluar fade + scale 0.98 selama 140ms. Klik untuk tutup.
 - Varian: `success` (Offer green), `error` (Rejected red).
 - `role="status"` + `aria-live="polite"`.
 
@@ -313,6 +327,8 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 | Muat awal | Skeleton strip + panel/kartu; toolbar tidak dirender | Banner error + tombol "Coba lagi" |
 
 **Aturan:** setiap aksi yang mengubah data **wajib** punya umpan balik terlihat. Tidak ada kegagalan senyap.
+
+Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, status pill cross-fade di tempat, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Landing hanya reveal sekali saat mount; menggulir tidak memicu animasi ulang.
 
 **Konfirmasi hapus:** memakai komponen reusable `<ConfirmDialog>` berbasis `<dialog>`.
 
@@ -414,5 +430,5 @@ Hindari: gradien pelangi, emoji di UI, ilustrasi 3D, maskot, dan mark yang butuh
 | Kanban board | Butuh drag & drop + library | Kalau user minta pipeline visual |
 | Notifikasi email | Butuh layanan email + template | Saat ada reset password |
 | Ilustrasi kustom | Mahal, tidak menambah fungsi | Tidak perlu |
-| Animasi dekoratif | Mengganggu pemindaian cepat | Tidak perlu |
+| Animasi dekoratif | Mengganggu pemindaian cepat | Tidak perlu; animasi fungsional tetap dipakai (lihat §4.8) |
 | i18n | Semua pengguna berbahasa Indonesia | Kalau ada pengguna luar |
