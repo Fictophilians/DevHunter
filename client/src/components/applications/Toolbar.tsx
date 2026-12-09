@@ -72,7 +72,7 @@ export function Toolbar({
               aria-label="Tampilan kartu"
               className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-colors duration-150 ${
                 view === 'cards'
-                  ? 'bg-action-subtle text-action-ink'
+                  ? 'bg-action-subtle text-ink'
                   : 'text-ink-secondary hover:bg-sunken hover:text-ink'
               }`}
             >
@@ -86,7 +86,7 @@ export function Toolbar({
               aria-label="Tampilan tabel"
               className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-colors duration-150 ${
                 view === 'table'
-                  ? 'bg-action-subtle text-action-ink'
+                  ? 'bg-action-subtle text-ink'
                   : 'text-ink-secondary hover:bg-sunken hover:text-ink'
               }`}
             >

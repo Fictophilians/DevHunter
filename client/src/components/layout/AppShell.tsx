@@ -13,14 +13,14 @@ const navItems = [
 const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2.5 rounded-[var(--radius-control)] border px-3 py-2 text-sm transition-colors duration-150 ${
     isActive
-      ? 'border-action/30 bg-action-subtle font-semibold text-action-ink'
+      ? 'border-action/30 bg-action-subtle font-semibold text-ink'
       : 'border-transparent font-medium text-ink-secondary hover:bg-sunken hover:text-ink'
   }`
 
 const bottomLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2 text-[11px] transition-colors duration-150 ${
     isActive
-      ? 'border-action bg-action-subtle/60 font-semibold text-action-ink'
+      ? 'border-action bg-action-subtle/60 font-semibold text-ink'
       : 'border-transparent font-medium text-ink-muted hover:text-ink'
   }`
 
