@@ -210,7 +210,7 @@ export function Applications() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3" aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
@@ -272,7 +272,7 @@ export function Applications() {
               onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
             />
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:hidden">
+          <div className="grid grid-cols-1 gap-4 md:hidden">
             {visible.map((app) => (
               <ApplicationCard
                 key={app.id}
@@ -285,7 +285,7 @@ export function Applications() {
           </div>
         </>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {visible.map((app) => (
             <ApplicationCard
               key={app.id}

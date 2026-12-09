@@ -64,11 +64,11 @@ export function Dashboard() {
           <section aria-label="Metrik utama">
             <MetricStrip
               metrics={[
-                { label: 'Total lamaran', value: stats.total },
+                { label: 'Total', value: stats.total },
                 {
-                  label: 'Tingkat respons',
+                  label: 'Respons',
                   value: `${stats.responseRate}%`,
-                  hint: `${responded} dari ${stats.total} dibalas`,
+                  hint: `${responded}/${stats.total} dibalas`,
                 },
                 { label: 'Interview', value: stats.counts.INTERVIEW, tone: 'INTERVIEW' },
                 { label: 'Offer', value: stats.counts.OFFER, tone: 'OFFER' },
