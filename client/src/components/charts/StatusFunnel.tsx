@@ -45,9 +45,11 @@ export function StatusFunnel({
         role="img"
         aria-label={`Sebaran ${total} lamaran: ${summary}.`}
       >
-        {segments.map((seg) => (
+        {segments.map((seg, index) => (
           <rect
             key={seg.status}
+            className="chart-bar"
+            style={{ animationDelay: `${index * 30}ms` }}
             x={seg.x}
             y={0}
             width={seg.width}

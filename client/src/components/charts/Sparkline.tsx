@@ -56,8 +56,15 @@ export function Sparkline({ weeks }: { weeks: WeekBucket[] }) {
           />
         ))}
 
-        <polygon points={areaPoints} fill="var(--color-brand)" fillOpacity="0.06" />
+        <polygon
+          className="chart-area"
+          points={areaPoints}
+          fill="var(--color-brand)"
+          fillOpacity="0.06"
+        />
         <polyline
+          className="chart-line"
+          pathLength={1}
           fill="none"
           stroke="var(--color-brand)"
           strokeWidth="2"
