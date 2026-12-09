@@ -1,76 +1,157 @@
-import { LogOut } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { LogOut, Menu, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import { buttonClass } from '../../lib/button'
 import { useLogout } from '../../lib/useLogout'
-import { Logo } from '../ui/Logo'
 import { Button } from '../ui/Button'
+import { Logo } from '../ui/Logo'
 
-const navItemClass = (isActive: boolean) =>
-  `inline-flex h-8 items-center rounded-[var(--radius-control)] border px-2.5 text-[13px] transition-colors duration-150 ${
-    isActive
-      ? 'border-action/30 bg-action-subtle font-semibold text-action-ink'
-      : 'border-transparent font-medium text-ink-secondary hover:bg-sunken hover:text-ink'
-  }`
+const sections = [
+  { href: '#fitur', label: 'Fitur' },
+  { href: '#cara-kerja', label: 'Cara kerja' },
+]
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) => navItemClass(isActive)
+const inlineLink = 'text-[13px] font-medium text-ink-secondary transition-colors hover:text-ink'
+const stackedLink =
+  'block border-b border-line px-4 py-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-sunken hover:text-ink'
 
 /**
- * Public header for the landing page. Guests get a link to the feature section
- * instead of a `Dashboard` link that would only bounce them to `/login`.
+ * Public header. One header for every width: links collapse into a disclosure
+ * panel below `md`, and the border only appears once the page scrolls so the
+ * hero does not start with a line across it.
  */
 export function Navbar() {
   const { user } = useAuth()
   const { loggingOut, handleLogout } = useLogout()
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-surface/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-          <Link to="/" aria-label="DevHunter — beranda" className="shrink-0">
+    <header
+      className={`sticky top-0 z-20 border-b transition-colors ${
+        scrolled ? 'border-line bg-surface/95 backdrop-blur-md' : 'border-transparent bg-canvas/85 backdrop-blur-sm'
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-7">
+          <Link to="/" aria-label="DevHunter — beranda" className="shrink-0" onClick={() => setOpen(false)}>
             <Logo />
           </Link>
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 sm:flex">
-            <NavLink to="/" end className={navLinkClass}>
-              Beranda
-            </NavLink>
-            {user ? (
-              <NavLink to="/app" className={navLinkClass}>
-                Dashboard
-              </NavLink>
-            ) : (
-              <a href="#fitur" className={navItemClass(false)}>
-                Fitur
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-6 md:flex">
+            {sections.map((section) => (
+              <a key={section.href} href={section.href} className={inlineLink}>
+                {section.label}
               </a>
+            ))}
+            {user && (
+              <Link to="/app" className={inlineLink}>
+                Dashboard
+              </Link>
             )}
           </nav>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
           {user ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="small"
-              disabled={loggingOut}
-              onClick={() => void handleLogout()}
-              aria-label="Keluar dari akun"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Keluar</span>
-            </Button>
+            <>
+              <span className="hidden md:block">
+                <Link to="/app" className={buttonClass('primary', 'small')}>
+                  Buka dashboard
+                </Link>
+              </span>
+              <span className="hidden md:block">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="small"
+                  disabled={loggingOut}
+                  onClick={() => void handleLogout()}
+                  aria-label="Keluar dari akun"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </span>
+            </>
           ) : (
             <>
-              <Link to="/login" className={buttonClass('ghost', 'small')}>
-                Masuk
-              </Link>
+              <span className="hidden sm:block">
+                <Link to="/login" className={buttonClass('ghost', 'small')}>
+                  Masuk
+                </Link>
+              </span>
               <Link to="/register" className={buttonClass('primary', 'small')}>
                 Daftar
               </Link>
             </>
           )}
+
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-controls="menu-publik"
+            aria-label={open ? 'Tutup menu' : 'Buka menu'}
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-secondary transition-colors hover:bg-sunken hover:text-ink md:hidden"
+          >
+            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
         </div>
       </div>
+
+      {open && (
+        <nav
+          id="menu-publik"
+          aria-label="Navigasi utama"
+          className="border-t border-line bg-surface md:hidden"
+        >
+          {sections.map((section) => (
+            <a key={section.href} href={section.href} className={stackedLink} onClick={() => setOpen(false)}>
+              {section.label}
+            </a>
+          ))}
+          {user ? (
+            <>
+              <Link to="/app" className={stackedLink} onClick={() => setOpen(false)}>
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={() => void handleLogout()}
+                className="block w-full cursor-pointer px-4 py-3 text-left text-sm font-medium text-ink-secondary transition-colors hover:bg-sunken hover:text-ink disabled:opacity-50"
+              >
+                Keluar
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className={stackedLink} onClick={() => setOpen(false)}>
+                Masuk
+              </Link>
+              <Link to="/register" className={stackedLink} onClick={() => setOpen(false)}>
+                Daftar
+              </Link>
+            </>
+          )}
+        </nav>
+      )}
     </header>
   )
 }
