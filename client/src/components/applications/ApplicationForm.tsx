@@ -125,9 +125,15 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="flex items-start justify-between gap-4">
-          <h2 id="application-form-title" className="text-[18px] font-semibold leading-7 text-ink">
-            {isEdit ? 'Edit lamaran' : 'Lamaran baru'}
-          </h2>
+          <div>
+            <p className="mono-label text-ink-muted">formulir</p>
+            <h2
+              id="application-form-title"
+              className="mt-1.5 text-[18px] font-semibold leading-7 text-ink"
+            >
+              {isEdit ? 'Edit lamaran' : 'Lamaran baru'}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={requestClose}
@@ -249,7 +255,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
           </p>
         )}
 
-        <div className="flex gap-2 pt-1">
+        <div className="flex gap-2 border-t border-line pt-4">
           <Button type="button" variant="secondary" onClick={requestClose} className="flex-1">
             Batal
           </Button>
