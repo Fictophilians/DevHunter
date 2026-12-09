@@ -5,7 +5,7 @@ export type WeekBucket = {
 
 const WIDTH = 480
 const HEIGHT = 168
-const PAD = { left: 28, right: 10, top: 14, bottom: 10 }
+const PAD = { left: 6, right: 8, top: 12, bottom: 10 }
 
 export function Sparkline({ weeks }: { weeks: WeekBucket[] }) {
   const total = weeks.reduce((sum, w) => sum + w.count, 0)
@@ -45,26 +45,15 @@ export function Sparkline({ weeks }: { weeks: WeekBucket[] }) {
         aria-label={`Tren lamaran 8 minggu terakhir: total ${total} lamaran, minggu ini ${latest} lamaran.`}
       >
         {gridValues.map((value) => (
-          <g key={value}>
-            <line
-              x1={PAD.left}
-              y1={yFor(value)}
-              x2={WIDTH - PAD.right}
-              y2={yFor(value)}
-              stroke={value === 0 ? 'var(--color-line-strong)' : 'var(--color-line)'}
-              strokeDasharray={value === 0 ? undefined : '2 4'}
-            />
-            <text
-              x={PAD.left - 8}
-              y={yFor(value) + 3}
-              textAnchor="end"
-              className="font-mono"
-              fontSize="9"
-              fill="var(--color-ink-muted)"
-            >
-              {value}
-            </text>
-          </g>
+          <line
+            key={value}
+            x1={PAD.left}
+            y1={yFor(value)}
+            x2={WIDTH - PAD.right}
+            y2={yFor(value)}
+            stroke={value === 0 ? 'var(--color-line-strong)' : 'var(--color-line)'}
+            strokeDasharray={value === 0 ? undefined : '2 4'}
+          />
         ))}
 
         <polygon points={areaPoints} fill="var(--color-brand)" fillOpacity="0.06" />

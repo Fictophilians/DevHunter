@@ -52,9 +52,11 @@ export function Landing() {
                 )}
               </div>
 
-              <p className="mono-label mt-6 text-ink-muted">
-                Gratis · Tanpa kartu kredit · Data terpisah per akun
-              </p>
+              <div className="mono-label mt-6 flex flex-wrap gap-x-5 gap-y-1 text-ink-muted">
+                <span>Gratis</span>
+                <span>Tanpa kartu kredit</span>
+                <span>Data terpisah per akun</span>
+              </div>
             </div>
 
             <div className="flex justify-center lg:col-span-5 lg:justify-end">
