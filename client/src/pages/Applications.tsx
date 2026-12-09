@@ -138,41 +138,62 @@ export function Applications() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink">Daftar Lamaran</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Catat, perbarui status, dan pantau semua lamaran kerjamu.
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink">Lamaran</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-secondary">
+            <span className="tabular font-medium text-ink">{counts.ALL}</span>
+            <span>tercatat</span>
+            <span aria-hidden="true" className="text-line-strong">
+              /
+            </span>
+            <span className="tabular font-medium text-ink">{counts.INTERVIEW}</span>
+            <span>interview</span>
+            <span aria-hidden="true" className="text-line-strong">
+              /
+            </span>
+            <span className="tabular font-medium text-ink">{counts.OFFER}</span>
+            <span>offer</span>
           </p>
         </div>
         <Button type="button" onClick={() => openForm()}>
           <Plus className="h-4 w-4" aria-hidden="true" />
           Tambah lamaran
         </Button>
-      </div>
+      </header>
 
-      <section aria-label="Ringkasan lamaran">
-        <MetricStrip
-          metrics={[
-            { label: 'Total', value: counts.ALL },
-            { label: 'Interview', value: counts.INTERVIEW, tone: 'INTERVIEW' },
-            { label: 'Offer', value: counts.OFFER, tone: 'OFFER' },
-            { label: 'Rejected', value: counts.REJECTED, tone: 'REJECTED' },
-          ]}
+      {loading ? (
+        <div
+          aria-busy="true"
+          aria-label="Memuat ringkasan lamaran"
+          className="h-[104px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface"
         />
-      </section>
+      ) : (
+        <section aria-label="Ringkasan lamaran">
+          <MetricStrip
+            metrics={[
+              { label: 'Total', value: counts.ALL },
+              { label: 'Interview', value: counts.INTERVIEW, tone: 'INTERVIEW' },
+              { label: 'Offer', value: counts.OFFER, tone: 'OFFER' },
+              { label: 'Rejected', value: counts.REJECTED, tone: 'REJECTED' },
+            ]}
+          />
+        </section>
+      )}
 
-      <Toolbar
-        query={query}
-        onQuery={setQuery}
-        filter={filter}
-        onFilter={setFilter}
-        sort={sort}
-        onSort={setSort}
-        view={view}
-        onView={changeView}
-        counts={counts}
-      />
+      {!loading && !loadFailed && (
+        <Toolbar
+          query={query}
+          onQuery={setQuery}
+          filter={filter}
+          onFilter={setFilter}
+          sort={sort}
+          onSort={setSort}
+          view={view}
+          onView={changeView}
+          counts={counts}
+        />
+      )}
 
       {error && (
         <div
@@ -204,19 +225,22 @@ export function Applications() {
               </div>
               <div className="h-3 w-full animate-pulse rounded bg-sunken" />
               <div className="mt-auto flex items-center justify-between pt-1">
-                <div className="h-6 w-20 animate-pulse rounded-full bg-sunken" />
+                <div className="h-6 w-20 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
                 <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
               </div>
             </div>
           ))}
         </div>
       ) : loadFailed ? null : visible.length === 0 ? (
-        <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface/60 px-6 py-16 text-center">
-          <LogoMark size={48} accent={false} className="mx-auto text-ink-muted" />
-          <p className="mt-4 text-sm text-ink-secondary">
+        <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
+          <LogoMark size={40} accent={false} className="mx-auto text-line-strong" />
+          <h2 className="mt-4 text-base font-semibold text-ink">
+            {apps.length === 0 ? 'Belum ada lamaran' : 'Tidak ada yang cocok'}
+          </h2>
+          <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-relaxed text-ink-secondary">
             {apps.length === 0
-              ? 'Belum ada lamaran. Mulai catat lamaran pertamamu.'
-              : 'Tidak ada lamaran yang cocok dengan filter ini.'}
+              ? 'Lamaran pertama cukup butuh nama perusahaan dan posisi. Sisanya bisa menyusul.'
+              : 'Coba kata kunci lain, atau lepas filter status yang sedang aktif.'}
           </p>
           {apps.length === 0 ? (
             <Button type="button" onClick={() => openForm()} className="mt-5">
@@ -232,7 +256,7 @@ export function Applications() {
                 setQuery('')
                 setFilter('ALL')
               }}
-              className="mt-4"
+              className="mt-5"
             >
               Reset filter
             </Button>

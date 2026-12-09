@@ -26,9 +26,13 @@ export function ApplicationCard({ app, onStatus, onEdit, onDelete }: Props) {
           <h3 className="truncate text-[15px] font-semibold leading-[22px] text-ink">{app.role}</h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-muted">
             <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{app.company}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={app.appliedAt}>{dateFormatter.format(new Date(app.appliedAt))}</time>
+            <span className="min-w-0 truncate">{app.company}</span>
+            <span aria-hidden="true" className="shrink-0">
+              ·
+            </span>
+            <time dateTime={app.appliedAt} className="shrink-0 whitespace-nowrap">
+              {dateFormatter.format(new Date(app.appliedAt))}
+            </time>
           </p>
         </div>
 
