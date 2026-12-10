@@ -212,16 +212,18 @@ Ada dua kerangka, bukan tiga.
 
 Landing adalah halaman 0 dari dokumen yang sama dengan aplikasi: grid 12 kolom, hairline, mono, dan satu panel produk yang jujur. Tidak ada grid tiga kartu fitur, gradient, ilustrasi, trust badge, atau CTA kedua di footer.
 
-1. **Hero (sampul, `00`)** — baris meta mono selebar 12 kolom (`00 / Pelacak lamaran` di kiri, sisi kanan dibiarkan kosong) dengan hairline di bawahnya. Kiri: `h1` maksimal 26ch dengan `text-wrap: balance` agar mengisi kolom 7, paragraf 52ch, satu CTA primer, lalu tautan teks `Lihat cara kerja` — bukan tombol kedua. Kanan: label `FIG. 01` + `Daftar lamaran` dan panel selebar kolomnya, dipisah garis vertikal 1px di `lg`. Panel tidak membawa cap 440px sendiri: di `md` ia mengisi kolom (tidak ada ruang mati 280px), di `lg` kolom 5/12 yang membatasinya.
-2. **Baris spesifikasi** di bawah CTA: `Satu baris per lamaran · empat status · angka dihitung sendiri`. Fakta produk, bukan klaim pemasaran. `Gratis` dan `tanpa kartu kredit` tinggal di halaman auth.
-3. `#fitur` (`01`) — tren mingguan + empat status, latar canvas.
+1. **Hero (sampul, `00`)** — baris meta mono selebar 12 kolom (`00 / Pelacak lamaran` di kiri, sisi kanan dibiarkan kosong) dengan hairline di bawahnya. Kiri (kolom 5 di `lg`): `h1` maksimal 26ch dengan `text-wrap: balance`, paragraf 52ch, satu CTA primer, lalu tautan teks `Lihat cara kerja` — bukan tombol kedua. Kanan (kolom 7): label `FIG. 01` + `Dashboard` dan `DashboardSpecimen` — mini-dashboard yang disusun dari komponen aplikasi asli (`MetricStrip`, `Sparkline`, `StatusFunnel`, tiga baris terbaru), bukan mockup karangan. Dipisah garis vertikal 1px di `lg`; di mobile specimen tampil full-width setelah baris spesifikasi.
+2. **Baris spesifikasi** di bawah CTA: `Satu baris per lamaran · empat status · angka dihitung sendiri`. Fakta produk, bukan klaim pemasaran.
+3. `#fitur` (`01`) — `StatusFeatureRow`: empat sel ber-hairline untuk empat status beserta makna, jumlah, dan persentasenya, latar canvas.
 4. `#cara-kerja` (`02`) — tiga langkah dalam satu baris ber-divider, latar surface.
-5. **CTA penutup** — band `--color-sunken` dengan heading kiri dan tombol kanan. Warnanya berbeda dari section di atas dan footer di bawahnya, jadi halaman punya dua penutup yang jelas.
-6. Footer status bar (§6.9).
+5. `#faq` (`03`) — `FaqSection`: empat pertanyaan jujur memakai `<details>` native, latar canvas.
+6. **Penutup** — band gelap (§6.9) yang memuat CTA terakhir sekaligus footer. Tidak ada band CTA terang terpisah lagi.
 
-Enam blok sampul masuk berurutan lewat `.cover-enter` dengan `--i` 0–5: baris meta, `h1`, paragraf, CTA, baris spesifikasi, lalu figure. Urutannya urutan baca, bukan urutan kolom. Tiga section di bawah fold (termasuk band CTA) memakai `.reveal`; isinya tidak dianimasikan satu per satu supaya geraknya tetap kalem. Header menampilkan bar progres 2px dan menandai section yang sedang dibaca (`aria-current="location"`, garis bawah `scale`) — posisi baca, bukan dekorasi.
+Spesimen hero memakai satu dataset contoh (`specimen.ts`) yang diturunkan lewat statistik dashboard asli (`computeDashboardStats`), jadi KPI, bucket mingguan, sebaran, dan tanggal baris tidak pernah saling bertabrakan. Seluruh specimen `aria-hidden` dan non-interaktif — tidak ada input, tombol, atau chrome interaktif palsu di dalamnya; caption jujurnya "Contoh tampilan dashboard". `ProductPanel` daftar tetap dipakai AuthShell apa adanya.
 
-Nomor section memakai mono dan urut: hero `00`, lalu `01` dan `02`. Jangan memberi hero nomor `01` karena section pertama juga `01`.
+Enam blok sampul masuk berurutan lewat `.cover-enter` dengan `--i` 0–5: baris meta, `h1`, paragraf, CTA, baris spesifikasi, lalu figure. Urutannya urutan baca, bukan urutan kolom. Section di bawah fold (`#fitur`, `#cara-kerja`, `#faq`) memakai `.reveal`; isinya tidak dianimasikan satu per satu supaya geraknya tetap kalem. Header menampilkan bar progres 2px dan menandai section yang sedang dibaca (`aria-current="location"`, garis bawah `scale`) — posisi baca, bukan dekorasi.
+
+Nomor section memakai mono dan urut: hero `00`, lalu `01`, `02`, dan `03`. Jangan memberi hero nomor `01` karena section pertama juga `01`.
 
 ### 5.3 Auth
 
@@ -336,16 +338,14 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 
 ### 6.9 `SiteFooter`
 
-Footer landing dibaca sebagai status bar dokumen, bukan panel navigasi kedua dan bukan README.
+Footer landing adalah satu band gelap penutup (`--color-action`) yang memuat CTA terakhir dan navigasi kaki sekaligus. Bentuk sebelumnya — status bar terang satu baris — terbukti terbaca belum selesai, jadi bagian ini menggantikannya, bukan menambalnya.
 
-- Dua lapis: identitas + navigasi, lalu satu baris penutup.
-- Identitas memakai `LogoMark` 20px + wordmark 15px/600; jangan memakai `Logo` 28px milik header. Satu kalimat posisi di bawahnya, maksimal 32ch.
-- Navigasi hanya memuat tautan yang benar-benar ada: `#fitur`, `#cara-kerja`, dan `Dashboard`/`Masuk`/`Daftar` sesuai status auth. Tidak ada tautan placeholder.
-- Tidak ada strip fakta (versi, tumpukan, jenis database). Isi itu milik README, bukan footer produk.
-- Baris penutup adalah baris mono 11px di atas hairline: `© {tahun berjalan} DevHunter` di kiri, anchor `Kembali ke atas ↑` ke `#atas` di kanan. Tahun dibaca sekali saat modul dimuat, bukan ditulis di dalam render. `#atas` dipasang pada wrapper halaman Landing.
-- Target tautan minimal 40px tinggi dicapai lewat `py-2.5`, bukan `min-w-10`, supaya tautan tetap terasa tautan teks. Baris tautan memakai `gap-y-1` agar tidak menempel saat wrap di 320px.
-- Hover/fokus memakai `.transition-ui`; tidak ada animasi baru, shadow, gradient, atau ikon dekoratif.
-- Tidak ada CTA kedua di footer — CTA sudah ada tepat di atasnya.
+- Lapis CTA: heading `Rapikan catatan lamaranmu sekarang.` di kiri, satu tombol terang (`bg-canvas`, teks `--color-ink`) di kanan. Tombol primer `--color-action` tidak boleh dipakai di sini: ia akan hilang di atas latarnya sendiri. Label dan tujuan mengikuti status auth (`Buat akun gratis` → `/register`, `Buka dashboard` → `/app`).
+- Lapis kolom: brand (`LogoMark` 28px + wordmark 18px bold, satu paragraf posisi maksimal 34ch), **Produk** (`#fitur`, `#cara-kerja`, `#faq`), dan **Akun** (`Dashboard`, atau `Masuk`/`Daftar`). Hanya tautan yang benar-benar ada — tidak ada kolom sosial, kontak, atau placeholder, dan tidak ada strip fakta.
+- Baris legal: `© {tahun berjalan} DevHunter` di kiri, anchor `Kembali ke atas ↑` ke `#atas` di kanan, mono 11px. Tahun dibaca sekali saat modul dimuat, bukan di dalam render. `#atas` dipasang pada wrapper halaman Landing.
+- Teks di atas gelap memakai `--color-action-ink` dengan opasitas: penuh untuk heading dan hover, `/75` untuk tautan kolom dan kembali-ke-atas, `/70` untuk paragraf, `/60` untuk judul kolom dan baris legal — terukur 6.85–10.09:1, semuanya ≥4.5:1. Pemisah lapis adalah hairline `border-canvas/15`.
+- Fokus: `.site-footer-dark :focus-visible` menimpa warna ring global ke `--color-action-ink`; tanpa itu ring `--color-action` tidak terlihat di atas bandnya sendiri.
+- Semua tautan dan tombol minimal 40px (`min-h-10`, CTA `h-10`); hover/fokus memakai `.transition-ui`. Tidak ada gradient, shadow, atau ikon dekoratif baru.
 
 ---
 
