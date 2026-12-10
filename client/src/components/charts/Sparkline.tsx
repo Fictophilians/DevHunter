@@ -7,7 +7,14 @@ const WIDTH = 480
 const HEIGHT = 168
 const PAD = { left: 6, right: 8, top: 12, bottom: 10 }
 
-export function Sparkline({ weeks }: { weeks: WeekBucket[] }) {
+export function Sparkline({
+  weeks,
+  heightClass = 'h-40',
+}: {
+  weeks: WeekBucket[]
+  /** SVG height utility; the dashboard keeps h-40, dense specimens go lower. */
+  heightClass?: string
+}) {
   const total = weeks.reduce((sum, w) => sum + w.count, 0)
   const latest = weeks[weeks.length - 1]?.count ?? 0
 
@@ -40,7 +47,7 @@ export function Sparkline({ weeks }: { weeks: WeekBucket[] }) {
     <div className="space-y-3">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="h-40 w-full overflow-visible"
+        className={`${heightClass} w-full overflow-visible`}
         role="img"
         aria-label={`Tren lamaran 8 minggu terakhir: total ${total} lamaran, minggu ini ${latest} lamaran.`}
       >
