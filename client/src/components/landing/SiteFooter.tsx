@@ -61,7 +61,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
           <p className="mono-label text-ink-muted">© {YEAR} DevHunter</p>
           <a
             href="#atas"
-            className="mono-label inline-flex items-center gap-1.5 py-2.5 text-ink-secondary transition-ui hover:text-ink"
+            className="mono-label inline-flex min-h-10 items-center gap-1.5 py-2.5 text-ink-secondary transition-ui hover:text-ink"
           >
             Kembali ke atas
             <ArrowUp className="h-3 w-3" aria-hidden="true" />
