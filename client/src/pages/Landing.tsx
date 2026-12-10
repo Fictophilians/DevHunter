@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { DashboardSpecimen } from '../components/landing/DashboardSpecimen'
-import { ProofSection } from '../components/landing/ProofSection'
 import { SectionHeader } from '../components/landing/SectionHeader'
 import { SiteFooter } from '../components/landing/SiteFooter'
+import { StatusFeatureRow } from '../components/landing/StatusFeatureRow'
 import { WorkflowRow } from '../components/landing/WorkflowRow'
 import { Navbar } from '../components/layout/Navbar'
 import { Reveal } from '../components/ui/Reveal'
@@ -137,11 +137,11 @@ export function Landing() {
             <SectionHeader
               index="01"
               headingId="fitur-heading"
-              title="Data dulu, dekorasi belakangan"
-              description="Angka dan status harus terbaca dalam satu pandangan, bukan setelah menggulir kartu."
+              title="Empat status, selalu berlabel"
+              description="Warna membantu memindai dengan cepat, label dan angka yang memastikan. Status ditolak pun tetap tercatat — riwayatmu tidak hilang diam-diam."
             />
             <div className="mt-8">
-              <ProofSection />
+              <StatusFeatureRow />
             </div>
           </Reveal>
         </section>
