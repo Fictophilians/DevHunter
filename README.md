@@ -45,7 +45,7 @@ devhunter/
 │       │   ├── applications/ # ApplicationCard, ApplicationForm, ApplicationsList, ApplicationTable, CompanyAvatar, MetricStrip, StatusBadge, StatusPillSelect, Toolbar
 │       │   ├── auth/         # AuthArtwork, AuthShell
 │       │   ├── charts/       # Sparkline, StatusFunnel (hand-crafted SVG)
-│       │   ├── landing/      # DashboardSpecimen, FaqSection, ProductPanel, SectionHeader, SiteFooter, StatusFeatureRow, WorkflowRow, specimen
+│       │   ├── landing/      # DashboardSpecimen, FaqSection, SectionHeader, SiteFooter, StatusFeatureRow, WorkflowRow, specimen
 │       │   ├── layout/       # AppShell, Navbar, RequireAuth
 │       │   └── ui/           # Button, Chip, ConfirmDialog, Field, Input, Logo, Reveal, Toast
 │       ├── lib/              # analytics.ts, api.ts, auth.ts, button.ts, status.ts, useApplications.ts, useFadeSwap.ts, useLogout.ts, useReveal.ts, useToast.ts

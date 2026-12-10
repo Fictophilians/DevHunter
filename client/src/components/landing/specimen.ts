@@ -51,8 +51,3 @@ export const specimenApplications: Application[] = seeds.map((seed, index) => {
 
 /** Derived once at module load, with the same clock that stamped the rows. */
 export const specimenStats = computeDashboardStats(specimenApplications, builtAt)
-
-export const specimenDateFmt = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'short',
-})
