@@ -105,7 +105,7 @@ export function Landing() {
                 className="cover-enter lg:col-span-5 lg:border-l lg:border-line lg:pl-12"
                 style={step(5)}
               >
-                <div className="mb-4 flex max-w-[440px] items-baseline justify-between gap-3 border-b border-line pb-2">
+                <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-line pb-2">
                   <span className="mono-label text-ink-muted">Fig. 01</span>
                   <span className="mono-label text-ink-muted">Daftar lamaran</span>
                 </div>

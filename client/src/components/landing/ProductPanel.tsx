@@ -23,7 +23,7 @@ const rows: Row[] = [
  */
 export function ProductPanel({ caption = 'Contoh tampilan' }: { caption?: string }) {
   return (
-    <figure aria-hidden="true" className="w-full max-w-[440px]">
+    <figure aria-hidden="true" className="w-full">
       <div className="overflow-hidden rounded-[var(--radius-panel)] border border-line-strong bg-surface">
         <div className="flex items-center justify-between gap-3 border-b border-line bg-sunken/60 px-4 py-2">
           <span className="mono-label text-ink-muted">devhunter / lamaran</span>
