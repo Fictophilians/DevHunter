@@ -3,6 +3,8 @@ import { X } from 'lucide-react'
 import { STATUSES, type Application, type NewApplication, type Status } from '../../lib/api'
 import { statusTone } from '../../lib/status'
 import { Button } from '../ui/Button'
+import { CompanyAvatar } from './CompanyAvatar'
+import { StatusBadge } from './StatusBadge'
 import { Field } from '../ui/Field'
 import { Input, Select, Textarea } from '../ui/Input'
 
@@ -91,7 +93,13 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
       next.link = 'Link harus berupa URL http:// atau https:// yang valid.'
     }
     setErrors(next)
-    if (Object.keys(next).length > 0) return
+    if (Object.keys(next).length > 0) {
+      const form = event.currentTarget
+      window.requestAnimationFrame(() => {
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      })
+      return
+    }
 
     setBusy(true)
     setFormError('')
@@ -124,7 +132,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
         if (e.target === dialogRef.current) requestClose()
       }}
       aria-labelledby="application-form-title"
-      className="dialog-surface m-auto w-[calc(100vw-2rem)] max-w-[480px] rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)]"
+      className="dialog-surface m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[480px] overflow-y-auto rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-ink shadow-[var(--shadow-overlay)]"
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="flex items-start justify-between gap-4">
@@ -146,6 +154,25 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
+        </div>
+
+        {/* Visual mirror of the fields below; hidden from AT so typing does
+            not announce itself twice. It exists so the saved card is never a
+            surprise. */}
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-3 rounded-[var(--radius-control)] border border-line bg-sunken/50 px-3 py-2.5"
+        >
+          <CompanyAvatar name={company} size="sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold text-ink">
+              {role.trim() || 'Posisi lamaran'}
+            </p>
+            <p className="truncate text-[11px] text-ink-muted">
+              {company.trim() || 'Perusahaan'}
+            </p>
+          </div>
+          <StatusBadge status={status} />
         </div>
 
         <Field label="Perusahaan" required error={errors.company}>
@@ -259,7 +286,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
           </p>
         )}
 
-        <div className="flex gap-2 border-t border-line pt-4">
+        <div className="sticky bottom-0 flex gap-2 border-t border-line bg-surface pb-1 pt-4">
           <Button
             type="button"
             variant="secondary"
