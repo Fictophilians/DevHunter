@@ -157,7 +157,7 @@ Satu skala dipakai di seluruh aplikasi, didefinisikan sebagai token di `client/s
 
 Dua transisi arah juga memakai skala ini: panel nav mobile masuk/keluar 180ms dari atas, dan panel auth masuk 200ms dari sisi tujuan (`Daftar` dari kanan, `Masuk` dari kiri). Keduanya hanya memakai opacity + transform dan mematuhi `prefers-reduced-motion`.
 
-Aturan properti: hanya `opacity`, `transform`, dan `stroke-dashoffset`. Tidak ada `width`, `height`, `margin`, `padding`, `top`, atau `left`. Focus ring tidak dianimasikan — outline harus muncul instan.
+Aturan properti: hanya `opacity`, `transform`, dan `stroke-dashoffset`. Tidak ada `width`, `height`, `margin`, `padding`, `top`, atau `left`. Focus ring tidak dianimasikan — outline harus muncul instan. Satu pengecualian terdokumentasi: tinggi `::details-content` pada FAQ (§7), karena panel yang membuka memang harus mengambil ruang — isinya tidak ada yang bergerak selain pengungkapannya sendiri.
 
 Lapisan halaman punya empat gerak tambahan, semuanya sekali jalan dan tidak bergantung pada frame:
 
@@ -219,7 +219,7 @@ Landing adalah halaman 0 dari dokumen yang sama dengan aplikasi: grid 12 kolom, 
 5. `#faq` (`03`) — `FaqSection`: empat pertanyaan jujur memakai `<details>` native, latar canvas.
 6. **Penutup** — band gelap (§6.9) yang memuat CTA terakhir sekaligus footer. Tidak ada band CTA terang terpisah lagi.
 
-Spesimen hero memakai satu dataset contoh (`specimen.ts`) yang diturunkan lewat statistik dashboard asli (`computeDashboardStats`), jadi KPI, bucket mingguan, sebaran, dan tanggal baris tidak pernah saling bertabrakan. Seluruh specimen `aria-hidden` dan non-interaktif — tidak ada input, tombol, atau chrome interaktif palsu di dalamnya; caption jujurnya "Contoh tampilan dashboard". `ProductPanel` daftar tetap dipakai AuthShell apa adanya.
+Spesimen hero memakai satu dataset contoh (`specimen.ts`) yang diturunkan lewat statistik dashboard asli (`computeDashboardStats`), jadi KPI, bucket mingguan, sebaran, dan tanggal baris tidak pernah saling bertabrakan. Seluruh specimen `aria-hidden` dan non-interaktif — tidak ada input, tombol, atau chrome interaktif palsu di dalamnya; caption jujurnya "Contoh tampilan dashboard". `ProductPanel` daftar tetap dipakai AuthShell apa adanya. Di viewport pendek specimen dipadatkan (kompaksi terukur: figure ±589px, bawahnya di 760px pada viewport 768px) lewat varian `compact` di `MetricStrip` dan chart yang di-stretch ke lebar penuh di `Sparkline` — kedua prop opsional itu tidak mengubah tampilan dashboard asli.
 
 Enam blok sampul masuk berurutan lewat `.cover-enter` dengan `--i` 0–5: baris meta, `h1`, paragraf, CTA, baris spesifikasi, lalu figure. Urutannya urutan baca, bukan urutan kolom. Section di bawah fold (`#fitur`, `#cara-kerja`, `#faq`) memakai `.reveal`; isinya tidak dianimasikan satu per satu supaya geraknya tetap kalem. Header menampilkan bar progres 2px dan menandai section yang sedang dibaca (`aria-current="location"`, garis bawah `scale`) — posisi baca, bukan dekorasi.
 
@@ -375,6 +375,11 @@ Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px s
 | Sampul landing | mount | 200ms, langkah 40ms | `opacity`, `translateY(8px)` |
 | Section landing | masuk fold, sekali | 200ms | `opacity`, `translateY(12px)` |
 | Ganti route aplikasi | `pathname` berubah | 200ms | `opacity`, `translateY(4px)` |
+| Panel FAQ | summary diklik | 200ms | tinggi `::details-content` (+ `content-visibility` discrete) |
+
+FAQ memakai `::details-content` dengan `interpolate-size: allow-keywords` — murni progressive enhancement: engine tanpa dukungan menampilkan buka/tutup instan seperti `<details>` biasa. Di reduced motion transisinya dimatikan eksplisit karena aturan global tidak menjangkau pseudo-element.
+
+Hover di landing memakai satu pola di semua komponen: border/background menguat (wash `sunken`) dan ikon bergeser 2px searah tujuan (`translate`) — termasuk penanda nav yang naik ke `scale .4` saat hover sebelum section-nya aktif penuh. Tidak ada lift atau shadow baru pada sel landing; kartu aplikasi tetap tanpa shadow seperti §4.7.
 
 Target sentuh minimal 40px untuk kontrol yang dipakai dengan sentuh: chip filter `h-10`, tombol menu dan tombol aksi ikon `h-10 w-10`, tombol small `h-10`, tombol tutup toast `h-10 w-10`, tautan header dan logo `min-h-10`, tautan footer `py-2.5`. Pengecualiannya hanya kontrol desktop padat berpointer fine — pill status `sm:h-8` (32px) dan tombol toggle tampilan di toolbar (32px di dalam wadah 40px) — yang tetap di atas lantai WCAG 2.5.8 sebesar 24px. Toast dirender lewat portal ke `document.body` supaya `transform` pada ancestor tidak menjebak elemen `position: fixed`; animasi masuk memakai fill `backwards` agar frame awal berlaku selama delay tanpa menahan frame akhir setelah selesai.
 
