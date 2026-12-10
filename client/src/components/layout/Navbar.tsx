@@ -12,7 +12,8 @@ const sections = [
   { href: '#cara-kerja', label: 'Cara kerja' },
 ]
 
-const inlineLink = 'text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink'
+const inlineLink =
+  'inline-flex min-h-10 items-center text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink'
 const stackedLink =
   'block border-b border-line px-4 py-3 text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink'
 
@@ -108,7 +109,7 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="menu-publik"
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-secondary transition-ui hover:bg-sunken hover:text-ink md:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-secondary transition-ui hover:bg-sunken hover:text-ink md:hidden"
           >
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>

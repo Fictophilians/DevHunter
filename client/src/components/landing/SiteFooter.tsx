@@ -29,7 +29,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
 
           <nav aria-label="Navigasi kaki halaman" className="sm:col-span-6 sm:justify-self-end">
             <p className="mono-label text-ink-muted">Navigasi</p>
-            <div className="mt-1 flex flex-wrap items-center gap-x-6">
+            <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-1">
               <a href="#fitur" className={linkClass}>
                 Fitur
               </a>

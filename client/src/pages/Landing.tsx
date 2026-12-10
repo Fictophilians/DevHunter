@@ -14,9 +14,16 @@ export function Landing() {
 
   return (
     <div id="atas" className="min-h-screen bg-canvas text-ink">
+      <a
+        href="#konten"
+        className="sr-only rounded-[var(--radius-control)] bg-action px-4 py-2 text-sm font-medium text-action-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
+      >
+        Langsung ke konten
+      </a>
+
       <Navbar />
 
-      <main>
+      <main id="konten" tabIndex={-1} className="focus:outline-none">
         {/*
           The hero is the cover of the same document the app is: a mono meta
           row, the claim, then a numbered specimen. No trust badges and no
