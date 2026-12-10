@@ -97,9 +97,8 @@ function RegisterScene() {
         <rect x="172" y="208" width="17" height="17" rx="3" {...sw} />
         <path d="M206 216h52" stroke={faint} strokeWidth="4" strokeLinecap="round" />
         {/* submit bar */}
-        <rect x="170" y="238" width="128" height="0" fill="none" />
+        <rect x="186" y="222" width="92" height="18" rx="4" fill={pine} opacity="0.18" />
       </g>
-      <rect x="186" y="222" width="92" height="18" rx="4" fill={pine} opacity="0.18" transform="rotate(2.5 232 231)" />
 
       {/* pencil */}
       <g transform="rotate(38 330 210)">
