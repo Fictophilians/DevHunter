@@ -23,7 +23,7 @@ export function StatusFeatureRow() {
         const count = counts[status]
         const pct = total === 0 ? 0 : Math.round((count / total) * 100)
         return (
-          <li key={status} className="min-w-0 bg-surface p-5">
+          <li key={status} className="min-w-0 bg-surface p-5 transition-ui hover:bg-sunken/60">
             <div className="flex items-start justify-between gap-3">
               <StatusBadge status={status} />
               <p className="text-right">

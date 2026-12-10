@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { LogoMark } from '../ui/Logo'
 
 const columnLinkClass =
-  'flex min-h-10 items-center text-sm text-action-ink/75 transition-ui hover:text-action-ink'
+  'flex min-h-10 items-center text-sm text-action-ink/75 transition-ui hover:translate-x-0.5 hover:text-action-ink'
 
 // Read once at module load: a render must be a pure function of its props.
 const YEAR = new Date().getFullYear()
@@ -103,10 +103,13 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
           <p className="mono-label text-action-ink/60">© {YEAR} DevHunter</p>
           <a
             href="#atas"
-            className="mono-label inline-flex min-h-10 items-center gap-1.5 text-action-ink/75 transition-ui hover:text-action-ink"
+            className="group mono-label inline-flex min-h-10 items-center gap-1.5 text-action-ink/75 transition-ui hover:text-action-ink"
           >
             Kembali ke atas
-            <ArrowUp className="h-3 w-3" aria-hidden="true" />
+            <ArrowUp
+              className="h-3 w-3 transition-ui group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </a>
         </div>
       </div>
