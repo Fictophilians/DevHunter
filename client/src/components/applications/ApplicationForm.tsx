@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { STATUSES, type Application, type NewApplication, type Status } from '../../lib/api'
+import { focusFirstInvalid } from '../../lib/focusFirstInvalid'
 import { statusTone } from '../../lib/status'
 import { Button } from '../ui/Button'
-import { CompanyAvatar } from './CompanyAvatar'
-import { StatusBadge } from './StatusBadge'
 import { Field } from '../ui/Field'
 import { Input, Select, Textarea } from '../ui/Input'
+import { CompanyAvatar } from './CompanyAvatar'
+import { StatusBadge } from './StatusBadge'
 
 type Props = {
   open: boolean
@@ -94,10 +95,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
     }
     setErrors(next)
     if (Object.keys(next).length > 0) {
-      const form = event.currentTarget
-      window.requestAnimationFrame(() => {
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-      })
+      focusFirstInvalid(event.currentTarget)
       return
     }
 

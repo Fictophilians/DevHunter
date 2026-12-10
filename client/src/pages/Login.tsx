@@ -8,6 +8,7 @@ import { Field } from '../components/ui/Field'
 import { Input } from '../components/ui/Input'
 import { StatusLegend } from '../components/ui/StatusLegend'
 import { useAuth } from '../lib/auth'
+import { focusFirstInvalid } from '../lib/focusFirstInvalid'
 
 type Mode = 'login' | 'register'
 type FormErrors = { username?: string; password?: string; confirm?: string }
@@ -78,12 +79,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
 
     setErrors(next)
     if (Object.keys(next).length > 0) {
-      // After the error render lands, move focus to the first invalid field
-      // instead of leaving keyboard and screen-reader users at the submit.
-      const form = event.currentTarget
-      window.requestAnimationFrame(() => {
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-      })
+      focusFirstInvalid(event.currentTarget)
       return
     }
 
