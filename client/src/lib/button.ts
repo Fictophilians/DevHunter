@@ -14,7 +14,7 @@ const variants: Record<Variant, string> = {
 
 const sizes: Record<Size, string> = {
   default: 'h-10 px-4 text-sm',
-  small: 'h-8 px-3 text-[13px]',
+  small: 'h-10 px-3 text-[13px]',
 }
 
 /** Button styling for elements that must be an `<a>` or `<Link>`. */

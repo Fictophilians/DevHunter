@@ -44,14 +44,14 @@ export function ApplicationCard({
         if (leaving && e.animationName === 'card-leave') onLeaveEnd?.(app.id)
         if (entering && e.animationName === 'card-enter') onEnterEnd?.(app.id)
       }}
-      className={`group relative flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-ui hover:border-line-strong focus-within:border-line-strong ${motionClass}`}
+      className={`relative flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-ui hover:border-line-strong focus-within:border-line-strong ${motionClass}`}
     >
       <div className="flex items-start gap-3">
         <CompanyAvatar name={app.company} />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="line-clamp-2 text-[15px] font-semibold leading-[22px] text-ink">
+            <h3 className="line-clamp-2 min-w-0 text-[15px] font-semibold leading-[22px] text-ink">
               {app.role}
             </h3>
             <div className="-mr-2 -mt-2 -mb-1 flex shrink-0 items-center">
@@ -59,7 +59,7 @@ export function ApplicationCard({
                 type="button"
                 onClick={() => onEdit(app)}
                 aria-label={`Edit ${app.role} di ${app.company}`}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary group-hover:text-ink-secondary"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
               >
                 <Pencil className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -67,7 +67,7 @@ export function ApplicationCard({
                 type="button"
                 onClick={() => onDelete(app)}
                 aria-label={`Hapus ${app.role} di ${app.company}`}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-rejected-surface hover:text-rejected group-hover:text-ink-secondary group-hover:hover:text-rejected"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-rejected-surface hover:text-rejected"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -102,7 +102,7 @@ export function ApplicationCard({
             href={app.link}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-medium text-ink transition-ui hover:text-ink-secondary"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-medium text-ink transition-ui hover:text-ink-secondary"
           >
             Lihat lowongan
             <ExternalLink className="h-3 w-3" aria-hidden="true" />

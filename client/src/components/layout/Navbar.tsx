@@ -103,7 +103,7 @@ export function Navbar() {
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-7">
-          <Link to="/" aria-label="DevHunter — beranda" className="shrink-0" onClick={() => setOpen(false)}>
+          <Link to="/" aria-label="DevHunter — beranda" className="inline-flex min-h-10 shrink-0 items-center" onClick={() => setOpen(false)}>
             <Logo />
           </Link>
           <nav aria-label="Navigasi utama" className="hidden items-center gap-6 md:flex">

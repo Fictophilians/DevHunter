@@ -53,7 +53,7 @@ export function AppShell() {
       {/* Desktop rail */}
       <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-r md:border-line md:bg-surface">
         <div className="flex h-16 items-center border-b border-line px-5">
-          <Link to="/" aria-label="DevHunter — beranda">
+          <Link to="/" aria-label="DevHunter — beranda" className="inline-flex min-h-10 items-center">
             <Logo />
           </Link>
         </div>
@@ -102,7 +102,7 @@ export function AppShell() {
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur-md md:hidden">
-        <Link to="/" aria-label="DevHunter — beranda">
+        <Link to="/" aria-label="DevHunter — beranda" className="inline-flex min-h-10 items-center">
           <Logo />
         </Link>
         <div className="flex items-center gap-2">

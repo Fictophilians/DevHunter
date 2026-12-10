@@ -19,9 +19,11 @@ export function Landing() {
   const { user } = useAuth()
 
   /*
-   * The page is rendered on the client, so the browser looks for the fragment
-   * before the section exists and opens at the cover instead. One scroll after
-   * mount fixes it; CSS decides whether the jump travels or lands instantly.
+   * The page renders on the client, so the browser looks for the fragment
+   * before the section exists and opens at the cover instead. One instant
+   * scroll after mount lands on the section (in-page anchor clicks still
+   * travel via the smooth-scroll CSS); the dispatched scroll event lets the
+   * header progress, active-section marker, and reveals read the new position.
    */
   useEffect(() => {
     const id = window.location.hash.slice(1)
@@ -61,8 +63,8 @@ export function Landing() {
               </p>
             </div>
 
-            <div className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0">
-              <div className="lg:col-span-7 lg:pr-12">
+            <div className="grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0">
+              <div className="min-w-0 lg:col-span-7 lg:pr-12">
                 <h1
                   className="cover-enter max-w-[26ch] text-balance text-4xl font-semibold text-ink sm:text-display"
                   style={step(1)}
@@ -117,7 +119,7 @@ export function Landing() {
               </div>
 
               <div
-                className="cover-enter lg:col-span-5 lg:border-l lg:border-line lg:pl-12"
+                className="cover-enter min-w-0 lg:col-span-5 lg:border-l lg:border-line lg:pl-12"
                 style={step(5)}
               >
                 <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-line pb-2">
