@@ -29,10 +29,13 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
           </div>
           <Link
             to={signedIn ? '/app' : '/register'}
-            className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-[var(--radius-control)] bg-canvas px-4 text-sm font-medium text-ink transition-ui active-press hover:bg-canvas/85 sm:self-center"
+            className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-[var(--radius-control)] bg-canvas px-4 text-sm font-medium text-ink transition-ui active-press hover:bg-canvas/85 sm:self-center"
           >
             {signedIn ? 'Buka dashboard' : 'Buat akun gratis'}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-ui group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
 

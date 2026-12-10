@@ -17,7 +17,7 @@ const responded = counts.INTERVIEW + counts.OFFER + counts.REJECTED
 export function DashboardSpecimen({ caption = 'Contoh tampilan dashboard' }: { caption?: string }) {
   return (
     <figure aria-hidden="true" className="w-full">
-      <div className="overflow-hidden rounded-[var(--radius-panel)] border border-line-strong bg-surface">
+      <div className="overflow-hidden rounded-[var(--radius-panel)] border border-line-strong bg-surface transition-ui hover:border-ink-muted">
         <div className="flex items-center justify-between gap-3 border-b border-line bg-sunken/60 px-4 py-2">
           <span className="mono-label text-ink-muted">devhunter / dashboard</span>
           <span className="mono-label text-ink-muted">{total} lamaran</span>
@@ -64,7 +64,10 @@ export function DashboardSpecimen({ caption = 'Contoh tampilan dashboard' }: { c
               </div>
               <ul className="divide-y divide-line">
                 {recent.slice(0, 3).map((app) => (
-                  <li key={app.id} className="flex items-center gap-3 py-1.5">
+                  <li
+                    key={app.id}
+                    className="-mx-2 flex items-center gap-3 rounded-[var(--radius-control)] px-2 py-1.5 transition-ui hover:bg-sunken/50"
+                  >
                     <CompanyAvatar name={app.company} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] text-ink">

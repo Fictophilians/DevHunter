@@ -86,22 +86,31 @@ export function Landing() {
                   style={step(3)}
                 >
                   {user ? (
-                    <Link to="/app" className={buttonClass('primary')}>
+                    <Link to="/app" className={`${buttonClass('primary')} group`}>
                       Buka dashboard
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-4 w-4 transition-ui group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </Link>
                   ) : (
                     <>
-                      <Link to="/register" className={buttonClass('primary')}>
+                      <Link to="/register" className={`${buttonClass('primary')} group`}>
                         Mulai gratis
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        <ArrowRight
+                          className="h-4 w-4 transition-ui group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
                       </Link>
                       <a
                         href="#cara-kerja"
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink transition-ui hover:text-ink-secondary"
+                        className="group inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink transition-ui hover:text-ink-secondary"
                       >
                         Lihat cara kerja
-                        <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowDown
+                          className="h-3.5 w-3.5 transition-ui group-hover:translate-y-0.5"
+                          aria-hidden="true"
+                        />
                       </a>
                     </>
                   )}

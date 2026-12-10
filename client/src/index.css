@@ -212,6 +212,10 @@
     transition: scale var(--duration-enter) var(--ease-standard);
   }
 
+  .section-marker:hover::after {
+    scale: 0.4 1;
+  }
+
   .section-marker[aria-current='location']::after {
     scale: 1 1;
   }
