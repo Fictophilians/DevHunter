@@ -13,8 +13,8 @@ Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, *
 - App shell (`/app` & `/app/dashboard`) with responsive sidebar/bottom navigation
 - Application CRUD (company, role, status, applied date, link, notes) with inline status updates and optimistic rollback
 - Analytics dashboard (`/app/dashboard`) with response rate KPI, hand-crafted SVG weekly sparkline, and status funnel
-- Search, status filter chips, sorting, native `<dialog>` modals, skeleton loading, and toast notifications
-- Light-first design system with Tailwind v4 tokens and custom "bidik" brand mark
+- Search, status filter chips, sorting, Card / Table view toggle, native `<dialog>` modals, skeleton loading, and portal toast notifications
+- Light-first design system with Tailwind v4 tokens, reduced-motion support, and custom "bidik" brand mark
 
 ---
 
@@ -42,11 +42,13 @@ devhunter/
 │   └── src/
 │       ├── context/          # AuthContext
 │       ├── components/
-│       │   ├── applications/ # ApplicationCard, ApplicationForm, StatCard, Toolbar
+│       │   ├── applications/ # ApplicationCard, ApplicationForm, ApplicationsList, ApplicationTable, CompanyAvatar, MetricStrip, StatusBadge, StatusPillSelect, Toolbar
+│       │   ├── auth/         # AuthShell
 │       │   ├── charts/       # Sparkline, StatusFunnel (hand-crafted SVG)
+│       │   ├── landing/      # ProductPanel, ProofSection, SectionHeader, SiteFooter, WorkflowRow
 │       │   ├── layout/       # AppShell, Navbar, RequireAuth
-│       │   └── ui/           # Button, Chip, ConfirmDialog, Field, Input, Logo, Toast
-│       ├── lib/              # analytics.ts, api.ts, auth.ts, avatar.ts, button.ts, status.ts, useToast.ts
+│       │   └── ui/           # Button, Chip, ConfirmDialog, Field, Input, Logo, Reveal, Toast
+│       ├── lib/              # analytics.ts, api.ts, auth.ts, button.ts, status.ts, useApplications.ts, useFadeSwap.ts, useLogout.ts, useReveal.ts, useToast.ts
 │       └── pages/            # Landing, Login, Applications, Dashboard
 ├── server/                   # Express API (:4000)
 │   ├── docs/openapi.json     # OpenAPI 3.0.3 API specification
@@ -54,7 +56,7 @@ devhunter/
 │   └── src/
 │       ├── config/           # db.ts (Prisma singleton)
 │       ├── lib/              # password.ts (scrypt & admin seed)
-│       ├── middleware/       # auth.ts (requireSession), errorHandler.ts
+│       ├── middleware/       # auth.ts (requireSession), errorHandler.ts, rateLimit.ts
 │       ├── routes/           # auth.ts, applications.ts (+ colocated tests)
 │       ├── schemas/          # application.ts (+ colocated tests)
 │       └── index.ts          # Express bootstrap
