@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { DashboardSpecimen } from '../components/landing/DashboardSpecimen'
+import { FaqSection } from '../components/landing/FaqSection'
 import { SectionHeader } from '../components/landing/SectionHeader'
 import { SiteFooter } from '../components/landing/SiteFooter'
 import { StatusFeatureRow } from '../components/landing/StatusFeatureRow'
@@ -160,6 +161,20 @@ export function Landing() {
             />
             <div className="mt-8">
               <WorkflowRow />
+            </div>
+          </Reveal>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-16 border-t border-line">
+          <Reveal className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
+            <SectionHeader
+              index="03"
+              headingId="faq-heading"
+              title="Pertanyaan yang sering muncul"
+              description="Jawaban singkat soal harga, keamanan data, dan cara mencatat — tanpa yang perlu dibaca dua kali."
+            />
+            <div className="mt-8">
+              <FaqSection />
             </div>
           </Reveal>
         </section>
