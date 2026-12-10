@@ -70,80 +70,80 @@ export function Dashboard() {
         {!loading && !loadFailed && (
           <div className={`space-y-8 ${skeletonFading ? 'fade-swap-in' : ''}`}>
             <section aria-label="Metrik utama">
-            <MetricStrip
-              metrics={[
-                { label: 'Total', value: stats.total },
-                {
-                  label: 'Respons',
-                  value: `${stats.responseRate}%`,
-                  hint: `${responded}/${stats.total} dibalas`,
-                },
-                { label: 'Interview', value: stats.counts.INTERVIEW, tone: 'INTERVIEW' },
-                { label: 'Offer', value: stats.counts.OFFER, tone: 'OFFER' },
-              ]}
-            />
-          </section>
+              <MetricStrip
+                metrics={[
+                  { label: 'Total', value: stats.total },
+                  {
+                    label: 'Respons',
+                    value: `${stats.responseRate}%`,
+                    hint: `${responded}/${stats.total} dibalas`,
+                  },
+                  { label: 'Interview', value: stats.counts.INTERVIEW, tone: 'INTERVIEW' },
+                  { label: 'Offer', value: stats.counts.OFFER, tone: 'OFFER' },
+                ]}
+              />
+            </section>
 
-          <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className={`${panel} p-5 lg:col-span-7`}>
-              <div className="mb-4 flex items-baseline justify-between gap-3">
-                <h2 className="text-[15px] font-semibold text-ink">Lamaran per minggu</h2>
-                <span className="mono-label text-ink-muted">8 minggu</span>
+            <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <div className={`${panel} p-5 lg:col-span-7`}>
+                <div className="mb-4 flex items-baseline justify-between gap-3">
+                  <h2 className="text-[15px] font-semibold text-ink">Lamaran per minggu</h2>
+                  <span className="mono-label text-ink-muted">8 minggu</span>
+                </div>
+                <Sparkline weeks={stats.weeks} />
               </div>
-              <Sparkline weeks={stats.weeks} />
-            </div>
 
-            <div className={`${panel} p-5 lg:col-span-5`}>
-              <div className="mb-4 flex items-baseline justify-between gap-3">
-                <h2 className="text-[15px] font-semibold text-ink">Sebaran status</h2>
-                <span className="mono-label text-ink-muted">{stats.total} total</span>
+              <div className={`${panel} p-5 lg:col-span-5`}>
+                <div className="mb-4 flex items-baseline justify-between gap-3">
+                  <h2 className="text-[15px] font-semibold text-ink">Sebaran status</h2>
+                  <span className="mono-label text-ink-muted">{stats.total} total</span>
+                </div>
+                <StatusFunnel counts={stats.counts} total={stats.total} />
               </div>
-              <StatusFunnel counts={stats.counts} total={stats.total} />
-            </div>
-          </section>
+            </section>
 
-          <section className={panel}>
-            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-              <h2 className="text-[15px] font-semibold text-ink">Lamaran terbaru</h2>
-              <Link
-                to="/app"
-                className="text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink"
-              >
-                Lihat semua
-              </Link>
-            </div>
-
-            {stats.recent.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-ink-secondary">
-                Belum ada aktivitas.{' '}
-                <Link to="/app" className="font-medium text-ink underline-offset-4 hover:underline">
-                  Tambah lamaran pertama
+            <section className={panel}>
+              <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+                <h2 className="text-[15px] font-semibold text-ink">Lamaran terbaru</h2>
+                <Link
+                  to="/app"
+                  className="text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink"
+                >
+                  Lihat semua
                 </Link>
-              </p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {stats.recent.map((app) => (
-                  <li
-                    key={app.id}
-                    className="flex items-center gap-3 px-5 py-3 transition-ui hover:bg-sunken/50"
-                  >
-                    <CompanyAvatar name={app.company} size="sm" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink">{app.role}</p>
-                      <p className="truncate text-xs text-ink-muted">{app.company}</p>
-                    </div>
-                    <time
-                      dateTime={app.appliedAt}
-                      className="mono-label hidden shrink-0 text-ink-muted sm:block"
+              </div>
+
+              {stats.recent.length === 0 ? (
+                <p className="px-5 py-10 text-center text-sm text-ink-secondary">
+                  Belum ada aktivitas.{' '}
+                  <Link to="/app" className="font-medium text-ink underline-offset-4 hover:underline">
+                    Tambah lamaran pertama
+                  </Link>
+                </p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {stats.recent.map((app) => (
+                    <li
+                      key={app.id}
+                      className="flex items-center gap-3 px-5 py-3 transition-ui hover:bg-sunken/50"
                     >
-                      {dateFmt.format(new Date(app.appliedAt))}
-                    </time>
-                    <StatusBadge status={app.status} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                      <CompanyAvatar name={app.company} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-ink">{app.role}</p>
+                        <p className="truncate text-xs text-ink-muted">{app.company}</p>
+                      </div>
+                      <time
+                        dateTime={app.appliedAt}
+                        className="mono-label hidden shrink-0 text-ink-muted sm:block"
+                      >
+                        {dateFmt.format(new Date(app.appliedAt))}
+                      </time>
+                      <StatusBadge status={app.status} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
         )}
       </div>

@@ -187,35 +187,35 @@ export function Navbar() {
         inert={!open}
         className="mobile-nav border-t border-line bg-surface md:hidden"
       >
-          {sections.map((section) => (
-            <a key={section.href} href={section.href} className={stackedLink} onClick={() => setOpen(false)}>
-              {section.label}
-            </a>
-          ))}
-          {user ? (
-            <>
-              <Link to="/app" className={stackedLink} onClick={() => setOpen(false)}>
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                disabled={loggingOut}
-                onClick={() => void handleLogout()}
-                className="block w-full cursor-pointer px-4 py-3 text-left text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink disabled:opacity-50"
-              >
-                Keluar
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className={stackedLink} onClick={() => setOpen(false)}>
-                Masuk
-              </Link>
-              <Link to="/register" className={stackedLink} onClick={() => setOpen(false)}>
-                Daftar
-              </Link>
-            </>
-          )}
+        {sections.map((section) => (
+          <a key={section.href} href={section.href} className={stackedLink} onClick={() => setOpen(false)}>
+            {section.label}
+          </a>
+        ))}
+        {user ? (
+          <>
+            <Link to="/app" className={stackedLink} onClick={() => setOpen(false)}>
+              Dashboard
+            </Link>
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={() => void handleLogout()}
+              className="block w-full cursor-pointer px-4 py-3 text-left text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink disabled:opacity-50"
+            >
+              Keluar
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className={stackedLink} onClick={() => setOpen(false)}>
+              Masuk
+            </Link>
+            <Link to="/register" className={stackedLink} onClick={() => setOpen(false)}>
+              Daftar
+            </Link>
+          </>
+        )}
       </nav>
     </header>
   )
