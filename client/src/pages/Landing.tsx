@@ -2,12 +2,11 @@ import { ArrowDown, ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { DashboardSpecimen } from '../components/landing/DashboardSpecimen'
 import { ProofSection } from '../components/landing/ProofSection'
-import { ProductPanel } from '../components/landing/ProductPanel'
 import { SectionHeader } from '../components/landing/SectionHeader'
 import { SiteFooter } from '../components/landing/SiteFooter'
 import { WorkflowRow } from '../components/landing/WorkflowRow'
-import { specimenDateFmt, specimenStats } from '../components/landing/specimen'
 import { Navbar } from '../components/layout/Navbar'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../lib/auth'
@@ -65,7 +64,7 @@ export function Landing() {
             </div>
 
             <div className="grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0">
-              <div className="min-w-0 lg:col-span-7 lg:pr-12">
+              <div className="min-w-0 lg:col-span-5 lg:pr-10">
                 <h1
                   className="cover-enter max-w-[26ch] text-balance text-4xl font-semibold text-ink sm:text-display"
                   style={step(1)}
@@ -120,16 +119,14 @@ export function Landing() {
               </div>
 
               <div
-                className="cover-enter min-w-0 lg:col-span-5 lg:border-l lg:border-line lg:pl-12"
+                className="cover-enter min-w-0 lg:col-span-7 lg:border-l lg:border-line lg:pl-10"
                 style={step(5)}
               >
                 <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-line pb-2">
                   <span className="mono-label text-ink-muted">Fig. 01</span>
-                  <span className="mono-label text-ink-muted">Daftar lamaran</span>
+                  <span className="mono-label text-ink-muted">Dashboard</span>
                 </div>
-                <ProductPanel
-                  caption={`4 dari ${specimenStats.total} baris · status terakhir ${specimenDateFmt.format(new Date(specimenStats.recent[0]!.appliedAt))}`}
-                />
+                <DashboardSpecimen />
               </div>
             </div>
           </div>
