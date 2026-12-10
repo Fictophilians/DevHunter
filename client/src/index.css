@@ -212,8 +212,18 @@
     transition: scale var(--duration-enter) var(--ease-standard);
   }
 
+  .section-marker:hover::after {
+    scale: 0.4 1;
+  }
+
   .section-marker[aria-current='location']::after {
     scale: 1 1;
+  }
+
+  /* The dark footer band is --color-action, the same colour as the global
+     focus ring — without this the ring would vanish into its background. */
+  .site-footer-dark :focus-visible {
+    outline-color: var(--color-action-ink);
   }
 
   /*
@@ -467,6 +477,39 @@
     .chart-line {
       animation: none;
       stroke-dashoffset: 0;
+    }
+  }
+
+  /*
+   * FAQ open/close height animation. ::details-content is where the open
+   * state actually sizes the panel; interpolate-size lets height animate to
+   * and from auto, and allow-discrete keeps the content painted while it
+   * closes. Engines without ::details-content ignore all of this and keep
+   * the native instant toggle — progressive enhancement, never a blocker.
+   */
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq-item::details-content {
+    height: 0;
+    overflow: hidden;
+    content-visibility: hidden;
+    transition:
+      height var(--duration-enter) var(--ease-standard),
+      content-visibility var(--duration-enter) allow-discrete;
+  }
+
+  .faq-item[open]::details-content {
+    height: auto;
+    content-visibility: visible;
+  }
+
+  /* After the rules above on purpose: equal specificity means source order
+     decides, and the global duration collapse does not reach pseudo-elements. */
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item::details-content {
+      transition: none;
     }
   }
 

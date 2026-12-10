@@ -6,9 +6,9 @@ import { AuthShell } from '../components/auth/AuthShell'
 import { Button } from '../components/ui/Button'
 import { Field } from '../components/ui/Field'
 import { Input } from '../components/ui/Input'
-import { STATUSES } from '../lib/api'
-import { statusTone } from '../lib/status'
+import { StatusLegend } from '../components/ui/StatusLegend'
 import { useAuth } from '../lib/auth'
+import { focusFirstInvalid } from '../lib/focusFirstInvalid'
 
 type Mode = 'login' | 'register'
 type FormErrors = { username?: string; password?: string; confirm?: string }
@@ -16,7 +16,7 @@ type FormErrors = { username?: string; password?: string; confirm?: string }
 const USERNAME_RE = /^[a-zA-Z0-9._-]+$/
 
 const tabClass = (active: boolean) =>
-  `-mb-px border-b-2 pb-2.5 text-sm font-medium transition-ui ${
+  `-mb-px inline-flex min-h-10 items-center border-b-2 pb-2.5 text-sm font-medium transition-ui ${
     active
       ? 'border-ink text-ink'
       : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink'
@@ -78,7 +78,10 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
     }
 
     setErrors(next)
-    if (Object.keys(next).length > 0) return
+    if (Object.keys(next).length > 0) {
+      focusFirstInvalid(event.currentTarget)
+      return
+    }
 
     setBusy(true)
     setFormError('')
@@ -235,20 +238,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
             {isRegister ? 'Gratis · data terpisah per akun' : 'Sesi berakhir saat kamu keluar'}
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 lg:hidden">
-            {STATUSES.map((status) => (
-              <span
-                key={status}
-                className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted"
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${statusTone[status].dot}`}
-                  aria-hidden="true"
-                />
-                {statusTone[status].label}
-              </span>
-            ))}
-          </div>
+          <StatusLegend className="mt-10 border-t border-line pt-4 lg:hidden" />
     </AuthShell>
   )
 }

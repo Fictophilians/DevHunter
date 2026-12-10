@@ -10,6 +10,7 @@ import { Logo } from '../ui/Logo'
 const sections = [
   { id: 'fitur', href: '#fitur', label: 'Fitur' },
   { id: 'cara-kerja', href: '#cara-kerja', label: 'Cara kerja' },
+  { id: 'faq', href: '#faq', label: 'FAQ' },
 ]
 
 const inlineLink =

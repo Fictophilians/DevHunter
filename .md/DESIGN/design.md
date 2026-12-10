@@ -157,7 +157,7 @@ Satu skala dipakai di seluruh aplikasi, didefinisikan sebagai token di `client/s
 
 Dua transisi arah juga memakai skala ini: panel nav mobile masuk/keluar 180ms dari atas, dan panel auth masuk 200ms dari sisi tujuan (`Daftar` dari kanan, `Masuk` dari kiri). Keduanya hanya memakai opacity + transform dan mematuhi `prefers-reduced-motion`.
 
-Aturan properti: hanya `opacity`, `transform`, dan `stroke-dashoffset`. Tidak ada `width`, `height`, `margin`, `padding`, `top`, atau `left`. Focus ring tidak dianimasikan — outline harus muncul instan.
+Aturan properti: hanya `opacity`, `transform`, dan `stroke-dashoffset`. Tidak ada `width`, `height`, `margin`, `padding`, `top`, atau `left`. Focus ring tidak dianimasikan — outline harus muncul instan. Satu pengecualian terdokumentasi: tinggi `::details-content` pada FAQ (§7), karena panel yang membuka memang harus mengambil ruang — isinya tidak ada yang bergerak selain pengungkapannya sendiri.
 
 Lapisan halaman punya empat gerak tambahan, semuanya sekali jalan dan tidak bergantung pada frame:
 
@@ -212,25 +212,27 @@ Ada dua kerangka, bukan tiga.
 
 Landing adalah halaman 0 dari dokumen yang sama dengan aplikasi: grid 12 kolom, hairline, mono, dan satu panel produk yang jujur. Tidak ada grid tiga kartu fitur, gradient, ilustrasi, trust badge, atau CTA kedua di footer.
 
-1. **Hero (sampul, `00`)** — baris meta mono selebar 12 kolom (`00 / Pelacak lamaran` di kiri, sisi kanan dibiarkan kosong) dengan hairline di bawahnya. Kiri: `h1` maksimal 26ch dengan `text-wrap: balance` agar mengisi kolom 7, paragraf 52ch, satu CTA primer, lalu tautan teks `Lihat cara kerja` — bukan tombol kedua. Kanan: label `FIG. 01` + `Daftar lamaran` dan panel selebar kolomnya, dipisah garis vertikal 1px di `lg`. Panel tidak membawa cap 440px sendiri: di `md` ia mengisi kolom (tidak ada ruang mati 280px), di `lg` kolom 5/12 yang membatasinya.
-2. **Baris spesifikasi** di bawah CTA: `Satu baris per lamaran · empat status · angka dihitung sendiri`. Fakta produk, bukan klaim pemasaran. `Gratis` dan `tanpa kartu kredit` tinggal di halaman auth.
-3. `#fitur` (`01`) — tren mingguan + empat status, latar canvas.
+1. **Hero (sampul, `00`)** — baris meta mono selebar 12 kolom (`00 / Pelacak lamaran` di kiri, sisi kanan dibiarkan kosong) dengan hairline di bawahnya. Kiri (kolom 5 di `lg`): `h1` maksimal 26ch dengan `text-wrap: balance`, paragraf 52ch, satu CTA primer, lalu tautan teks `Lihat cara kerja` — bukan tombol kedua. Kanan (kolom 7): label `FIG. 01` + `Dashboard` dan `DashboardSpecimen` — mini-dashboard yang disusun dari komponen aplikasi asli (`MetricStrip`, `Sparkline`, `StatusFunnel`, tiga baris terbaru), bukan mockup karangan. Dipisah garis vertikal 1px di `lg`; di mobile specimen tampil full-width setelah baris spesifikasi.
+2. **Baris spesifikasi** di bawah CTA: `Satu baris per lamaran · empat status · angka dihitung sendiri`. Fakta produk, bukan klaim pemasaran.
+3. `#fitur` (`01`) — `StatusFeatureRow`: empat sel ber-hairline untuk empat status beserta makna, jumlah, dan persentasenya, latar canvas.
 4. `#cara-kerja` (`02`) — tiga langkah dalam satu baris ber-divider, latar surface.
-5. **CTA penutup** — band `--color-sunken` dengan heading kiri dan tombol kanan. Warnanya berbeda dari section di atas dan footer di bawahnya, jadi halaman punya dua penutup yang jelas.
-6. Footer status bar (§6.9).
+5. `#faq` (`03`) — `FaqSection`: empat pertanyaan jujur memakai `<details>` native, latar canvas.
+6. **Penutup** — band gelap (§6.9) yang memuat CTA terakhir sekaligus footer. Tidak ada band CTA terang terpisah lagi.
 
-Enam blok sampul masuk berurutan lewat `.cover-enter` dengan `--i` 0–5: baris meta, `h1`, paragraf, CTA, baris spesifikasi, lalu figure. Urutannya urutan baca, bukan urutan kolom. Tiga section di bawah fold (termasuk band CTA) memakai `.reveal`; isinya tidak dianimasikan satu per satu supaya geraknya tetap kalem. Header menampilkan bar progres 2px dan menandai section yang sedang dibaca (`aria-current="location"`, garis bawah `scale`) — posisi baca, bukan dekorasi.
+Spesimen hero memakai satu dataset contoh (`specimen.ts`) yang diturunkan lewat statistik dashboard asli (`computeDashboardStats`), jadi KPI, bucket mingguan, sebaran, dan tanggal baris tidak pernah saling bertabrakan. Seluruh specimen `aria-hidden` dan non-interaktif — tidak ada input, tombol, atau chrome interaktif palsu di dalamnya; caption jujurnya "Contoh tampilan dashboard". Di viewport pendek specimen dipadatkan (kompaksi terukur: figure ±589px, bawahnya di 760px pada viewport 768px) lewat varian `compact` di `MetricStrip` dan chart yang di-stretch ke lebar penuh di `Sparkline` — kedua prop opsional itu tidak mengubah tampilan dashboard asli.
 
-Nomor section memakai mono dan urut: hero `00`, lalu `01` dan `02`. Jangan memberi hero nomor `01` karena section pertama juga `01`.
+Enam blok sampul masuk berurutan lewat `.cover-enter` dengan `--i` 0–5: baris meta, `h1`, paragraf, CTA, baris spesifikasi, lalu figure. Urutannya urutan baca, bukan urutan kolom. Section di bawah fold (`#fitur`, `#cara-kerja`, `#faq`) memakai `.reveal`; isinya tidak dianimasikan satu per satu supaya geraknya tetap kalem. Header menampilkan bar progres 2px dan menandai section yang sedang dibaca (`aria-current="location"`, garis bawah `scale`) — posisi baca, bukan dekorasi.
+
+Nomor section memakai mono dan urut: hero `00`, lalu `01`, `02`, dan `03`. Jangan memberi hero nomor `01` karena section pertama juga `01`.
 
 ### 5.3 Auth
 
 Dua kolom dari `lg` ke atas, satu kolom di bawahnya:
 
-1. **Form** (kiri) — maksimal 400px, tanpa kartu; tab masuk/daftar berupa underline.
-2. **Panel pratinjau** (kanan) — latar `--color-surface`, border kiri 1px, berisi panel daftar statis (aria-hidden), lalu tiga poin bernomor `01–03`.
+1. **Form** (kiri) — maksimal 400px, tanpa kartu; tab masuk/daftar berupa underline dengan target 40px.
+2. **Panel artwork** (kanan) — latar `--color-surface`, border kiri 1px. Isinya mono-label per mode (`devhunter / masuk` atau `/ daftar`), heading per mode, dan `AuthArtwork`: SVG kantor datar yang digambar tangan dengan token produk (login: meja dengan laptop berk-checklist selesai, lampu, dan papan dot status; register: formulir dengan pensil dan kalender bertarget). Di bawahnya legenda empat status. Seluruh panel `aria-hidden` — dekorasi murni, semua kontrol nyata tetap di kolom form.
 
-Di mobile panel kanan hilang total; sebagai gantinya ada baris legenda status 11px di bawah form. Tidak ada ilustrasi atau testimoni palsu.
+Di mobile panel kanan hilang total; form tampil sendirian dan legenda status 11px di bawahnya tetap ada sebagai konteks. Tidak ada foto, ilustrasi generik, atau testimoni.
 
 ### 5.4 Grid Responsif
 
@@ -263,9 +265,11 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 - Angka `text-metric` (34/38, 600) + `.tabular`. Warna: Total `--color-ink`; Interview/Offer/Rejected memakai `--color-interview` / `--color-offer` / `--color-rejected`.
 - `hint` opsional 12px `--color-ink-muted` — dipakai di "Tingkat respons" (`7 dari 12 dibalas`).
 - 2 kolom di mobile, 4 kolom dari `sm`. Padding sel 16/20.
+- Varian `compact` (padding 12/16, angka 24px) hanya untuk specimen landing; dashboard dan halaman Lamaran memakai ukuran default.
 - Tanpa ikon, tanpa grafik di dalam strip.
 
 ### 6.2 `Toolbar`
+- Header halaman Lamaran hanya judul + satu baris konteks + CTA "Tambah lamaran". Hitungan tidak diulang di header — `MetricStrip` tepat di bawahnya sudah menanggung angka yang sama.
 - **Search**: input dengan ikon kaca pembesar 16px, tinggi 40, radius 6. Placeholder: "Cari perusahaan atau posisi…". Filter lokal instan.
 - **Filter**: segmented chips, bukan `<select>`. `(Semua) (Applied) (Interview) (Offer) (Rejected)`.
   - Chip aktif: bg `--color-action-subtle`, border `--color-action`, teks `--color-ink`, label semibold.
@@ -301,7 +305,9 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 - Field: Perusahaan\*, Posisi\*, Status (select), Link lowongan, Catatan (textarea 3 baris).
 - Label di atas input, 13px/500 `--color-ink-secondary`. Wajib ditandai `*` + `aria-required`.
 - Tinggi input 40, radius 6, border `--color-line-strong`; fokus: outline 2px `--color-action` dengan offset 2px.
-- Error validasi: teks 12px `--color-rejected` di bawah field, `aria-describedby`, `aria-invalid="true"`.
+- Error validasi: teks 12px `--color-rejected` di bawah field, `aria-describedby`, `aria-invalid="true"`. Submit yang gagal memindahkan fokus ke field invalid pertama setelah error ter-render.
+- Baris pratinjau hidup tepat di bawah header: avatar inisial perusahaan + peran + perusahaan + `StatusBadge` dari isian saat ini, mengikuti ketikan dan pilihan status (badge cross-fade memakai animasi status bawaannya). Baris ini `aria-hidden` — ia cermin visual dari field asli, bukan kontrol kedua.
+- Dialog dibatasi `max-h: calc(100dvh - 2rem)` dan bisa di-scroll; footer aksi menempel (`sticky bottom-0`, latar `--color-surface`) supaya Simpan/Batal selalu terjangkau di layar pendek.
 - Footer aksi dipisah garis 1px dari field terakhir: primer "Simpan" (full width), sekunder "Batal". Saat submit: label → "Menyimpan…", tombol disabled.
 
 ### 6.5 `Toast`
@@ -336,16 +342,14 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 
 ### 6.9 `SiteFooter`
 
-Footer landing dibaca sebagai status bar dokumen, bukan panel navigasi kedua dan bukan README.
+Footer landing adalah satu band gelap penutup (`--color-action`) yang memuat CTA terakhir dan navigasi kaki sekaligus. Bentuk sebelumnya — status bar terang satu baris — terbukti terbaca belum selesai, jadi bagian ini menggantikannya, bukan menambalnya.
 
-- Dua lapis: identitas + navigasi, lalu satu baris penutup.
-- Identitas memakai `LogoMark` 20px + wordmark 15px/600; jangan memakai `Logo` 28px milik header. Satu kalimat posisi di bawahnya, maksimal 32ch.
-- Navigasi hanya memuat tautan yang benar-benar ada: `#fitur`, `#cara-kerja`, dan `Dashboard`/`Masuk`/`Daftar` sesuai status auth. Tidak ada tautan placeholder.
-- Tidak ada strip fakta (versi, tumpukan, jenis database). Isi itu milik README, bukan footer produk.
-- Baris penutup adalah baris mono 11px di atas hairline: `© {tahun berjalan} DevHunter` di kiri, anchor `Kembali ke atas ↑` ke `#atas` di kanan. Tahun dibaca sekali saat modul dimuat, bukan ditulis di dalam render. `#atas` dipasang pada wrapper halaman Landing.
-- Target tautan minimal 40px tinggi dicapai lewat `py-2.5`, bukan `min-w-10`, supaya tautan tetap terasa tautan teks. Baris tautan memakai `gap-y-1` agar tidak menempel saat wrap di 320px.
-- Hover/fokus memakai `.transition-ui`; tidak ada animasi baru, shadow, gradient, atau ikon dekoratif.
-- Tidak ada CTA kedua di footer — CTA sudah ada tepat di atasnya.
+- Lapis CTA: heading `Rapikan catatan lamaranmu sekarang.` di kiri, satu tombol terang (`bg-canvas`, teks `--color-ink`) di kanan. Tombol primer `--color-action` tidak boleh dipakai di sini: ia akan hilang di atas latarnya sendiri. Label dan tujuan mengikuti status auth (`Buat akun gratis` → `/register`, `Buka dashboard` → `/app`).
+- Lapis kolom: brand (`LogoMark` 28px + wordmark 18px bold, satu paragraf posisi maksimal 34ch), **Produk** (`#fitur`, `#cara-kerja`, `#faq`), dan **Akun** (`Dashboard`, atau `Masuk`/`Daftar`). Hanya tautan yang benar-benar ada — tidak ada kolom sosial, kontak, atau placeholder, dan tidak ada strip fakta.
+- Baris legal: `© {tahun berjalan} DevHunter` di kiri, anchor `Kembali ke atas ↑` ke `#atas` di kanan, mono 11px. Tahun dibaca sekali saat modul dimuat, bukan di dalam render. `#atas` dipasang pada wrapper halaman Landing.
+- Teks di atas gelap memakai `--color-action-ink` dengan opasitas: penuh untuk heading dan hover, `/75` untuk tautan kolom dan kembali-ke-atas, `/70` untuk paragraf, `/60` untuk judul kolom dan baris legal — terukur 6.85–10.09:1, semuanya ≥4.5:1. Pemisah lapis adalah hairline `border-canvas/15`.
+- Fokus: `.site-footer-dark :focus-visible` menimpa warna ring global ke `--color-action-ink`; tanpa itu ring `--color-action` tidak terlihat di atas bandnya sendiri.
+- Semua tautan dan tombol minimal 40px (`min-h-10`, CTA `h-10`); hover/fokus memakai `.transition-ui`. Tidak ada gradient, shadow, atau ikon dekoratif baru.
 
 ---
 
@@ -375,6 +379,11 @@ Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px s
 | Sampul landing | mount | 200ms, langkah 40ms | `opacity`, `translateY(8px)` |
 | Section landing | masuk fold, sekali | 200ms | `opacity`, `translateY(12px)` |
 | Ganti route aplikasi | `pathname` berubah | 200ms | `opacity`, `translateY(4px)` |
+| Panel FAQ | summary diklik | 200ms | tinggi `::details-content` (+ `content-visibility` discrete) |
+
+FAQ memakai `::details-content` dengan `interpolate-size: allow-keywords` — murni progressive enhancement: engine tanpa dukungan menampilkan buka/tutup instan seperti `<details>` biasa. Di reduced motion transisinya dimatikan eksplisit karena aturan global tidak menjangkau pseudo-element.
+
+Hover di landing memakai satu pola di semua komponen: border/background menguat (wash `sunken`) dan ikon bergeser 2px searah tujuan (`translate`) — termasuk penanda nav yang naik ke `scale .4` saat hover sebelum section-nya aktif penuh. Tidak ada lift atau shadow baru pada sel landing; kartu aplikasi tetap tanpa shadow seperti §4.7.
 
 Target sentuh minimal 40px untuk kontrol yang dipakai dengan sentuh: chip filter `h-10`, tombol menu dan tombol aksi ikon `h-10 w-10`, tombol small `h-10`, tombol tutup toast `h-10 w-10`, tautan header dan logo `min-h-10`, tautan footer `py-2.5`. Pengecualiannya hanya kontrol desktop padat berpointer fine — pill status `sm:h-8` (32px) dan tombol toggle tampilan di toolbar (32px di dalam wadah 40px) — yang tetap di atas lantai WCAG 2.5.8 sebesar 24px. Toast dirender lewat portal ke `document.body` supaya `transform` pada ancestor tidak menjebak elemen `position: fixed`; animasi masuk memakai fill `backwards` agar frame awal berlaku selama delay tanpa menahan frame akhir setelah selesai.
 
@@ -394,7 +403,7 @@ Target sentuh minimal 40px untuk kontrol yang dipakai dengan sentuh: chip filter
 - `prefers-reduced-motion` dihormati.
 - Semua form field punya `<label>` terhubung (bukan placeholder sebagai label).
 - Skip link "Langsung ke konten" di awal shell aplikasi; `<main>` menerima fokus.
-- Tab order mengikuti urutan visual; panel pratinjau di halaman auth seluruhnya `aria-hidden` karena dekoratif.
+- Tab order mengikuti urutan visual; artwork di rail auth seluruhnya `aria-hidden` karena dekoratif.
 
 ---
 

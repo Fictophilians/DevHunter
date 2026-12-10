@@ -2,10 +2,11 @@ import { ArrowDown, ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ProofSection } from '../components/landing/ProofSection'
-import { ProductPanel } from '../components/landing/ProductPanel'
+import { DashboardSpecimen } from '../components/landing/DashboardSpecimen'
+import { FaqSection } from '../components/landing/FaqSection'
 import { SectionHeader } from '../components/landing/SectionHeader'
 import { SiteFooter } from '../components/landing/SiteFooter'
+import { StatusFeatureRow } from '../components/landing/StatusFeatureRow'
 import { WorkflowRow } from '../components/landing/WorkflowRow'
 import { Navbar } from '../components/layout/Navbar'
 import { Reveal } from '../components/ui/Reveal'
@@ -63,8 +64,8 @@ export function Landing() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0">
-              <div className="min-w-0 lg:col-span-7 lg:pr-12">
+            <div className="grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0 lg:py-6">
+              <div className="min-w-0 lg:col-span-5 lg:pr-10">
                 <h1
                   className="cover-enter max-w-[26ch] text-balance text-4xl font-semibold text-ink sm:text-display"
                   style={step(1)}
@@ -85,22 +86,31 @@ export function Landing() {
                   style={step(3)}
                 >
                   {user ? (
-                    <Link to="/app" className={buttonClass('primary')}>
+                    <Link to="/app" className={`${buttonClass('primary')} group`}>
                       Buka dashboard
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-4 w-4 transition-ui group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </Link>
                   ) : (
                     <>
-                      <Link to="/register" className={buttonClass('primary')}>
+                      <Link to="/register" className={`${buttonClass('primary')} group`}>
                         Mulai gratis
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        <ArrowRight
+                          className="h-4 w-4 transition-ui group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
                       </Link>
                       <a
                         href="#cara-kerja"
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink transition-ui hover:text-ink-secondary"
+                        className="group inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink transition-ui hover:text-ink-secondary"
                       >
                         Lihat cara kerja
-                        <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowDown
+                          className="h-3.5 w-3.5 transition-ui group-hover:translate-y-0.5"
+                          aria-hidden="true"
+                        />
                       </a>
                     </>
                   )}
@@ -119,14 +129,14 @@ export function Landing() {
               </div>
 
               <div
-                className="cover-enter min-w-0 lg:col-span-5 lg:border-l lg:border-line lg:pl-12"
+                className="cover-enter min-w-0 lg:col-span-7 lg:border-l lg:border-line lg:pl-10"
                 style={step(5)}
               >
                 <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-line pb-2">
                   <span className="mono-label text-ink-muted">Fig. 01</span>
-                  <span className="mono-label text-ink-muted">Daftar lamaran</span>
+                  <span className="mono-label text-ink-muted">Dashboard</span>
                 </div>
-                <ProductPanel caption="4 dari 12 baris · status terakhir 06 Des" />
+                <DashboardSpecimen />
               </div>
             </div>
           </div>
@@ -137,11 +147,11 @@ export function Landing() {
             <SectionHeader
               index="01"
               headingId="fitur-heading"
-              title="Data dulu, dekorasi belakangan"
-              description="Angka dan status harus terbaca dalam satu pandangan, bukan setelah menggulir kartu."
+              title="Empat status, selalu berlabel"
+              description="Warna membantu memindai dengan cepat, label dan angka yang memastikan. Status ditolak pun tetap tercatat — riwayatmu tidak hilang diam-diam."
             />
             <div className="mt-8">
-              <ProofSection />
+              <StatusFeatureRow />
             </div>
           </Reveal>
         </section>
@@ -164,22 +174,20 @@ export function Landing() {
           </Reveal>
         </section>
 
-        <section aria-labelledby="cta-heading" className="border-t border-line bg-sunken">
-          <Reveal className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
-            <div>
-              <h2 id="cta-heading" className="text-xl font-semibold tracking-[-0.02em] text-ink">
-                Rapikan catatan lamaranmu sekarang.
-              </h2>
-              <p className="mt-1.5 text-sm text-ink-secondary">
-                Cukup isi perusahaan dan posisi untuk memulai.
-              </p>
+        <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-16 border-t border-line">
+          <Reveal className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
+            <SectionHeader
+              index="03"
+              headingId="faq-heading"
+              title="Pertanyaan yang sering muncul"
+              description="Jawaban singkat soal harga, keamanan data, dan cara mencatat — tanpa yang perlu dibaca dua kali."
+            />
+            <div className="mt-8">
+              <FaqSection />
             </div>
-            <Link to={user ? '/app' : '/register'} className={buttonClass('primary')}>
-              {user ? 'Buka dashboard' : 'Buat akun gratis'}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
           </Reveal>
         </section>
+
       </main>
 
       <SiteFooter signedIn={Boolean(user)} />
