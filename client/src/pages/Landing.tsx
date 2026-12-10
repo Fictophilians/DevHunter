@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ProofSection } from '../components/landing/ProofSection'
 import { ProductPanel } from '../components/landing/ProductPanel'
@@ -16,6 +17,17 @@ const step = (index: number) => ({ '--i': index }) as CSSProperties
 
 export function Landing() {
   const { user } = useAuth()
+
+  /*
+   * The page is rendered on the client, so the browser looks for the fragment
+   * before the section exists and opens at the cover instead. One scroll after
+   * mount fixes it; CSS decides whether the jump travels or lands instantly.
+   */
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!id) return
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }, [])
 
   return (
     <div id="atas" className="min-h-screen bg-canvas text-ink">
