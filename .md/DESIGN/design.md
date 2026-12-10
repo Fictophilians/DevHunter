@@ -229,10 +229,10 @@ Nomor section memakai mono dan urut: hero `00`, lalu `01`, `02`, dan `03`. Janga
 
 Dua kolom dari `lg` ke atas, satu kolom di bawahnya:
 
-1. **Form** (kiri) — maksimal 400px, tanpa kartu; tab masuk/daftar berupa underline.
-2. **Panel pratinjau** (kanan) — latar `--color-surface`, border kiri 1px, berisi panel daftar statis (aria-hidden), lalu tiga poin bernomor `01–03`.
+1. **Form** (kiri) — maksimal 400px, tanpa kartu; tab masuk/daftar berupa underline dengan target 40px.
+2. **Panel artwork** (kanan) — latar `--color-surface`, border kiri 1px. Isinya mono-label per mode (`devhunter / masuk` atau `/ daftar`), heading per mode, dan `AuthArtwork`: SVG kantor datar yang digambar tangan dengan token produk (login: meja dengan laptop berk-checklist selesai, lampu, dan papan dot status; register: formulir dengan pensil dan kalender bertarget). Di bawahnya legenda empat status. Seluruh panel `aria-hidden` — dekorasi murni, semua kontrol nyata tetap di kolom form.
 
-Di mobile panel kanan hilang total; sebagai gantinya ada baris legenda status 11px di bawah form. Tidak ada ilustrasi atau testimoni palsu.
+Di mobile panel kanan hilang total; form tampil sendirian dan legenda status 11px di bawahnya tetap ada sebagai konteks. Tidak ada foto, ilustrasi generik, atau testimoni.
 
 ### 5.4 Grid Responsif
 
@@ -265,9 +265,11 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 - Angka `text-metric` (34/38, 600) + `.tabular`. Warna: Total `--color-ink`; Interview/Offer/Rejected memakai `--color-interview` / `--color-offer` / `--color-rejected`.
 - `hint` opsional 12px `--color-ink-muted` — dipakai di "Tingkat respons" (`7 dari 12 dibalas`).
 - 2 kolom di mobile, 4 kolom dari `sm`. Padding sel 16/20.
+- Varian `compact` (padding 12/16, angka 24px) hanya untuk specimen landing; dashboard dan halaman Lamaran memakai ukuran default.
 - Tanpa ikon, tanpa grafik di dalam strip.
 
 ### 6.2 `Toolbar`
+- Header halaman Lamaran hanya judul + satu baris konteks + CTA "Tambah lamaran". Hitungan tidak diulang di header — `MetricStrip` tepat di bawahnya sudah menanggung angka yang sama.
 - **Search**: input dengan ikon kaca pembesar 16px, tinggi 40, radius 6. Placeholder: "Cari perusahaan atau posisi…". Filter lokal instan.
 - **Filter**: segmented chips, bukan `<select>`. `(Semua) (Applied) (Interview) (Offer) (Rejected)`.
   - Chip aktif: bg `--color-action-subtle`, border `--color-action`, teks `--color-ink`, label semibold.
@@ -303,7 +305,9 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 - Field: Perusahaan\*, Posisi\*, Status (select), Link lowongan, Catatan (textarea 3 baris).
 - Label di atas input, 13px/500 `--color-ink-secondary`. Wajib ditandai `*` + `aria-required`.
 - Tinggi input 40, radius 6, border `--color-line-strong`; fokus: outline 2px `--color-action` dengan offset 2px.
-- Error validasi: teks 12px `--color-rejected` di bawah field, `aria-describedby`, `aria-invalid="true"`.
+- Error validasi: teks 12px `--color-rejected` di bawah field, `aria-describedby`, `aria-invalid="true"`. Submit yang gagal memindahkan fokus ke field invalid pertama setelah error ter-render.
+- Baris pratinjau hidup tepat di bawah header: avatar inisial perusahaan + peran + perusahaan + `StatusBadge` dari isian saat ini, mengikuti ketikan dan pilihan status (badge cross-fade memakai animasi status bawaannya). Baris ini `aria-hidden` — ia cermin visual dari field asli, bukan kontrol kedua.
+- Dialog dibatasi `max-h: calc(100dvh - 2rem)` dan bisa di-scroll; footer aksi menempel (`sticky bottom-0`, latar `--color-surface`) supaya Simpan/Batal selalu terjangkau di layar pendek.
 - Footer aksi dipisah garis 1px dari field terakhir: primer "Simpan" (full width), sekunder "Batal". Saat submit: label → "Menyimpan…", tombol disabled.
 
 ### 6.5 `Toast`
@@ -399,7 +403,7 @@ Target sentuh minimal 40px untuk kontrol yang dipakai dengan sentuh: chip filter
 - `prefers-reduced-motion` dihormati.
 - Semua form field punya `<label>` terhubung (bukan placeholder sebagai label).
 - Skip link "Langsung ke konten" di awal shell aplikasi; `<main>` menerima fokus.
-- Tab order mengikuti urutan visual; panel pratinjau di halaman auth seluruhnya `aria-hidden` karena dekoratif.
+- Tab order mengikuti urutan visual; artwork di rail auth seluruhnya `aria-hidden` karena dekoratif.
 
 ---
 

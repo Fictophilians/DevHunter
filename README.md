@@ -43,7 +43,7 @@ devhunter/
 │       ├── context/          # AuthContext
 │       ├── components/
 │       │   ├── applications/ # ApplicationCard, ApplicationForm, ApplicationsList, ApplicationTable, CompanyAvatar, MetricStrip, StatusBadge, StatusPillSelect, Toolbar
-│       │   ├── auth/         # AuthShell
+│       │   ├── auth/         # AuthArtwork, AuthShell
 │       │   ├── charts/       # Sparkline, StatusFunnel (hand-crafted SVG)
 │       │   ├── landing/      # DashboardSpecimen, FaqSection, ProductPanel, SectionHeader, SiteFooter, StatusFeatureRow, WorkflowRow, specimen
 │       │   ├── layout/       # AppShell, Navbar, RequireAuth
