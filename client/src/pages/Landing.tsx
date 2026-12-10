@@ -118,7 +118,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section aria-labelledby="cta-heading" className="border-t border-line bg-surface">
+        <section aria-labelledby="cta-heading" className="border-t border-line bg-sunken">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
             <div>
               <h2 id="cta-heading" className="text-xl font-semibold tracking-[-0.02em] text-ink">
