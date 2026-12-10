@@ -31,12 +31,11 @@ export function Landing() {
         */}
         <section className="border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+            <div className="flex items-baseline border-b border-line py-3">
               <p className="mono-label flex items-center gap-2 text-ink-muted">
                 <span className="h-1.5 w-1.5 shrink-0 bg-ink" aria-hidden="true" />
                 00 / Pelacak lamaran
               </p>
-              <p className="mono-label hidden text-ink-muted sm:block">Untuk developer</p>
             </div>
 
             <div className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0">

@@ -5,6 +5,9 @@ import { LogoMark } from '../ui/Logo'
 const linkClass =
   'inline-flex items-center py-2.5 text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink'
 
+// Read once at module load: a render must be a pure function of its props.
+const YEAR = new Date().getFullYear()
+
 /**
  * The footer closes the document: identity, the two anchors that exist, then a
  * single machine-read status line. No fact strip and no second CTA — the band
@@ -55,7 +58,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-line py-1">
-          <p className="mono-label text-ink-muted">© 2026 DevHunter</p>
+          <p className="mono-label text-ink-muted">© {YEAR} DevHunter</p>
           <a
             href="#atas"
             className="mono-label inline-flex items-center gap-1.5 py-2.5 text-ink-secondary transition-ui hover:text-ink"
