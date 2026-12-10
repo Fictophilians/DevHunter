@@ -102,7 +102,7 @@ export function ApplicationCard({
             href={app.link}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-medium text-ink transition-ui hover:text-ink-secondary"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-medium text-ink transition-ui hover:text-ink-secondary"
           >
             Lihat lowongan
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
