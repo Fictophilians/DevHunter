@@ -27,7 +27,7 @@ export function Landing() {
             <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
               <p className="mono-label flex items-center gap-2 text-ink-muted">
                 <span className="h-1.5 w-1.5 shrink-0 bg-ink" aria-hidden="true" />
-                01 / Pelacak lamaran
+                00 / Pelacak lamaran
               </p>
               <p className="mono-label hidden text-ink-muted sm:block">Untuk developer</p>
             </div>
@@ -76,7 +76,7 @@ export function Landing() {
               </div>
 
               <div className="animate-enter lg:col-span-5 lg:border-l lg:border-line lg:pl-12">
-                <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-line pb-2">
+                <div className="mb-4 flex max-w-[440px] items-baseline justify-between gap-3 border-b border-line pb-2">
                   <span className="mono-label text-ink-muted">Fig. 01</span>
                   <span className="mono-label text-ink-muted">Daftar lamaran</span>
                 </div>
