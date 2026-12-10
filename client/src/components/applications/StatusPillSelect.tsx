@@ -20,8 +20,10 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
     <div
       className={`mono-label relative inline-flex h-10 items-center rounded-[var(--radius-control)] border pl-2.5 pr-2 transition-ui has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-action sm:h-8 ${tone.surface} ${tone.text} ${tone.border}`}
     >
+      {/* Decorative copy of the select's value; the native control conveys it. */}
       <span
         key={value}
+        aria-hidden="true"
         className="animate-status pointer-events-none inline-flex items-center gap-1.5"
       >
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />
@@ -38,7 +40,7 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as Status)}
-        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0 focus:outline-none"
       >
         {STATUSES.map((status) => (
           <option key={status} value={status} className="bg-surface text-ink">
