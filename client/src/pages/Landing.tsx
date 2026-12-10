@@ -19,9 +19,11 @@ export function Landing() {
   const { user } = useAuth()
 
   /*
-   * The page is rendered on the client, so the browser looks for the fragment
-   * before the section exists and opens at the cover instead. One scroll after
-   * mount fixes it; CSS decides whether the jump travels or lands instantly.
+   * The page renders on the client, so the browser looks for the fragment
+   * before the section exists and opens at the cover instead. One instant
+   * scroll after mount lands on the section (in-page anchor clicks still
+   * travel via the smooth-scroll CSS); the dispatched scroll event lets the
+   * header progress, active-section marker, and reveals read the new position.
    */
   useEffect(() => {
     const id = window.location.hash.slice(1)
