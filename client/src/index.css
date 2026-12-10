@@ -216,6 +216,12 @@
     scale: 1 1;
   }
 
+  /* The dark footer band is --color-action, the same colour as the global
+     focus ring — without this the ring would vanish into its background. */
+  .site-footer-dark :focus-visible {
+    outline-color: var(--color-action-ink);
+  }
+
   /*
    * Native dialog motion. allow-discrete keeps the element painted while it
    * leaves the top layer; @starting-style supplies the frame before first
