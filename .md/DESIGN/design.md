@@ -148,7 +148,7 @@ Satu skala dipakai di seluruh aplikasi, didefinisikan sebagai token di `client/s
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Satu-satunya kurva; tidak ada easing lain |
 | `--duration-fast` | `120ms` | Hover/fokus, aksi kartu, status pill, kartu keluar |
 | `--duration-base` | `180ms` | Toast masuk, dialog |
-| `--duration-enter` | `200ms` | Kartu masuk, reveal landing, indikator nav |
+| `--duration-enter` | `200ms` | Kartu masuk, hero landing, indikator nav |
 | `--duration-exit` | `140ms` | Toast keluar — selalu lebih cepat dari masuk |
 | `--duration-filter` | `100ms` | Fade grid saat chip filter berubah |
 | `--duration-swap` | `150ms` | Skeleton → konten |
@@ -197,14 +197,16 @@ Ada dua kerangka, bukan tiga.
 
 ### 5.2 Landing
 
-Urutan bagian, semuanya bernomor mono:
+Landing adalah halaman 0 dari dokumen yang sama dengan aplikasi: grid 12 kolom, hairline, mono, dan satu panel produk yang jujur. Tidak ada grid tiga kartu fitur, gradient, ilustrasi, trust badge, atau CTA kedua di footer.
 
-1. Hero 7/5 — teks di kiri, panel produk statis di kanan.
-2. `#fitur` — tren mingguan + empat status.
-3. `#cara-kerja` — tiga langkah dalam satu baris ber-divider.
-4. CTA, lalu footer bertingkat.
+1. **Hero (sampul, `00`)** — baris meta mono selebar 12 kolom (`00 / Pelacak lamaran` kiri, `Untuk developer` kanan) dengan hairline di bawahnya. Kiri: `h1` maksimal 26ch dengan `text-wrap: balance` agar mengisi kolom 7, paragraf 52ch, satu CTA primer, lalu tautan teks `Lihat cara kerja` — bukan tombol kedua. Kanan: label `FIG. 01` + `Daftar lamaran` dan panel dengan `max-w-[440px]`, dipisah garis vertikal 1px di `lg`.
+2. **Baris spesifikasi** di bawah CTA: `Satu baris per lamaran · empat status · angka dihitung sendiri`. Fakta produk, bukan klaim pemasaran. `Gratis` dan `tanpa kartu kredit` tinggal di halaman auth.
+3. `#fitur` (`01`) — tren mingguan + empat status, latar canvas.
+4. `#cara-kerja` (`02`) — tiga langkah dalam satu baris ber-divider, latar surface.
+5. **CTA penutup** — band `--color-sunken` dengan heading kiri dan tombol kanan. Warnanya berbeda dari section di atas dan footer di bawahnya, jadi halaman punya dua penutup yang jelas.
+6. Footer kolofon (§6.9).
 
-Tidak ada grid tiga kartu fitur, tidak ada gradient, tidak ada ilustrasi.
+Nomor section memakai mono dan urut: hero `00`, lalu `01` dan `02`. Jangan memberi hero nomor `01` karena section pertama juga `01`.
 
 ### 5.3 Auth
 
@@ -319,14 +321,15 @@ Disabled: opacity 50%, `cursor: not-allowed`.
 
 ### 6.9 `SiteFooter`
 
-Footer landing dibaca sebagai kolofon dokumen, bukan panel navigasi kedua.
+Footer landing dibaca sebagai status bar dokumen, bukan panel navigasi kedua dan bukan README.
 
-- Tiga lapis: identitas + navigasi cepat, strip fakta tiga sel, lalu baris penutup.
-- Identitas memakai `LogoMark` 20px + wordmark 15px/600; jangan memakai `Logo` 28px milik header.
+- Dua lapis: identitas + navigasi, lalu satu baris penutup.
+- Identitas memakai `LogoMark` 20px + wordmark 15px/600; jangan memakai `Logo` 28px milik header. Satu kalimat posisi di bawahnya, maksimal 32ch.
 - Navigasi hanya memuat tautan yang benar-benar ada: `#fitur`, `#cara-kerja`, dan `Dashboard`/`Masuk`/`Daftar` sesuai status auth. Tidak ada tautan placeholder.
-- Strip fakta memakai teknik `gap-px` di atas `bg-line` seperti `MetricStrip`: Versi, Tumpukan, Data. Di mobile menjadi 2 kolom dengan sel Data membentang.
-- Baris penutup hanya memuat anchor `Kembali ke atas` ke `#atas`, yang dipasang pada wrapper halaman Landing. Tidak ada tagline dekoratif di baris ini.
-- Target tautan minimal 40px tinggi. Hover/fokus memakai `.transition-ui`; tidak ada animasi baru, shadow, gradient, atau ikon baru.
+- Tidak ada strip fakta (versi, tumpukan, jenis database). Isi itu milik README, bukan footer produk.
+- Baris penutup adalah baris mono 11px di atas hairline: `© 2026 DevHunter` di kiri, anchor `Kembali ke atas ↑` ke `#atas` di kanan. `#atas` dipasang pada wrapper halaman Landing.
+- Target tautan minimal 40px tinggi dicapai lewat `py-2.5`, bukan `min-w-10`, supaya tautan tetap terasa tautan teks.
+- Hover/fokus memakai `.transition-ui`; tidak ada animasi baru, shadow, gradient, atau ikon dekoratif.
 - Tidak ada CTA kedua di footer — CTA sudah ada tepat di atasnya.
 
 ---
@@ -342,7 +345,7 @@ Footer landing dibaca sebagai kolofon dokumen, bukan panel navigasi kedua.
 
 **Aturan:** setiap aksi yang mengubah data **wajib** punya umpan balik terlihat. Tidak ada kegagalan senyap.
 
-Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, dot status pill cross-fade di tempat sementara label tetap teks `<select>` asli, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Landing hanya reveal sekali saat mount; menggulir tidak memicu animasi ulang.
+Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, dot status pill cross-fade di tempat sementara label tetap teks `<select>` asli, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Hero landing memakai `.animate-enter` sekali saat mount; section di bawah fold tidak dianimasikan karena animasinya tidak akan pernah terlihat.
 
 **Konfirmasi hapus:** memakai komponen reusable `<ConfirmDialog>` berbasis `<dialog>`.
 
