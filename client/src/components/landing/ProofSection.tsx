@@ -1,17 +1,7 @@
-import { Sparkline, type WeekBucket } from '../charts/Sparkline'
+import { Sparkline } from '../charts/Sparkline'
 import { StatusBadge } from '../applications/StatusBadge'
 import type { Status } from '../../lib/api'
-
-const sampleWeeks: WeekBucket[] = [
-  { label: '12 Okt', count: 3 },
-  { label: '19 Okt', count: 5 },
-  { label: '26 Okt', count: 4 },
-  { label: '02 Nov', count: 7 },
-  { label: '09 Nov', count: 6 },
-  { label: '16 Nov', count: 8 },
-  { label: '23 Nov', count: 5 },
-  { label: '30 Nov', count: 4 },
-]
+import { specimenStats } from './specimen'
 
 const statusMeaning: { status: Status; meaning: string }[] = [
   { status: 'APPLIED', meaning: 'Terkirim, menunggu kabar' },
@@ -28,7 +18,7 @@ export function ProofSection() {
           <h3 className="text-[15px] font-semibold text-ink">Lamaran per minggu</h3>
           <span className="mono-label text-ink-muted">8 minggu</span>
         </div>
-        <Sparkline weeks={sampleWeeks} />
+        <Sparkline weeks={specimenStats.weeks} />
       </div>
 
       <div className="min-w-0 rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-5">

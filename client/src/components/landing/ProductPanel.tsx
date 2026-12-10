@@ -1,20 +1,14 @@
-import type { Status } from '../../lib/api'
 import { CompanyAvatar } from '../applications/CompanyAvatar'
 import { StatusBadge } from '../applications/StatusBadge'
+import { specimenDateFmt, specimenStats } from './specimen'
 
-type Row = {
-  company: string
-  role: string
-  date: string
-  status: Status
-}
-
-const rows: Row[] = [
-  { company: 'Xendit', role: 'Fullstack Engineer', date: '06 Des', status: 'OFFER' },
-  { company: 'Tokopedia', role: 'Backend Engineer', date: '03 Des', status: 'INTERVIEW' },
-  { company: 'Bibit', role: 'Frontend Intern', date: '29 Nov', status: 'APPLIED' },
-  { company: 'Traveloka', role: 'QA Engineer', date: '27 Nov', status: 'REJECTED' },
-]
+/* The four newest specimen rows, in the order the real list would show them. */
+const rows = specimenStats.recent.slice(0, 4).map((app) => ({
+  company: app.company,
+  role: app.role,
+  date: specimenDateFmt.format(new Date(app.appliedAt)),
+  status: app.status,
+}))
 
 /**
  * A still of the real application list. Static and decorative — the hero copy

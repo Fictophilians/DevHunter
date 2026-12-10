@@ -7,6 +7,7 @@ import { ProductPanel } from '../components/landing/ProductPanel'
 import { SectionHeader } from '../components/landing/SectionHeader'
 import { SiteFooter } from '../components/landing/SiteFooter'
 import { WorkflowRow } from '../components/landing/WorkflowRow'
+import { specimenDateFmt, specimenStats } from '../components/landing/specimen'
 import { Navbar } from '../components/layout/Navbar'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../lib/auth'
@@ -126,7 +127,9 @@ export function Landing() {
                   <span className="mono-label text-ink-muted">Fig. 01</span>
                   <span className="mono-label text-ink-muted">Daftar lamaran</span>
                 </div>
-                <ProductPanel caption="4 dari 12 baris · status terakhir 06 Des" />
+                <ProductPanel
+                  caption={`4 dari ${specimenStats.total} baris · status terakhir ${specimenDateFmt.format(new Date(specimenStats.recent[0]!.appliedAt))}`}
+                />
               </div>
             </div>
           </div>
