@@ -172,7 +172,7 @@ Lapisan halaman punya empat gerak tambahan, semuanya sekali jalan dan tidak berg
 
 `scroll-behavior: smooth` untuk lompatan anchor hanya aktif di `prefers-reduced-motion: no-preference`.
 
-`@media (prefers-reduced-motion: reduce)` memaksa durasi dan delay ke nol. Semua keyframe ditulis sehingga frame akhir adalah state terlihat, jadi reduced motion tidak pernah meninggalkan elemen invisible.
+`@media (prefers-reduced-motion: reduce)` di base layer adalah satu-satunya saklar gerak: ia memaksa durasi, delay, dan transisi ke nol. Semua keyframe ditulis sehingga frame akhir adalah state terlihat, jadi reduced motion tidak pernah meninggalkan elemen invisible — kelas masuk tidak butuh daftar pengecualian sendiri. Satu-satunya override eksplisit adalah `.chart-line`, karena style dasarnya memarkir `stroke-dashoffset` di 1 sampai animasinya jalan; di bawah reduced motion garis itu ditampilkan selesai. `.reveal` juga dipaksa terlihat penuh, bukan sekadar dipercepat.
 
 **Ditolak:** count-up angka metrik, parallax, marquee, animasi reorder list, `transition-all`, animasi tinggi panel, spring/bounce, dan apa pun yang jalan ulang tiap keystroke di kolom cari.
 
@@ -331,7 +331,7 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 | Ghost/ikon | transparan | `--color-ink-secondary` | – | bg `--color-sunken`, teks ink |
 | Danger (ikon) | transparan | `--color-ink-muted` | – | bg `--color-rejected-surface`, teks `--color-rejected` |
 
-Tinggi: 40 (default), 32 (small). Radius 6. Padding horizontal 16. Tidak ada varian berwarna selain danger.
+Tinggi: 40 untuk default maupun small — small hanya mengecilkan padding horizontal dan teks ke 13px, bukan target sentuhnya. Radius 6. Padding horizontal default 16. Tidak ada varian berwarna selain danger.
 Disabled: opacity 50%, `cursor: not-allowed`.
 
 ### 6.9 `SiteFooter`
@@ -360,7 +360,7 @@ Footer landing dibaca sebagai status bar dokumen, bukan panel navigasi kedua dan
 
 **Aturan:** setiap aksi yang mengubah data **wajib** punya umpan balik terlihat. Tidak ada kegagalan senyap.
 
-Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, dot status pill cross-fade di tempat sementara label tetap teks `<select>` asli, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Lapisan halaman menyusul di bawahnya (§4.8), bukan menggantikannya.
+Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, dot dan label status cross-fade di tempat sementara salinan visualnya `aria-hidden` dan `<select>` native yang tak kasat mata menyampaikan nilai serta membungkus fokusnya ke ring pill, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Lapisan halaman menyusul di bawahnya (§4.8), bukan menggantikannya.
 
 | Gerak | Pemicu | Durasi | Properti |
 |---|---|---|---|
@@ -376,7 +376,7 @@ Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px s
 | Section landing | masuk fold, sekali | 200ms | `opacity`, `translateY(12px)` |
 | Ganti route aplikasi | `pathname` berubah | 200ms | `opacity`, `translateY(4px)` |
 
-Target sentuh tidak boleh di bawah 40px: chip filter `h-10`, tombol menu `h-10 w-10`, tombol aksi ikon `h-10 w-10`, status pill mobile `h-10` (`sm:h-8`), tautan header `min-h-10`, tautan footer `py-2.5`. Toast dirender lewat portal ke `document.body`, dan animasi masuk memakai `backwards` agar `transform` tidak menjebak elemen `position: fixed`.
+Target sentuh minimal 40px untuk kontrol yang dipakai dengan sentuh: chip filter `h-10`, tombol menu dan tombol aksi ikon `h-10 w-10`, tombol small `h-10`, tombol tutup toast `h-10 w-10`, tautan header dan logo `min-h-10`, tautan footer `py-2.5`. Pengecualiannya hanya kontrol desktop padat berpointer fine — pill status `sm:h-8` (32px) dan tombol toggle tampilan di toolbar (32px di dalam wadah 40px) — yang tetap di atas lantai WCAG 2.5.8 sebesar 24px. Toast dirender lewat portal ke `document.body` supaya `transform` pada ancestor tidak menjebak elemen `position: fixed`; animasi masuk memakai fill `backwards` agar frame awal berlaku selama delay tanpa menahan frame akhir setelah selesai.
 
 **Konfirmasi hapus:** memakai komponen reusable `<ConfirmDialog>` berbasis `<dialog>`.
 
@@ -390,7 +390,7 @@ Target sentuh tidak boleh di bawah 40px: chip filter `h-10`, tombol menu `h-10 w
 - Modal: `<dialog>` native → `aria-modal`, Esc, focus trap gratis.
 - Toast: `role="status"`, `aria-live="polite"`.
 - Status tidak pernah warna-saja.
-- Target sentuh ≥ 40×40px.
+- Target sentuh ≥ 40×40px, dengan pengecualian desktop padat yang terdokumentasi di §7.
 - `prefers-reduced-motion` dihormati.
 - Semua form field punya `<label>` terhubung (bukan placeholder sebagai label).
 - Skip link "Langsung ke konten" di awal shell aplikasi; `<main>` menerima fokus.
