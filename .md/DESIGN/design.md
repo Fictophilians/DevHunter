@@ -159,6 +159,19 @@ Dua transisi arah juga memakai skala ini: panel nav mobile masuk/keluar 180ms da
 
 Aturan properti: hanya `opacity`, `transform`, dan `stroke-dashoffset`. Tidak ada `width`, `height`, `margin`, `padding`, `top`, atau `left`. Focus ring tidak dianimasikan — outline harus muncul instan.
 
+Lapisan halaman punya empat gerak tambahan, semuanya sekali jalan dan tidak bergantung pada frame:
+
+| Kelas | Pemicu | Bentuk |
+|---|---|---|
+| `.cover-enter` | mount sampul | `opacity` + `translateY(8px)`; `--i` adalah langkah 40ms sehingga enam blok selesai ≤ 200ms |
+| `.route-enter` | `pathname` berubah | `opacity` + `translateY(4px)`, 200ms; hanya konten, bukan rail |
+| `.reveal` | tepi atas elemen mencapai 88% viewport | `opacity` + `translateY(12px)`, sekali per elemen |
+| bar progres header | `scrollY` | `scaleX` tanpa transisi; nilainya sudah kontinu |
+
+`.cover-enter` masuk dari bawah karena sampul adalah halaman; kartu masuk dari atas karena ia ditambahkan ke daftar. `.reveal` sengaja **tidak** memakai `IntersectionObserver` maupun `animation-timeline: view()`: observer bisa berhenti mengirim callback setelah yang pertama, dan timeline mengikat opacity ke posisi scroll sehingga section yang lebih tinggi dari viewport tertinggal pudar saat pembaca berhenti di dalamnya. Pembacaan `getBoundingClientRect` pada scroll adalah fungsi murni dari posisi dan melepas listener setelah satu kali kena. Aturan sembunyinya di-scope ke `.js-reveal` yang dipasang sebelum paint, jadi halaman tanpa JS tetap menampilkan seluruh section.
+
+`scroll-behavior: smooth` untuk lompatan anchor hanya aktif di `prefers-reduced-motion: no-preference`.
+
 `@media (prefers-reduced-motion: reduce)` memaksa durasi dan delay ke nol. Semua keyframe ditulis sehingga frame akhir adalah state terlihat, jadi reduced motion tidak pernah meninggalkan elemen invisible.
 
 **Ditolak:** count-up angka metrik, parallax, marquee, animasi reorder list, `transition-all`, animasi tinggi panel, spring/bounce, dan apa pun yang jalan ulang tiap keystroke di kolom cari.
@@ -199,12 +212,14 @@ Ada dua kerangka, bukan tiga.
 
 Landing adalah halaman 0 dari dokumen yang sama dengan aplikasi: grid 12 kolom, hairline, mono, dan satu panel produk yang jujur. Tidak ada grid tiga kartu fitur, gradient, ilustrasi, trust badge, atau CTA kedua di footer.
 
-1. **Hero (sampul, `00`)** — baris meta mono selebar 12 kolom (`00 / Pelacak lamaran` kiri, `Untuk developer` kanan) dengan hairline di bawahnya. Kiri: `h1` maksimal 26ch dengan `text-wrap: balance` agar mengisi kolom 7, paragraf 52ch, satu CTA primer, lalu tautan teks `Lihat cara kerja` — bukan tombol kedua. Kanan: label `FIG. 01` + `Daftar lamaran` dan panel dengan `max-w-[440px]`, dipisah garis vertikal 1px di `lg`.
+1. **Hero (sampul, `00`)** — baris meta mono selebar 12 kolom (`00 / Pelacak lamaran` di kiri, sisi kanan dibiarkan kosong) dengan hairline di bawahnya. Kiri: `h1` maksimal 26ch dengan `text-wrap: balance` agar mengisi kolom 7, paragraf 52ch, satu CTA primer, lalu tautan teks `Lihat cara kerja` — bukan tombol kedua. Kanan: label `FIG. 01` + `Daftar lamaran` dan panel selebar kolomnya, dipisah garis vertikal 1px di `lg`. Panel tidak membawa cap 440px sendiri: di `md` ia mengisi kolom (tidak ada ruang mati 280px), di `lg` kolom 5/12 yang membatasinya.
 2. **Baris spesifikasi** di bawah CTA: `Satu baris per lamaran · empat status · angka dihitung sendiri`. Fakta produk, bukan klaim pemasaran. `Gratis` dan `tanpa kartu kredit` tinggal di halaman auth.
 3. `#fitur` (`01`) — tren mingguan + empat status, latar canvas.
 4. `#cara-kerja` (`02`) — tiga langkah dalam satu baris ber-divider, latar surface.
 5. **CTA penutup** — band `--color-sunken` dengan heading kiri dan tombol kanan. Warnanya berbeda dari section di atas dan footer di bawahnya, jadi halaman punya dua penutup yang jelas.
-6. Footer kolofon (§6.9).
+6. Footer status bar (§6.9).
+
+Enam blok sampul masuk berurutan lewat `.cover-enter` dengan `--i` 0–5: baris meta, `h1`, paragraf, CTA, baris spesifikasi, lalu figure. Urutannya urutan baca, bukan urutan kolom. Tiga section di bawah fold (termasuk band CTA) memakai `.reveal`; isinya tidak dianimasikan satu per satu supaya geraknya tetap kalem. Header menampilkan bar progres 2px dan menandai section yang sedang dibaca (`aria-current="location"`, garis bawah `scale`) — posisi baca, bukan dekorasi.
 
 Nomor section memakai mono dan urut: hero `00`, lalu `01` dan `02`. Jangan memberi hero nomor `01` karena section pertama juga `01`.
 
@@ -327,8 +342,8 @@ Footer landing dibaca sebagai status bar dokumen, bukan panel navigasi kedua dan
 - Identitas memakai `LogoMark` 20px + wordmark 15px/600; jangan memakai `Logo` 28px milik header. Satu kalimat posisi di bawahnya, maksimal 32ch.
 - Navigasi hanya memuat tautan yang benar-benar ada: `#fitur`, `#cara-kerja`, dan `Dashboard`/`Masuk`/`Daftar` sesuai status auth. Tidak ada tautan placeholder.
 - Tidak ada strip fakta (versi, tumpukan, jenis database). Isi itu milik README, bukan footer produk.
-- Baris penutup adalah baris mono 11px di atas hairline: `© 2026 DevHunter` di kiri, anchor `Kembali ke atas ↑` ke `#atas` di kanan. `#atas` dipasang pada wrapper halaman Landing.
-- Target tautan minimal 40px tinggi dicapai lewat `py-2.5`, bukan `min-w-10`, supaya tautan tetap terasa tautan teks.
+- Baris penutup adalah baris mono 11px di atas hairline: `© {tahun berjalan} DevHunter` di kiri, anchor `Kembali ke atas ↑` ke `#atas` di kanan. Tahun dibaca sekali saat modul dimuat, bukan ditulis di dalam render. `#atas` dipasang pada wrapper halaman Landing.
+- Target tautan minimal 40px tinggi dicapai lewat `py-2.5`, bukan `min-w-10`, supaya tautan tetap terasa tautan teks. Baris tautan memakai `gap-y-1` agar tidak menempel saat wrap di 320px.
 - Hover/fokus memakai `.transition-ui`; tidak ada animasi baru, shadow, gradient, atau ikon dekoratif.
 - Tidak ada CTA kedua di footer — CTA sudah ada tepat di atasnya.
 
@@ -345,7 +360,23 @@ Footer landing dibaca sebagai status bar dokumen, bukan panel navigasi kedua dan
 
 **Aturan:** setiap aksi yang mengubah data **wajib** punya umpan balik terlihat. Tidak ada kegagalan senyap.
 
-Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, dot status pill cross-fade di tempat sementara label tetap teks `<select>` asli, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Hero landing memakai `.animate-enter` sekali saat mount; section di bawah fold tidak dianimasikan karena animasinya tidak akan pernah terlihat.
+Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px saat ditambah, kartu yang dihapus memudar 120ms sebelum barisnya hilang, dot status pill cross-fade di tempat sementara label tetap teks `<select>` asli, chip filter hanya memfade grid (urutan tidak beranimasi), dan skeleton cross-fade ke konten saat data selesai dimuat. Dialog memakai `@starting-style` + `transition-behavior: allow-discrete`, jadi browser tanpa dukungan tetap menampilkan dialog secara instan. Indikator rail dan bottom tab scalable dari sisi kiri, tidak berpindah posisi. Lapisan halaman menyusul di bawahnya (§4.8), bukan menggantikannya.
+
+| Gerak | Pemicu | Durasi | Properti |
+|---|---|---|---|
+| Kartu masuk | kartu baru muncul | 200ms | `opacity`, `translateY(-6px)` |
+| Kartu keluar | setelah konfirmasi | 120ms | `opacity` |
+| Dot + label status | status berubah | 120ms | `opacity` |
+| Grid filter | chip berubah | 100ms | `opacity` |
+| Skeleton → konten | data selesai dimuat | 150ms | `opacity` |
+| Dialog | buka/tutup | 180ms | `opacity`, `transform`, `allow-discrete` |
+| Panel nav mobile | buka/tutup | 180ms | `opacity`, `transform`, `allow-discrete` |
+| Indikator rail/tab/section | `aria-current` berubah | 200ms | `scale` |
+| Sampul landing | mount | 200ms, langkah 40ms | `opacity`, `translateY(8px)` |
+| Section landing | masuk fold, sekali | 200ms | `opacity`, `translateY(12px)` |
+| Ganti route aplikasi | `pathname` berubah | 200ms | `opacity`, `translateY(4px)` |
+
+Target sentuh tidak boleh di bawah 40px: chip filter `h-10`, tombol menu `h-10 w-10`, tautan header `min-h-10`, tautan footer `py-2.5`.
 
 **Konfirmasi hapus:** memakai komponen reusable `<ConfirmDialog>` berbasis `<dialog>`.
 
