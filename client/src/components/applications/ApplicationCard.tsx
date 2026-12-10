@@ -49,10 +49,30 @@ export function ApplicationCard({
       <div className="flex items-start gap-3">
         <CompanyAvatar name={app.company} />
 
-        <div className="min-w-0 flex-1 pr-14">
-          <h3 className="line-clamp-2 text-[15px] font-semibold leading-[22px] text-ink">
-            {app.role}
-          </h3>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="line-clamp-2 text-[15px] font-semibold leading-[22px] text-ink">
+              {app.role}
+            </h3>
+            <div className="-mr-2 -mt-2 -mb-1 flex shrink-0 items-center">
+              <button
+                type="button"
+                onClick={() => onEdit(app)}
+                aria-label={`Edit ${app.role} di ${app.company}`}
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary group-hover:text-ink-secondary"
+              >
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(app)}
+                aria-label={`Hapus ${app.role} di ${app.company}`}
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-rejected-surface hover:text-rejected group-hover:text-ink-secondary group-hover:hover:text-rejected"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
           <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-muted">
             <span className="min-w-0 truncate">{app.company}</span>
             <span aria-hidden="true" className="shrink-0">
@@ -62,25 +82,6 @@ export function ApplicationCard({
               {dateFormatter.format(new Date(app.appliedAt))}
             </time>
           </p>
-        </div>
-
-        <div className="card-actions absolute right-2 top-2 flex items-center gap-0.5">
-          <button
-            type="button"
-            onClick={() => onEdit(app)}
-            aria-label={`Edit ${app.role} di ${app.company}`}
-            className="cursor-pointer rounded-[var(--radius-control)] bg-surface/90 p-1.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
-          >
-            <Pencil className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onDelete(app)}
-            aria-label={`Hapus ${app.role} di ${app.company}`}
-            className="cursor-pointer rounded-[var(--radius-control)] bg-surface/90 p-1.5 text-ink-muted transition-ui hover:bg-rejected-surface hover:text-rejected"
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-          </button>
         </div>
       </div>
 

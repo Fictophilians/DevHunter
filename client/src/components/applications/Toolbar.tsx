@@ -53,7 +53,7 @@ export function Toolbar({
             value={sort}
             onChange={(e) => onSort(e.target.value as SortOrder)}
             aria-label="Urutkan lamaran"
-            className="flex-1 sm:w-44"
+            className="flex-1 sm:flex-none sm:w-44"
           >
             <option value="newest">Terbaru</option>
             <option value="oldest">Terlama</option>

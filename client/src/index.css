@@ -269,7 +269,7 @@
   }
 
   .animate-status {
-    animation: status-in var(--duration-fast) var(--ease-standard) both;
+    animation: status-in var(--duration-fast) var(--ease-standard) backwards;
   }
 
   /* Cards explain where they came from and when they are gone. */
@@ -306,7 +306,7 @@
   }
 
   .animate-enter {
-    animation: card-enter var(--duration-enter) var(--ease-standard) both;
+    animation: card-enter var(--duration-enter) var(--ease-standard) backwards;
   }
 
   .animate-leave-card {
@@ -315,7 +315,7 @@
   }
 
   .animate-filter {
-    animation: filter-in var(--duration-filter) var(--ease-standard) both;
+    animation: filter-in var(--duration-filter) var(--ease-standard) backwards;
   }
 
   /* Skeleton and content share one grid cell so the cross-fade cannot reflow. */
@@ -328,7 +328,7 @@
   }
 
   .fade-swap-in {
-    animation: fade-in var(--duration-swap) var(--ease-standard) both;
+    animation: fade-in var(--duration-swap) var(--ease-standard) backwards;
   }
 
   .fade-swap-out {
@@ -391,13 +391,13 @@
   }
 
   .chart-area {
-    animation: fade-in var(--duration-draw) var(--ease-standard) 120ms both;
+    animation: fade-in var(--duration-draw) var(--ease-standard) 120ms backwards;
   }
 
   .chart-bar {
     transform-box: fill-box;
     transform-origin: left center;
-    animation: grow-x var(--duration-grow) var(--ease-standard) both;
+    animation: grow-x var(--duration-grow) var(--ease-standard) backwards;
   }
 
   /*
@@ -413,7 +413,7 @@
   }
 
   .cover-enter {
-    animation: cover-enter var(--duration-enter) var(--ease-standard) both;
+    animation: cover-enter var(--duration-enter) var(--ease-standard) backwards;
     animation-delay: calc(var(--i, 0) * 40ms);
   }
 
@@ -426,7 +426,7 @@
   }
 
   .route-enter {
-    animation: route-in var(--duration-enter) var(--ease-standard) both;
+    animation: route-in var(--duration-enter) var(--ease-standard) backwards;
   }
 
   /*
@@ -520,30 +520,10 @@
   }
 
   .auth-panel-register {
-    animation: form-from-right var(--duration-enter) var(--ease-standard) both;
+    animation: form-from-right var(--duration-enter) var(--ease-standard) backwards;
   }
 
   .auth-panel-login {
-    animation: form-from-left var(--duration-enter) var(--ease-standard) both;
-  }
-
-  /* Hidden card actions slide 2px as they appear. Pointer events are gated for
-     every fine pointer, not just sm and up, so a narrow desktop window cannot
-     bring back invisible click targets. */
-  @media (hover: hover) and (pointer: fine) {
-    .card-actions {
-      opacity: 0;
-      transform: translateY(-2px);
-      pointer-events: none;
-      transition: opacity var(--duration-fast) var(--ease-standard),
-        transform var(--duration-fast) var(--ease-standard);
-    }
-
-    .group:hover .card-actions,
-    .group:focus-within .card-actions {
-      opacity: 1;
-      transform: none;
-      pointer-events: auto;
-    }
+    animation: form-from-left var(--duration-enter) var(--ease-standard) backwards;
   }
 }

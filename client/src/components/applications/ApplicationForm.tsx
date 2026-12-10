@@ -104,7 +104,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
         link: trimmedLink || null,
         notes: trimmedNotes || null,
       })
-      requestClose()
+      dialogRef.current?.close()
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Gagal menyimpan lamaran.')
     } finally {
@@ -142,7 +142,7 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
             disabled={busy}
             onClick={requestClose}
             aria-label="Tutup dialog"
-            className="-mr-1 -mt-1 rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary disabled:cursor-not-allowed disabled:opacity-50"
+            className="-mr-2 -mt-2 inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

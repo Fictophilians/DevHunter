@@ -286,12 +286,12 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 │  Lihat lowongan ↗                │
 └──────────────────────────────────┘
 ```
-- Avatar: kotak 36px radius 6, inisial huruf pertama perusahaan, **selalu** `--color-sunken` netral. Warna status tidak boleh dipakai di sini.
-- Role: 15px/600, truncate 1 baris.
+- Avatar: kotak 36px radius 6, inisial nama perusahaan (melewati awalan badan hukum seperti `PT`, `CV`, `UD`, `Inc` jika masih diikuti nama), **selalu** `--color-sunken` netral. Warna status tidak boleh dipakai di sini.
+- Role: 15px/600, clamp maksimal 2 baris.
 - Company + tanggal: 13px `--color-ink-muted`. Nama perusahaan truncate, tanggal `shrink-0 whitespace-nowrap` supaya tidak melipat dua baris.
-- Status pill: 11px mono uppercase, dot 6px, radius 6, tinggi 24.
+- Status pill: 11px mono uppercase, dot 6px, radius 6 (`StatusBadge` 24px untuk display, `StatusPillSelect` 40px mobile / 32px desktop untuk kontrol ubah status).
 - Notes: 13px, `line-clamp-2`, hanya render kalau ada.
-- Aksi: tombol hapus muncul saat hover/fokus (di mobile selalu tampil). Pakai ikon `Trash2` 16px, `--color-ink-muted` → `--color-rejected` saat hover.
+- Aksi: tombol `Edit` dan `Hapus` (`h-10 w-10`) selalu tampil tenang di kanan atas (`--color-ink-muted`, menguat saat hover/fokus; `Trash2` → `--color-rejected`). Tidak disembunyikan di `opacity: 0` agar fungsi kartu tetap terlihat.
 - Seluruh kartu bisa diklik untuk buka detail — **ditunda** sampai ada halaman detail.
 
 ### 6.4 `ApplicationForm` (modal)
@@ -376,7 +376,7 @@ Gerak yang dipakai di sini bersifat fungsional: kartu baru masuk dari atas 6px s
 | Section landing | masuk fold, sekali | 200ms | `opacity`, `translateY(12px)` |
 | Ganti route aplikasi | `pathname` berubah | 200ms | `opacity`, `translateY(4px)` |
 
-Target sentuh tidak boleh di bawah 40px: chip filter `h-10`, tombol menu `h-10 w-10`, tautan header `min-h-10`, tautan footer `py-2.5`.
+Target sentuh tidak boleh di bawah 40px: chip filter `h-10`, tombol menu `h-10 w-10`, tombol aksi ikon `h-10 w-10`, status pill mobile `h-10` (`sm:h-8`), tautan header `min-h-10`, tautan footer `py-2.5`. Toast dirender lewat portal ke `document.body`, dan animasi masuk memakai `backwards` agar `transform` tidak menjebak elemen `position: fixed`.
 
 **Konfirmasi hapus:** memakai komponen reusable `<ConfirmDialog>` berbasis `<dialog>`.
 

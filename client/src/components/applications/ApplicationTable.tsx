@@ -96,14 +96,14 @@ export function ApplicationTable({
                 />
               </td>
               <td className="whitespace-nowrap px-4 py-3 text-right">
-                <div className="inline-flex items-center gap-1">
+                <div className="inline-flex items-center">
                   {app.link && (
                     <a
                       href={app.link}
                       target="_blank"
                       rel="noreferrer noopener"
                       aria-label={`Buka lowongan ${app.role} di ${app.company}`}
-                      className="rounded-[var(--radius-control)] p-1.5 text-action transition-ui hover:bg-action-subtle hover:text-action-hover"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-action transition-ui hover:bg-action-subtle hover:text-action-hover"
                     >
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
@@ -112,7 +112,7 @@ export function ApplicationTable({
                     type="button"
                     onClick={() => onEdit(app)}
                     aria-label={`Edit ${app.role} di ${app.company}`}
-                    className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -120,7 +120,7 @@ export function ApplicationTable({
                     type="button"
                     onClick={() => onDelete(app)}
                     aria-label={`Hapus ${app.role} di ${app.company}`}
-                    className="cursor-pointer rounded-[var(--radius-control)] p-1.5 text-ink-muted transition-ui hover:bg-rejected-surface hover:text-rejected"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-rejected-surface hover:text-rejected"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
