@@ -22,8 +22,8 @@ const statusMeaning: { status: Status; meaning: string }[] = [
 
 export function ProofSection() {
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      <div className="rounded-[var(--radius-panel)] border border-line bg-surface p-5 lg:col-span-7">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="min-w-0 rounded-[var(--radius-panel)] border border-line bg-surface p-5 lg:col-span-7">
         <div className="mb-4 flex items-baseline justify-between gap-3">
           <h3 className="text-[15px] font-semibold text-ink">Lamaran per minggu</h3>
           <span className="mono-label text-ink-muted">8 minggu</span>
@@ -31,7 +31,7 @@ export function ProofSection() {
         <Sparkline weeks={sampleWeeks} />
       </div>
 
-      <div className="rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-5">
+      <div className="min-w-0 rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-5">
         <div className="flex items-baseline justify-between gap-3 border-b border-line px-5 py-4">
           <h3 className="text-[15px] font-semibold text-ink">Empat status</h3>
           <span className="mono-label text-ink-muted">wajib</span>
