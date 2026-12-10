@@ -26,7 +26,10 @@ export function Landing() {
   useEffect(() => {
     const id = window.location.hash.slice(1)
     if (!id) return
-    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    const target = document.getElementById(id)
+    if (!target) return
+    target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    window.dispatchEvent(new Event('scroll'))
   }, [])
 
   return (

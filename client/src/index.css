@@ -455,6 +455,23 @@
       transform: none;
       transition: none;
     }
+
+    .cover-enter,
+    .route-enter,
+    .auth-panel-login,
+    .auth-panel-register,
+    .animate-enter,
+    .animate-status,
+    .animate-filter,
+    .chart-area,
+    .chart-bar {
+      animation: none;
+    }
+
+    .chart-line {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
   }
 
   /*

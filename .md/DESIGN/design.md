@@ -71,7 +71,7 @@ Didefinisikan di `client/src/index.css` sebagai CSS variables + `@theme` Tailwin
 | `--color-action-hover` | `#292524` | Hover tombol primer |
 | `--color-action-subtle` | `#F5F5F4` | Latar chip aktif / nav aktif |
 | `--color-action-ink` | `#FAFAF9` | Teks di atas `--color-action` |
-| `--color-brand` | `#0F766E` | Titik logo dan seri utama grafik — **hanya** itu |
+| `--color-brand` | `#0F766E` | Titik logo, seri utama grafik, dan bar progres baca 2px — **hanya** itu |
 
 Tidak ada token aksen berwarna untuk tombol. Warna di luar status dan merek dilarang masuk ke komponen.
 
