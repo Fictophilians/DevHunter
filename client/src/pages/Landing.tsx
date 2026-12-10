@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { ProofSection } from '../components/landing/ProofSection'
 import { ProductPanel } from '../components/landing/ProductPanel'
@@ -8,6 +9,9 @@ import { WorkflowRow } from '../components/landing/WorkflowRow'
 import { Navbar } from '../components/layout/Navbar'
 import { useAuth } from '../lib/auth'
 import { buttonClass } from '../lib/button'
+
+/** Cover blocks arrive in reading order; the 40ms step lives in CSS. */
+const step = (index: number) => ({ '--i': index }) as CSSProperties
 
 export function Landing() {
   const { user } = useAuth()
@@ -31,7 +35,10 @@ export function Landing() {
         */}
         <section className="border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            <div className="flex items-baseline border-b border-line py-3">
+            <div
+              className="cover-enter flex items-baseline border-b border-line py-3"
+              style={step(0)}
+            >
               <p className="mono-label flex items-center gap-2 text-ink-muted">
                 <span className="h-1.5 w-1.5 shrink-0 bg-ink" aria-hidden="true" />
                 00 / Pelacak lamaran
@@ -39,17 +46,26 @@ export function Landing() {
             </div>
 
             <div className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0">
-              <div className="animate-enter lg:col-span-7 lg:pr-12">
-                <h1 className="max-w-[26ch] text-balance text-4xl font-semibold text-ink sm:text-display">
+              <div className="lg:col-span-7 lg:pr-12">
+                <h1
+                  className="cover-enter max-w-[26ch] text-balance text-4xl font-semibold text-ink sm:text-display"
+                  style={step(1)}
+                >
                   Berhenti menebak lamaran mana yang masih hidup.
                 </h1>
 
-                <p className="mt-5 max-w-[52ch] text-[15px] leading-relaxed text-ink-secondary">
+                <p
+                  className="cover-enter mt-5 max-w-[52ch] text-[15px] leading-relaxed text-ink-secondary"
+                  style={step(2)}
+                >
                   Catat posisi, perbarui status interview, dan pantau progres lamaranmu di satu
                   tempat.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <div
+                  className="cover-enter mt-8 flex flex-wrap items-center gap-x-6 gap-y-3"
+                  style={step(3)}
+                >
                   {user ? (
                     <Link to="/app" className={buttonClass('primary')}>
                       Buka dashboard
@@ -72,7 +88,10 @@ export function Landing() {
                   )}
                 </div>
 
-                <p className="mono-label mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
+                <p
+                  className="cover-enter mono-label mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted"
+                  style={step(4)}
+                >
                   <span>Satu baris per lamaran</span>
                   <span aria-hidden="true">·</span>
                   <span>Empat status</span>
@@ -81,7 +100,10 @@ export function Landing() {
                 </p>
               </div>
 
-              <div className="animate-enter lg:col-span-5 lg:border-l lg:border-line lg:pl-12">
+              <div
+                className="cover-enter lg:col-span-5 lg:border-l lg:border-line lg:pl-12"
+                style={step(5)}
+              >
                 <div className="mb-4 flex max-w-[440px] items-baseline justify-between gap-3 border-b border-line pb-2">
                   <span className="mono-label text-ink-muted">Fig. 01</span>
                   <span className="mono-label text-ink-muted">Daftar lamaran</span>
@@ -93,7 +115,7 @@ export function Landing() {
         </section>
 
         <section id="fitur" aria-labelledby="fitur-heading" className="scroll-mt-16">
-          <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
+          <div className="reveal-view mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
             <SectionHeader
               index="01"
               headingId="fitur-heading"
@@ -111,7 +133,7 @@ export function Landing() {
           aria-labelledby="cara-kerja-heading"
           className="scroll-mt-16 border-t border-line bg-surface"
         >
-          <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
+          <div className="reveal-view mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
             <SectionHeader
               index="02"
               headingId="cara-kerja-heading"
@@ -125,7 +147,7 @@ export function Landing() {
         </section>
 
         <section aria-labelledby="cta-heading" className="border-t border-line bg-sunken">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
+          <div className="reveal-view mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
             <div>
               <h2 id="cta-heading" className="text-xl font-semibold tracking-[-0.02em] text-ink">
                 Rapikan catatan lamaranmu sekarang.
