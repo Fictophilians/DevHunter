@@ -18,6 +18,39 @@ type ListProps = {
   onDelete: (app: Application) => void
 }
 
+type CardGridProps = Omit<ListProps, 'view'> & { className?: string }
+
+/** The same grid serves the card view and the table view's mobile fallback. */
+function CardGrid({
+  apps,
+  enteringIds,
+  leavingIds,
+  onEnterEnd,
+  onLeaveEnd,
+  onStatus,
+  onEdit,
+  onDelete,
+  className = '',
+}: CardGridProps) {
+  return (
+    <div className={`grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3 ${className}`}>
+      {apps.map((app) => (
+        <ApplicationCard
+          key={app.id}
+          app={app}
+          entering={enteringIds.has(app.id)}
+          leaving={leavingIds.has(app.id)}
+          onEnterEnd={onEnterEnd}
+          onLeaveEnd={onLeaveEnd}
+          onStatus={onStatus}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      ))}
+    </div>
+  )
+}
+
 /**
  * The result area: a table on wide screens in table view, a card grid
  * everywhere else. Motion props are passed through untouched so the page keeps
@@ -34,7 +67,16 @@ export function ApplicationsList({
   onEdit,
   onDelete,
 }: ListProps) {
-  const grid = 'grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3'
+  const shared = {
+    apps,
+    enteringIds,
+    leavingIds,
+    onEnterEnd,
+    onLeaveEnd,
+    onStatus,
+    onEdit,
+    onDelete,
+  }
 
   if (view === 'table') {
     return (
@@ -51,42 +93,12 @@ export function ApplicationsList({
             onDelete={onDelete}
           />
         </div>
-        <div className={`${grid} md:hidden`}>
-          {apps.map((app) => (
-            <ApplicationCard
-              key={app.id}
-              app={app}
-              entering={enteringIds.has(app.id)}
-              leaving={leavingIds.has(app.id)}
-              onEnterEnd={onEnterEnd}
-              onLeaveEnd={onLeaveEnd}
-              onStatus={onStatus}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
-          ))}
-        </div>
+        <CardGrid {...shared} className="md:hidden" />
       </>
     )
   }
 
-  return (
-    <div className={grid}>
-      {apps.map((app) => (
-        <ApplicationCard
-          key={app.id}
-          app={app}
-          entering={enteringIds.has(app.id)}
-          leaving={leavingIds.has(app.id)}
-          onEnterEnd={onEnterEnd}
-          onLeaveEnd={onLeaveEnd}
-          onStatus={onStatus}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
-      ))}
-    </div>
-  )
+  return <CardGrid {...shared} />
 }
 
 type EmptyProps = {
