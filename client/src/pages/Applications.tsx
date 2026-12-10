@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { api, type Application, type NewApplication, type Status } from '../lib/api'
-import { ApplicationCard } from '../components/applications/ApplicationCard'
 import { ApplicationForm } from '../components/applications/ApplicationForm'
-import { ApplicationTable } from '../components/applications/ApplicationTable'
+import { ApplicationsEmpty, ApplicationsList } from '../components/applications/ApplicationsList'
 import { MetricStrip } from '../components/applications/MetricStrip'
 import { Toolbar, type SortOrder, type ViewMode } from '../components/applications/Toolbar'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
-import { LogoMark } from '../components/ui/Logo'
 import { Toaster } from '../components/ui/Toast'
 import { statusTone } from '../lib/status'
 import { useApplications } from '../lib/useApplications'
@@ -305,83 +303,27 @@ export function Applications() {
           <div className={skeletonFading ? 'fade-swap-in' : ''}>
             <div key={filter} className="animate-filter">
               {visible.length === 0 ? (
-          <div className="rounded-[var(--radius-panel)] border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
-            <LogoMark size={40} accent={false} className="mx-auto text-line-strong" />
-            <h2 className="mt-4 text-base font-semibold text-ink">
-              {apps.length === 0 ? 'Belum ada lamaran' : 'Tidak ada yang cocok'}
-            </h2>
-            <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-relaxed text-ink-secondary">
-              {apps.length === 0
-                ? 'Lamaran pertama cukup butuh nama perusahaan dan posisi. Sisanya bisa menyusul.'
-                : 'Coba kata kunci lain, atau lepas filter status yang sedang aktif.'}
-            </p>
-            {apps.length === 0 ? (
-              <Button type="button" onClick={() => openForm()} className="mt-5">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Tambah lamaran pertama
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="secondary"
-                size="small"
-                onClick={() => {
-                  changeQuery('')
-                  changeFilter('ALL')
-                }}
-                className="mt-5"
-              >
-                Reset filter
-              </Button>
-            )}
-          </div>
-        ) : view === 'table' ? (
-          <>
-            <div className="hidden md:block">
-              <ApplicationTable
-                apps={visible}
-                enteringIds={enteringIds}
-                leavingIds={leavingIds}
-                onRowEnterEnd={finishEnter}
-                onRowLeaveEnd={finishLeave}
-                onStatus={setStatus}
-                onEdit={openForm}
-                onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:hidden">
-              {visible.map((app) => (
-                <ApplicationCard
-                  key={app.id}
-                  app={app}
-                  entering={enteringIds.has(app.id)}
-                  leaving={leavingIds.has(app.id)}
+                <ApplicationsEmpty
+                  empty={apps.length === 0}
+                  onAdd={() => openForm()}
+                  onReset={() => {
+                    changeQuery('')
+                    changeFilter('ALL')
+                  }}
+                />
+              ) : (
+                <ApplicationsList
+                  apps={visible}
+                  view={view}
+                  enteringIds={enteringIds}
+                  leavingIds={leavingIds}
                   onEnterEnd={finishEnter}
                   onLeaveEnd={finishLeave}
                   onStatus={setStatus}
                   onEdit={openForm}
                   onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
                 />
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-            {visible.map((app) => (
-              <ApplicationCard
-                key={app.id}
-                app={app}
-                entering={enteringIds.has(app.id)}
-                leaving={leavingIds.has(app.id)}
-                onEnterEnd={finishEnter}
-                onLeaveEnd={finishLeave}
-                onStatus={setStatus}
-                onEdit={openForm}
-                onDelete={(target) => setDeleteState({ target, error: '', busy: false })}
-              />
-            ))}
-          </div>
-        )}
+              )}
             </div>
           </div>
         )}

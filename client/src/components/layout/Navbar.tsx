@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LogOut, Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
@@ -8,11 +8,12 @@ import { Button } from '../ui/Button'
 import { Logo } from '../ui/Logo'
 
 const sections = [
-  { href: '#fitur', label: 'Fitur' },
-  { href: '#cara-kerja', label: 'Cara kerja' },
+  { id: 'fitur', href: '#fitur', label: 'Fitur' },
+  { id: 'cara-kerja', href: '#cara-kerja', label: 'Cara kerja' },
 ]
 
-const inlineLink = 'text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink'
+const inlineLink =
+  'section-marker relative inline-flex min-h-10 items-center text-[13px] font-medium text-ink-secondary transition-ui hover:text-ink'
 const stackedLink =
   'block border-b border-line px-4 py-3 text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink'
 
@@ -26,12 +27,63 @@ export function Navbar() {
   const { loggingOut, handleLogout } = useLogout()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState('')
+  const progressRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  /*
+   * The reading position drives two things: the 2px bar at the foot of the
+   * header, and which section link counts as the current location. Both are
+   * pure functions of scrollY and the section boxes, so they are computed in
+   * the scroll handler; nothing is left waiting on a frame that a hidden tab
+   * would never deliver.
+   */
+  useEffect(() => {
+    const bar = progressRef.current
+    let scrollable = 0
+
+    const measure = () => {
+      scrollable = document.documentElement.scrollHeight - window.innerHeight
+    }
+
+    const update = () => {
+      if (bar) {
+        const ratio = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0
+        bar.style.transform = `scaleX(${ratio})`
+      }
+
+      let current = ''
+      for (const section of sections) {
+        const element = document.getElementById(section.id)
+        // A section counts as current once its heading passes 40% of the
+        // viewport — reading it, not merely touching the header.
+        if (element && element.getBoundingClientRect().top <= window.innerHeight * 0.4) {
+          current = section.href
+        }
+      }
+      setActive(current)
+    }
+
+    const remeasure = () => {
+      measure()
+      update()
+    }
+
+    remeasure()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', remeasure)
+    window.addEventListener('load', remeasure)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', remeasure)
+      window.removeEventListener('load', remeasure)
+    }
   }, [])
 
   useEffect(() => {
@@ -56,7 +108,12 @@ export function Navbar() {
           </Link>
           <nav aria-label="Navigasi utama" className="hidden items-center gap-6 md:flex">
             {sections.map((section) => (
-              <a key={section.href} href={section.href} className={inlineLink}>
+              <a
+                key={section.href}
+                href={section.href}
+                aria-current={active === section.href ? 'location' : undefined}
+                className={`${inlineLink} ${active === section.href ? 'text-ink' : ''}`}
+              >
                 {section.label}
               </a>
             ))}
@@ -108,12 +165,20 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="menu-publik"
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-secondary transition-ui hover:bg-sunken hover:text-ink md:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-secondary transition-ui hover:bg-sunken hover:text-ink md:hidden"
           >
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
+
+      {/* Reading position. Two pixels, scaled from the left, never a layout change. */}
+      <span
+        ref={progressRef}
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand"
+        style={{ transform: 'scaleX(0)' }}
+      />
 
       <nav
         id="menu-publik"
@@ -122,35 +187,35 @@ export function Navbar() {
         inert={!open}
         className="mobile-nav border-t border-line bg-surface md:hidden"
       >
-          {sections.map((section) => (
-            <a key={section.href} href={section.href} className={stackedLink} onClick={() => setOpen(false)}>
-              {section.label}
-            </a>
-          ))}
-          {user ? (
-            <>
-              <Link to="/app" className={stackedLink} onClick={() => setOpen(false)}>
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                disabled={loggingOut}
-                onClick={() => void handleLogout()}
-                className="block w-full cursor-pointer px-4 py-3 text-left text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink disabled:opacity-50"
-              >
-                Keluar
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className={stackedLink} onClick={() => setOpen(false)}>
-                Masuk
-              </Link>
-              <Link to="/register" className={stackedLink} onClick={() => setOpen(false)}>
-                Daftar
-              </Link>
-            </>
-          )}
+        {sections.map((section) => (
+          <a key={section.href} href={section.href} className={stackedLink} onClick={() => setOpen(false)}>
+            {section.label}
+          </a>
+        ))}
+        {user ? (
+          <>
+            <Link to="/app" className={stackedLink} onClick={() => setOpen(false)}>
+              Dashboard
+            </Link>
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={() => void handleLogout()}
+              className="block w-full cursor-pointer px-4 py-3 text-left text-sm font-medium text-ink-secondary transition-ui hover:bg-sunken hover:text-ink disabled:opacity-50"
+            >
+              Keluar
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className={stackedLink} onClick={() => setOpen(false)}>
+              Masuk
+            </Link>
+            <Link to="/register" className={stackedLink} onClick={() => setOpen(false)}>
+              Daftar
+            </Link>
+          </>
+        )}
       </nav>
     </header>
   )

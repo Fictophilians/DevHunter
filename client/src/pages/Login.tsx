@@ -183,7 +183,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-[var(--radius-control)] p-1 text-ink-muted transition-ui hover:text-ink-secondary"
+                    className="absolute right-0 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:text-ink-secondary"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -206,6 +206,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
                     aria-describedby={describedBy}
                     invalid={Boolean(errors.confirm)}
                     value={confirm}
+                    maxLength={200}
                     onChange={(e) => {
                       setConfirm(e.target.value)
                       clearError('confirm')

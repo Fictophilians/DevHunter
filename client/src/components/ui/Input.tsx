@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const base =
@@ -34,10 +35,16 @@ type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean
 
 export function Select({ invalid, className = '', ...rest }: SelectProps) {
   return (
-    <select
-      aria-invalid={invalid || undefined}
-      className={`${base} ${state(invalid)} h-10 cursor-pointer ${className}`}
-      {...rest}
-    />
+    <div className={`relative ${className}`}>
+      <select
+        aria-invalid={invalid || undefined}
+        className={`${base} ${state(invalid)} h-10 cursor-pointer appearance-none pr-9`}
+        {...rest}
+      />
+      <ChevronDown
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+        aria-hidden="true"
+      />
+    </div>
   )
 }

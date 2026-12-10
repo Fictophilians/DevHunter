@@ -1,4 +1,5 @@
 import type { SyntheticEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { CheckCircle2, X, XCircle } from 'lucide-react'
 
 export type ToastKind = 'success' | 'error'
@@ -25,7 +26,7 @@ export function Toaster({
     onHold(id, el.matches(':hover') || el.matches(':focus-within'))
   }
 
-  return (
+  const content = (
     <div
       role="status"
       aria-live="polite"
@@ -53,7 +54,7 @@ export function Toaster({
                 onDismiss(t.id)
               }}
               aria-label="Tutup notifikasi"
-              className="shrink-0 rounded-[var(--radius-control)] p-0.5 text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
+              className="-my-1 -mr-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-ui hover:bg-sunken hover:text-ink-secondary"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -62,4 +63,6 @@ export function Toaster({
       })}
     </div>
   )
+
+  return typeof document === 'undefined' ? content : createPortal(content, document.body)
 }

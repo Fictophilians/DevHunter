@@ -21,9 +21,9 @@ const rows: Row[] = [
  * next to it carries the meaning, so the whole figure is hidden from assistive
  * technology instead of being announced as a duplicate list.
  */
-export function ProductPanel({ caption = 'Klik status untuk memperbarui' }: { caption?: string }) {
+export function ProductPanel({ caption = 'Contoh tampilan' }: { caption?: string }) {
   return (
-    <figure aria-hidden="true" className="w-full max-w-[440px]">
+    <figure aria-hidden="true" className="w-full">
       <div className="overflow-hidden rounded-[var(--radius-panel)] border border-line-strong bg-surface">
         <div className="flex items-center justify-between gap-3 border-b border-line bg-sunken/60 px-4 py-2">
           <span className="mono-label text-ink-muted">devhunter / lamaran</span>

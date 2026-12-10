@@ -10,18 +10,25 @@ type Props = {
 }
 
 /**
- * Single interactive status pill: a `<select>` overlaid on the status tone so
- * cards and table rows never duplicate the status label.
+ * Single interactive status pill: renders the active status visually so the pill
+ * tightly hugs its label with consistent uppercase monospace, while overlaying a
+ * native `<select>` for accessible keyboard and platform picker behaviour.
  */
 export function StatusPillSelect({ id, value, label, onChange }: Props) {
   const tone = statusTone[value]
   return (
     <div
-      className={`mono-label relative inline-flex h-7 items-center rounded-[var(--radius-control)] border transition-ui ${tone.surface} ${tone.text} ${tone.border}`}
+      className={`mono-label relative inline-flex h-10 items-center rounded-[var(--radius-control)] border pl-2.5 pr-2 transition-ui has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-action sm:h-8 ${tone.surface} ${tone.text} ${tone.border}`}
     >
       <span
         key={value}
-        className={`animate-status pointer-events-none absolute left-2 h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`}
+        className="animate-status pointer-events-none inline-flex items-center gap-1.5"
+      >
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />
+        <span>{tone.label}</span>
+      </span>
+      <ChevronDown
+        className="pointer-events-none ml-1.5 h-3 w-3 shrink-0 opacity-70"
         aria-hidden="true"
       />
       <label className="sr-only" htmlFor={id}>
@@ -31,7 +38,7 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as Status)}
-        className="h-7 cursor-pointer appearance-none bg-transparent pl-5 pr-6 text-current focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       >
         {STATUSES.map((status) => (
           <option key={status} value={status} className="bg-surface text-ink">
@@ -39,10 +46,6 @@ export function StatusPillSelect({ id, value, label, onChange }: Props) {
           </option>
         ))}
       </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-1.5 h-3 w-3 opacity-70"
-        aria-hidden="true"
-      />
     </div>
   )
 }

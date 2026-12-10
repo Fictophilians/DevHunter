@@ -119,6 +119,13 @@
     outline-offset: 2px;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    /* Anchor jumps travel; with reduced motion the browser keeps its jump. */
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -183,6 +190,26 @@
   }
 
   /*
+   * The public header's in-page marker. Same rule as the rail: the bar scales
+   * from its left edge rather than sliding between links.
+   */
+  .section-marker::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: currentColor;
+    scale: 0 1;
+    transform-origin: left center;
+    transition: scale var(--duration-enter) var(--ease-standard);
+  }
+
+  .section-marker[aria-current='location']::after {
+    scale: 1 1;
+  }
+
+  /*
    * Native dialog motion. allow-discrete keeps the element painted while it
    * leaves the top layer; @starting-style supplies the frame before first
    * paint. Without both, browsers simply show and hide the dialog instantly.
@@ -242,7 +269,7 @@
   }
 
   .animate-status {
-    animation: status-in var(--duration-fast) var(--ease-standard) both;
+    animation: status-in var(--duration-fast) var(--ease-standard) backwards;
   }
 
   /* Cards explain where they came from and when they are gone. */
@@ -279,7 +306,7 @@
   }
 
   .animate-enter {
-    animation: card-enter var(--duration-enter) var(--ease-standard) both;
+    animation: card-enter var(--duration-enter) var(--ease-standard) backwards;
   }
 
   .animate-leave-card {
@@ -288,7 +315,7 @@
   }
 
   .animate-filter {
-    animation: filter-in var(--duration-filter) var(--ease-standard) both;
+    animation: filter-in var(--duration-filter) var(--ease-standard) backwards;
   }
 
   /* Skeleton and content share one grid cell so the cross-fade cannot reflow. */
@@ -301,7 +328,7 @@
   }
 
   .fade-swap-in {
-    animation: fade-in var(--duration-swap) var(--ease-standard) both;
+    animation: fade-in var(--duration-swap) var(--ease-standard) backwards;
   }
 
   .fade-swap-out {
@@ -364,25 +391,87 @@
   }
 
   .chart-area {
-    animation: fade-in var(--duration-draw) var(--ease-standard) 120ms both;
+    animation: fade-in var(--duration-draw) var(--ease-standard) 120ms backwards;
   }
 
   .chart-bar {
     transform-box: fill-box;
     transform-origin: left center;
-    animation: grow-x var(--duration-grow) var(--ease-standard) both;
+    animation: grow-x var(--duration-grow) var(--ease-standard) backwards;
   }
 
-  /* Landing sections arrive once on mount. Scrolling never re-triggers them. */
-  @keyframes reveal {
+  /*
+   * The cover enters from below because it is a page, not a row: a card is
+   * added to a list and comes from above. --i is the step index; five steps of
+   * 40ms keep the whole cover under 200ms.
+   */
+  @keyframes cover-enter {
     from {
       opacity: 0;
       transform: translateY(8px);
     }
   }
 
-  .reveal {
-    animation: reveal var(--duration-enter) var(--ease-standard) both;
+  .cover-enter {
+    animation: cover-enter var(--duration-enter) var(--ease-standard) backwards;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  /* A route swap explains that the content changed; it does not perform. */
+  @keyframes route-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .route-enter {
+    animation: route-in var(--duration-enter) var(--ease-standard) backwards;
+  }
+
+  /*
+   * Reveal on first sight. The hiding rule is scoped to .js-reveal, a class
+   * useReveal sets on <html> before React paints, so a page without JavaScript
+   * (or with a failed bundle) shows every section instead of hiding it. Under
+   * reduced motion the sections are visible from the start — the whole effect
+   * is skipped, not merely shortened.
+   */
+  .js-reveal .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity var(--duration-enter) var(--ease-standard),
+      transform var(--duration-enter) var(--ease-standard);
+  }
+
+  .js-reveal .reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js-reveal .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .cover-enter,
+    .route-enter,
+    .auth-panel-login,
+    .auth-panel-register,
+    .animate-enter,
+    .animate-status,
+    .animate-filter,
+    .chart-area,
+    .chart-bar {
+      animation: none;
+    }
+
+    .chart-line {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
   }
 
   /*
@@ -431,30 +520,10 @@
   }
 
   .auth-panel-register {
-    animation: form-from-right var(--duration-enter) var(--ease-standard) both;
+    animation: form-from-right var(--duration-enter) var(--ease-standard) backwards;
   }
 
   .auth-panel-login {
-    animation: form-from-left var(--duration-enter) var(--ease-standard) both;
-  }
-
-  /* Hidden card actions slide 2px as they appear. Pointer events are gated for
-     every fine pointer, not just sm and up, so a narrow desktop window cannot
-     bring back invisible click targets. */
-  @media (hover: hover) and (pointer: fine) {
-    .card-actions {
-      opacity: 0;
-      transform: translateY(-2px);
-      pointer-events: none;
-      transition: opacity var(--duration-fast) var(--ease-standard),
-        transform var(--duration-fast) var(--ease-standard);
-    }
-
-    .group:hover .card-actions,
-    .group:focus-within .card-actions {
-      opacity: 1;
-      transform: none;
-      pointer-events: auto;
-    }
+    animation: form-from-left var(--duration-enter) var(--ease-standard) backwards;
   }
 }

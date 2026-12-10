@@ -1,5 +1,5 @@
 import { BarChart3, Briefcase, LogOut } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import { useLogout } from '../../lib/useLogout'
 import { Button } from '../ui/Button'
@@ -39,6 +39,7 @@ function initialOf(name?: string) {
 export function AppShell() {
   const { user } = useAuth()
   const { loggingOut, handleLogout } = useLogout()
+  const { pathname } = useLocation()
 
   return (
     <div className="min-h-screen bg-canvas text-ink md:flex">
@@ -125,7 +126,12 @@ export function AppShell() {
       </header>
 
       <main id="konten" tabIndex={-1} className="min-w-0 flex-1 pb-20 focus:outline-none md:pb-0">
-        <div className="mx-auto max-w-[1120px] px-4 py-6 sm:px-6 sm:py-8">
+        {/* The key restarts the entrance when the route changes; the frame
+            around it stays put, so the rail and tabs never flicker. */}
+        <div
+          key={pathname}
+          className="route-enter mx-auto max-w-[1120px] px-4 py-6 sm:px-6 sm:py-8"
+        >
           <Outlet />
         </div>
       </main>
