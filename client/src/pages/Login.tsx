@@ -16,7 +16,7 @@ type FormErrors = { username?: string; password?: string; confirm?: string }
 const USERNAME_RE = /^[a-zA-Z0-9._-]+$/
 
 const tabClass = (active: boolean) =>
-  `-mb-px border-b-2 pb-2.5 text-sm font-medium transition-ui ${
+  `-mb-px inline-flex min-h-10 items-center border-b-2 pb-2.5 text-sm font-medium transition-ui ${
     active
       ? 'border-ink text-ink'
       : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink'
@@ -78,7 +78,15 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
     }
 
     setErrors(next)
-    if (Object.keys(next).length > 0) return
+    if (Object.keys(next).length > 0) {
+      // After the error render lands, move focus to the first invalid field
+      // instead of leaving keyboard and screen-reader users at the submit.
+      const form = event.currentTarget
+      window.requestAnimationFrame(() => {
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      })
+      return
+    }
 
     setBusy(true)
     setFormError('')
