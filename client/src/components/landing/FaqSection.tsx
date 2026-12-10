@@ -32,7 +32,7 @@ export function FaqSection() {
   return (
     <div className="overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface">
       {faqs.map((faq) => (
-        <details key={faq.question} className="group border-b border-line last:border-b-0">
+        <details key={faq.question} className="faq-item group border-b border-line last:border-b-0">
           <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium text-ink transition-ui hover:text-ink-secondary [&::-webkit-details-marker]:hidden">
             {faq.question}
             <ChevronDown
