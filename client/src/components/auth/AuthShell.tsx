@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { STATUSES } from '../../lib/api'
-import { statusTone } from '../../lib/status'
 import { Logo } from '../ui/Logo'
+import { StatusLegend } from '../ui/StatusLegend'
 import { AuthArtwork } from './AuthArtwork'
 
 /**
@@ -52,20 +51,7 @@ export function AuthShell({ mode, children }: { mode: 'login' | 'register'; chil
             <AuthArtwork mode={mode} />
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5">
-            {STATUSES.map((status) => (
-              <span
-                key={status}
-                className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted"
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${statusTone[status].dot}`}
-                  aria-hidden="true"
-                />
-                {statusTone[status].label}
-              </span>
-            ))}
-          </div>
+          <StatusLegend className="mt-6 border-t border-line pt-5" />
         </div>
       </aside>
     </div>

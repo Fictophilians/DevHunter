@@ -6,8 +6,7 @@ import { AuthShell } from '../components/auth/AuthShell'
 import { Button } from '../components/ui/Button'
 import { Field } from '../components/ui/Field'
 import { Input } from '../components/ui/Input'
-import { STATUSES } from '../lib/api'
-import { statusTone } from '../lib/status'
+import { StatusLegend } from '../components/ui/StatusLegend'
 import { useAuth } from '../lib/auth'
 
 type Mode = 'login' | 'register'
@@ -243,20 +242,7 @@ export function Login({ mode = 'login' }: { mode?: Mode }) {
             {isRegister ? 'Gratis · data terpisah per akun' : 'Sesi berakhir saat kamu keluar'}
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 lg:hidden">
-            {STATUSES.map((status) => (
-              <span
-                key={status}
-                className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted"
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${statusTone[status].dot}`}
-                  aria-hidden="true"
-                />
-                {statusTone[status].label}
-              </span>
-            ))}
-          </div>
+          <StatusLegend className="mt-10 border-t border-line pt-4 lg:hidden" />
     </AuthShell>
   )
 }
