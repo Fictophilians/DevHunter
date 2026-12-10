@@ -194,19 +194,10 @@ export function Applications() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink">Lamaran</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-secondary">
-            <span className="tabular font-medium text-ink">{counts.ALL}</span>
-            <span>tercatat</span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span className="tabular font-medium text-ink">{counts.INTERVIEW}</span>
-            <span>interview</span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span className="tabular font-medium text-ink">{counts.OFFER}</span>
-            <span>offer</span>
+          {/* Counts live in the MetricStrip below; repeating them here made
+              the header argue with the strip underneath it. */}
+          <p className="mt-1 text-sm text-ink-secondary">
+            Kelola semua lamaran dan perbarui statusnya di satu daftar.
           </p>
         </div>
         <Button type="button" onClick={() => openForm()}>
@@ -220,7 +211,7 @@ export function Applications() {
           <div
             aria-busy="true"
             aria-label="Memuat ringkasan lamaran"
-            className={`h-[104px] rounded-[var(--radius-panel)] border border-line bg-surface ${
+            className={`h-[189px] rounded-[var(--radius-panel)] border border-line bg-surface sm:h-[104px] ${
               skeletonFading ? 'fade-swap-out' : 'animate-pulse'
             }`}
           />
