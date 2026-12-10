@@ -7,6 +7,7 @@ import { SectionHeader } from '../components/landing/SectionHeader'
 import { SiteFooter } from '../components/landing/SiteFooter'
 import { WorkflowRow } from '../components/landing/WorkflowRow'
 import { Navbar } from '../components/layout/Navbar'
+import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../lib/auth'
 import { buttonClass } from '../lib/button'
 
@@ -115,7 +116,7 @@ export function Landing() {
         </section>
 
         <section id="fitur" aria-labelledby="fitur-heading" className="scroll-mt-16">
-          <div className="reveal-view mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
+          <Reveal className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
             <SectionHeader
               index="01"
               headingId="fitur-heading"
@@ -125,7 +126,7 @@ export function Landing() {
             <div className="mt-8">
               <ProofSection />
             </div>
-          </div>
+          </Reveal>
         </section>
 
         <section
@@ -133,7 +134,7 @@ export function Landing() {
           aria-labelledby="cara-kerja-heading"
           className="scroll-mt-16 border-t border-line bg-surface"
         >
-          <div className="reveal-view mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
+          <Reveal className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
             <SectionHeader
               index="02"
               headingId="cara-kerja-heading"
@@ -143,11 +144,11 @@ export function Landing() {
             <div className="mt-8">
               <WorkflowRow />
             </div>
-          </div>
+          </Reveal>
         </section>
 
         <section aria-labelledby="cta-heading" className="border-t border-line bg-sunken">
-          <div className="reveal-view mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
+          <Reveal className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
             <div>
               <h2 id="cta-heading" className="text-xl font-semibold tracking-[-0.02em] text-ink">
                 Rapikan catatan lamaranmu sekarang.
@@ -160,7 +161,7 @@ export function Landing() {
               {user ? 'Buka dashboard' : 'Buat akun gratis'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-          </div>
+          </Reveal>
         </section>
       </main>
 
