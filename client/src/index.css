@@ -119,6 +119,13 @@
     outline-offset: 2px;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    /* Anchor jumps travel; with reduced motion the browser keeps its jump. */
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -179,6 +186,26 @@
   }
 
   .rail-marker[aria-current='page']::before {
+    scale: 1 1;
+  }
+
+  /*
+   * The public header's in-page marker. Same rule as the rail: the bar scales
+   * from its left edge rather than sliding between links.
+   */
+  .section-marker::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: currentColor;
+    scale: 0 1;
+    transform-origin: left center;
+    transition: scale var(--duration-enter) var(--ease-standard);
+  }
+
+  .section-marker[aria-current='location']::after {
     scale: 1 1;
   }
 
