@@ -64,7 +64,7 @@ export function Landing() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0">
+            <div className="grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-0 lg:py-6">
               <div className="min-w-0 lg:col-span-5 lg:pr-10">
                 <h1
                   className="cover-enter max-w-[26ch] text-balance text-4xl font-semibold text-ink sm:text-display"
