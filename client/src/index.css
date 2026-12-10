@@ -374,6 +374,61 @@
   }
 
   /*
+   * The cover enters from below because it is a page, not a row: a card is
+   * added to a list and comes from above. --i is the step index; five steps of
+   * 40ms keep the whole cover under 200ms.
+   */
+  @keyframes cover-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .cover-enter {
+    animation: cover-enter var(--duration-enter) var(--ease-standard) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  /* A route swap explains that the content changed; it does not perform. */
+  @keyframes route-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .route-enter {
+    animation: route-in var(--duration-enter) var(--ease-standard) both;
+  }
+
+  /*
+   * Scroll-driven reveal, progressive enhancement only. Browsers without
+   * scroll timelines never match this rule, so the base state stays the end
+   * state and a section can never be stuck at opacity 0. A 0s duration (the
+   * fallback if `auto` is unsupported) also lands on the final frame.
+   */
+  @keyframes reveal-view {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal-view {
+        animation-name: reveal-view;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 5% cover 30%;
+      }
+    }
+  }
+
+  /*
    * Mobile navigation slides down from the header and back up on close.
    * display uses allow-discrete so the panel stays painted for the exit;
    * inert (set by Navbar) removes it from tab order while it is closed.
