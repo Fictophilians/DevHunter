@@ -478,11 +478,6 @@
       animation: none;
       stroke-dashoffset: 0;
     }
-
-    /* The global duration collapse does not reach pseudo-elements. */
-    .faq-item::details-content {
-      transition: none;
-    }
   }
 
   /*
@@ -508,6 +503,14 @@
   .faq-item[open]::details-content {
     height: auto;
     content-visibility: visible;
+  }
+
+  /* After the rules above on purpose: equal specificity means source order
+     decides, and the global duration collapse does not reach pseudo-elements. */
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item::details-content {
+      transition: none;
+    }
   }
 
   /*
