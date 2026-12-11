@@ -1,6 +1,5 @@
 # DevHunter — Personal Job & Internship Application Tracker
 
-
 **DevHunter** is a fullstack web app for developers to track, organize, and monitor job and internship applications from one dashboard.
 
 Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, **Prisma ORM**, and **Supabase PostgreSQL**.
