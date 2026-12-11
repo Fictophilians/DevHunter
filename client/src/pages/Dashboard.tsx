@@ -60,10 +60,10 @@ export function Dashboard() {
             aria-busy="true"
             aria-label="Memuat ringkasan"
           >
-            <div className="h-[104px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface" />
+            <div className="h-[210px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface sm:h-[123px]" />
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-              <div className="h-64 animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-7" />
-              <div className="h-64 animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-5" />
+              <div className="h-[284px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:col-span-7" />
+              <div className="h-[231px] animate-pulse rounded-[var(--radius-panel)] border border-line bg-surface lg:h-[284px] lg:col-span-5" />
             </div>
           </div>
         )}
