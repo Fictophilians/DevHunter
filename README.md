@@ -1,6 +1,5 @@
 # DevHunter — Personal Job & Internship Application Tracker
 
-[![CI](https://github.com/Fictophilians/DevHunter/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Fictophilians/DevHunter/actions/workflows/ci.yml)
 
 **DevHunter** is a fullstack web app for developers to track, organize, and monitor job and internship applications from one dashboard.
 
