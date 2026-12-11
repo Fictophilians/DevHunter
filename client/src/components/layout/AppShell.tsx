@@ -6,8 +6,8 @@ import { Button } from '../ui/Button'
 import { Logo } from '../ui/Logo'
 
 const navItems = [
-  { to: '/app', label: 'Lamaran', icon: Briefcase, end: true },
-  { to: '/app/dashboard', label: 'Dashboard', icon: BarChart3, end: false },
+  { to: '/app', label: 'Lamaran', index: '01', icon: Briefcase, end: true },
+  { to: '/app/dashboard', label: 'Dashboard', index: '02', icon: BarChart3, end: false },
 ] as const
 
 const navItemClass =
@@ -61,11 +61,14 @@ export function AppShell() {
         <nav aria-label="Navigasi aplikasi" className="flex-1 px-3 py-5">
           <p className="mono-label px-3 pb-2 text-ink-muted">Menu</p>
           <ul className="space-y-0.5">
-            {navItems.map(({ to, label, icon: Icon, end }) => (
+            {navItems.map(({ to, label, index, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink to={to} end={end} className={sidebarLinkClass}>
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {label}
+                  <span className="mono-label ml-auto text-ink-muted" aria-hidden="true">
+                    {index}
+                  </span>
                 </NavLink>
               </li>
             ))}
