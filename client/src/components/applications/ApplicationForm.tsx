@@ -60,11 +60,16 @@ export function ApplicationForm({ open, initialValue, onClose, onSubmit }: Props
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  // <dialog> gives us Esc, focus trapping and ::backdrop for free.
+  // <dialog> gives us Esc, focus trapping and ::backdrop for free. Opening
+  // focuses the first field explicitly: the natural starting point would be
+  // the close button, which is the first focusable element in the header.
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      dialog.querySelector<HTMLInputElement>('input')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 

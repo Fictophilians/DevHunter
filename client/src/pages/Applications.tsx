@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { api, type Application, type NewApplication, type Status } from '../lib/api'
 import { ApplicationForm } from '../components/applications/ApplicationForm'
 import { ApplicationsEmpty, ApplicationsList } from '../components/applications/ApplicationsList'
@@ -8,6 +8,7 @@ import { Toolbar, type SortOrder, type ViewMode } from '../components/applicatio
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { Toaster } from '../components/ui/Toast'
+import { applicationsToCsv } from '../lib/exportCsv'
 import { statusTone } from '../lib/status'
 import { useApplications } from '../lib/useApplications'
 import { useFadeSwap } from '../lib/useFadeSwap'
@@ -44,6 +45,7 @@ export function Applications() {
   // One ref does both jobs: it guards against a double finish and keeps the
   // fallback timer for rows whose animationend never fires.
   const pendingLeaves = useRef(new Map<string, number>())
+  const searchRef = useRef<HTMLInputElement>(null)
   const skeletonFading = useFadeSwap(loading)
   const toast = useToast()
 
@@ -53,6 +55,22 @@ export function Applications() {
       for (const timeout of timeouts.values()) window.clearTimeout(timeout)
     }
   }, [])
+
+  // "/" jumps to search, except while typing somewhere or while a dialog is
+  // open — those contexts own the keystroke already.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
+      if (formState.open || deleteState.target) return
+      event.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [formState.open, deleteState.target])
 
   function changeView(next: ViewMode) {
     setView(next)
@@ -189,6 +207,72 @@ export function Applications() {
     return next
   }, [apps])
 
+  /** Downloads exactly what is on screen: the filtered, sorted rows. */
+  function exportVisible() {
+    const csv = '\uFEFF' + applicationsToCsv(visible)
+    const now = new Date()
+    const pad = (n: number) => String(n).padStart(2, '0')
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `lamaran-${stamp}.csv`
+    document.body.append(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    toast.success(`${visible.length} lamaran diekspor`)
+  }
+
+  // One card skeleton serves both view modes; the table mode adds its own
+  // row skeleton above md, where the real table replaces the cards.
+  const cardSkeleton = (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5"
+        >
+          <div className="flex items-start gap-3">
+            <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-3/4 animate-pulse rounded bg-sunken" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-sunken" />
+            </div>
+          </div>
+          <div className="h-3 w-full animate-pulse rounded bg-sunken" />
+          <div className="mt-auto flex items-center justify-between pt-1">
+            <div className="h-10 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="h-10 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+
+  const tableSkeleton = (
+    <div className="hidden overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface md:block">
+      <div className="h-11 bg-sunken/70" />
+      <div className="divide-y divide-line">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex h-16 items-center gap-3 px-4">
+            <div className="h-8 w-8 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-3.5 w-1/2 animate-pulse rounded bg-sunken" />
+              <div className="h-3 w-1/3 animate-pulse rounded bg-sunken" />
+            </div>
+            <div className="hidden h-3 w-20 animate-pulse rounded bg-sunken lg:block" />
+            <div className="h-8 w-24 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="flex shrink-0 items-center">
+              <div className="h-10 w-10 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+              <div className="h-10 w-10 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -200,10 +284,23 @@ export function Applications() {
             Kelola semua lamaran dan perbarui statusnya di satu daftar.
           </p>
         </div>
-        <Button type="button" onClick={() => openForm()}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Tambah lamaran
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            disabled={visible.length === 0}
+            onClick={exportVisible}
+            aria-label="Ekspor lamaran yang terlihat sebagai CSV"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Ekspor
+          </Button>
+          <Button type="button" onClick={() => openForm()}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Tambah lamaran
+          </Button>
+        </div>
       </header>
 
       <div className="fade-swap">
@@ -237,6 +334,7 @@ export function Applications() {
         <Toolbar
           query={query}
           onQuery={changeQuery}
+          searchRef={searchRef}
           filter={filter}
           onFilter={changeFilter}
           sort={sort}
@@ -263,31 +361,15 @@ export function Applications() {
 
       <div className="fade-swap">
         {(loading || skeletonFading) && (
-          <div
-            aria-busy="true"
-            className={`grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3 ${
-              skeletonFading ? 'fade-swap-out' : ''
-            }`}
-          >
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-3/4 animate-pulse rounded bg-sunken" />
-                    <div className="h-3 w-1/2 animate-pulse rounded bg-sunken" />
-                  </div>
-                </div>
-                <div className="h-3 w-full animate-pulse rounded bg-sunken" />
-                <div className="mt-auto flex items-center justify-between pt-1">
-                  <div className="h-6 w-20 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                  <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                </div>
-              </div>
-            ))}
+          <div aria-busy="true" className={skeletonFading ? 'fade-swap-out' : ''}>
+            {view === 'table' ? (
+              <>
+                {tableSkeleton}
+                <div className="md:hidden">{cardSkeleton}</div>
+              </>
+            ) : (
+              cardSkeleton
+            )}
           </div>
         )}
         {!loading && !loadFailed && (

@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import { LayoutGrid, Search, Table2 } from 'lucide-react'
 import { STATUSES, type Status } from '../../lib/api'
 import { Chip } from '../ui/Chip'
@@ -10,6 +11,7 @@ export type ViewMode = 'cards' | 'table'
 type Props = {
   query: string
   onQuery: (value: string) => void
+  searchRef?: RefObject<HTMLInputElement | null>
   filter: Status | 'ALL'
   onFilter: (value: Status | 'ALL') => void
   sort: SortOrder
@@ -22,6 +24,7 @@ type Props = {
 export function Toolbar({
   query,
   onQuery,
+  searchRef,
   filter,
   onFilter,
   sort,
@@ -39,6 +42,7 @@ export function Toolbar({
             aria-hidden="true"
           />
           <input
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(e) => onQuery(e.target.value)}
@@ -46,6 +50,14 @@ export function Toolbar({
             aria-label="Cari lamaran"
             className="h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted transition-ui hover:border-ink-muted focus:border-action focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
+          {query === '' && (
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[var(--radius-control)] border border-line bg-sunken px-1.5 py-0.5 font-mono text-[11px] text-ink-muted sm:block"
+            >
+              /
+            </kbd>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
