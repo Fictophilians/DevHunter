@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { api, type Application, type NewApplication, type Status } from '../lib/api'
 import { ApplicationForm } from '../components/applications/ApplicationForm'
 import { ApplicationsEmpty, ApplicationsList } from '../components/applications/ApplicationsList'
@@ -8,6 +8,7 @@ import { Toolbar, type SortOrder, type ViewMode } from '../components/applicatio
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { Toaster } from '../components/ui/Toast'
+import { applicationsToCsv } from '../lib/exportCsv'
 import { statusTone } from '../lib/status'
 import { useApplications } from '../lib/useApplications'
 import { useFadeSwap } from '../lib/useFadeSwap'
@@ -206,6 +207,23 @@ export function Applications() {
     return next
   }, [apps])
 
+  /** Downloads exactly what is on screen: the filtered, sorted rows. */
+  function exportVisible() {
+    const csv = '\uFEFF' + applicationsToCsv(visible)
+    const now = new Date()
+    const pad = (n: number) => String(n).padStart(2, '0')
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `lamaran-${stamp}.csv`
+    document.body.append(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    toast.success(`${visible.length} lamaran diekspor`)
+  }
+
   // One card skeleton serves both view modes; the table mode adds its own
   // row skeleton above md, where the real table replaces the cards.
   const cardSkeleton = (
@@ -266,10 +284,23 @@ export function Applications() {
             Kelola semua lamaran dan perbarui statusnya di satu daftar.
           </p>
         </div>
-        <Button type="button" onClick={() => openForm()}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Tambah lamaran
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            disabled={visible.length === 0}
+            onClick={exportVisible}
+            aria-label="Ekspor lamaran yang terlihat sebagai CSV"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Ekspor
+          </Button>
+          <Button type="button" onClick={() => openForm()}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Tambah lamaran
+          </Button>
+        </div>
       </header>
 
       <div className="fade-swap">
