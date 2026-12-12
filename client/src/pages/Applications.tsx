@@ -44,6 +44,7 @@ export function Applications() {
   // One ref does both jobs: it guards against a double finish and keeps the
   // fallback timer for rows whose animationend never fires.
   const pendingLeaves = useRef(new Map<string, number>())
+  const searchRef = useRef<HTMLInputElement>(null)
   const skeletonFading = useFadeSwap(loading)
   const toast = useToast()
 
@@ -53,6 +54,22 @@ export function Applications() {
       for (const timeout of timeouts.values()) window.clearTimeout(timeout)
     }
   }, [])
+
+  // "/" jumps to search, except while typing somewhere or while a dialog is
+  // open — those contexts own the keystroke already.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
+      if (formState.open || deleteState.target) return
+      event.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [formState.open, deleteState.target])
 
   function changeView(next: ViewMode) {
     setView(next)
@@ -286,6 +303,7 @@ export function Applications() {
         <Toolbar
           query={query}
           onQuery={changeQuery}
+          searchRef={searchRef}
           filter={filter}
           onFilter={changeFilter}
           sort={sort}
