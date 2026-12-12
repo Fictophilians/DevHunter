@@ -30,7 +30,7 @@ Landing (/) ──▶ Register (/register) / Login (/login) ──▶ Workspace 
 2. **Auth Multi-User (`/login` & `/register`):** Registrasi akun publik (`409` duplikat, auto-login `201`), password hash `scrypt`, cookie `httpOnly` (`dh_session`), isolasi data `Application.userId`, rate limit login/register, route guard ke `/app`, dan tombol keluar.
 3. **AppShell & CRUD Lamaran (`/app`):** Sidebar desktop + bottom-nav mobile, toggle mode `[Kartu | Tabel]`, tambah, edit penuh (termasuk hapus `link`/`notes` dan atur `appliedAt`), ubah status inline lewat `StatusPillSelect`, dan hapus dengan `ConfirmDialog`.
 4. **Dashboard Analitik (`/app/dashboard`):** Metrik total, tingkat respons, interview, offer, SVG `Sparkline` 8 minggu, SVG `StatusFunnel`, dan daftar 5 lamaran terbaru.
-5. **Ringkasan & Eksplorasi:** Pita metrik 4 kolom, pencarian real-time perusahaan/posisi, tab underline status ala Dinely dengan jumlah per status, dan sort (`Terbaru`, `Terlama`, `Perusahaan A–Z`).
+5. **Ringkasan & Eksplorasi:** Pita metrik 4 kolom, pencarian real-time perusahaan/posisi (pintasan `/`), filter chip status dengan jumlah per status, sort (`Terbaru`, `Terlama`, `Perusahaan A–Z`), dan ekspor baris terlihat ke CSV.
 6. **Umpan Balik & Aksesibilitas:** Skeleton loading, toast auto-dismiss (`role="status"`), validasi inline per-field, serta proteksi skema URL `http(s)` terhadap XSS.
 
 ### Non-Goals (Sengaja Tidak Dibuat)

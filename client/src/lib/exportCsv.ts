@@ -4,7 +4,9 @@ import { statusTone } from './status.ts'
 const HEADER = ['Perusahaan', 'Posisi', 'Status', 'Tanggal lamar', 'Link', 'Catatan']
 
 function escapeField(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
+  // Neutralize spreadsheet formula triggers before RFC 4180 quoting.
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }
 
 /** Local calendar date (yyyy-mm-dd), so the exported day matches the UI. */

@@ -220,7 +220,7 @@ export function Applications() {
     document.body.append(link)
     link.click()
     link.remove()
-    URL.revokeObjectURL(url)
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     toast.success(`${visible.length} lamaran diekspor`)
   }
 
@@ -288,7 +288,6 @@ export function Applications() {
           <Button
             type="button"
             variant="secondary"
-            size="small"
             disabled={visible.length === 0}
             onClick={exportVisible}
             aria-label="Ekspor lamaran yang terlihat sebagai CSV"
