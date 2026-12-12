@@ -189,6 +189,55 @@ export function Applications() {
     return next
   }, [apps])
 
+  // One card skeleton serves both view modes; the table mode adds its own
+  // row skeleton above md, where the real table replaces the cards.
+  const cardSkeleton = (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5"
+        >
+          <div className="flex items-start gap-3">
+            <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-3/4 animate-pulse rounded bg-sunken" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-sunken" />
+            </div>
+          </div>
+          <div className="h-3 w-full animate-pulse rounded bg-sunken" />
+          <div className="mt-auto flex items-center justify-between pt-1">
+            <div className="h-10 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="h-10 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+
+  const tableSkeleton = (
+    <div className="hidden overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface md:block">
+      <div className="h-11 bg-sunken/70" />
+      <div className="divide-y divide-line">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex h-16 items-center gap-3 px-4">
+            <div className="h-8 w-8 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-3.5 w-1/2 animate-pulse rounded bg-sunken" />
+              <div className="h-3 w-1/3 animate-pulse rounded bg-sunken" />
+            </div>
+            <div className="hidden h-3 w-20 animate-pulse rounded bg-sunken lg:block" />
+            <div className="h-8 w-24 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            <div className="flex shrink-0 items-center">
+              <div className="h-10 w-10 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+              <div className="h-10 w-10 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -263,31 +312,15 @@ export function Applications() {
 
       <div className="fade-swap">
         {(loading || skeletonFading) && (
-          <div
-            aria-busy="true"
-            className={`grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3 ${
-              skeletonFading ? 'fade-swap-out' : ''
-            }`}
-          >
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex h-44 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-3/4 animate-pulse rounded bg-sunken" />
-                    <div className="h-3 w-1/2 animate-pulse rounded bg-sunken" />
-                  </div>
-                </div>
-                <div className="h-3 w-full animate-pulse rounded bg-sunken" />
-                <div className="mt-auto flex items-center justify-between pt-1">
-                  <div className="h-6 w-20 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                  <div className="h-8 w-24 animate-pulse rounded-[var(--radius-control)] bg-sunken" />
-                </div>
-              </div>
-            ))}
+          <div aria-busy="true" className={skeletonFading ? 'fade-swap-out' : ''}>
+            {view === 'table' ? (
+              <>
+                {tableSkeleton}
+                <div className="md:hidden">{cardSkeleton}</div>
+              </>
+            ) : (
+              cardSkeleton
+            )}
           </div>
         )}
         {!loading && !loadFailed && (
