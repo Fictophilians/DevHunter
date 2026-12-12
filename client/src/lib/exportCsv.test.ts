@@ -53,4 +53,18 @@ describe('applicationsToCsv', () => {
     const csv = applicationsToCsv([app({ link: null, notes: null })])
     assert.equal(csv.split('\r\n')[1], 'TestCo,Engineer,Applied,2026-01-05,,')
   })
+
+  it('neutralizes leading spreadsheet formula triggers', () => {
+    const csv = applicationsToCsv([
+      app({
+        company: '=CMD()',
+        role: '+SUM(1,2)',
+        notes: '@evil\n-sub',
+      }),
+    ])
+    assert.equal(
+      csv,
+      HEADER + '\r\n' + `'=CMD(),"'+SUM(1,2)",Applied,2026-01-05,,"'@evil\n-sub"\r\n`,
+    )
+  })
 })

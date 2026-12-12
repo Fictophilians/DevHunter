@@ -13,7 +13,7 @@ Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, *
 - App shell (`/app` & `/app/dashboard`) with responsive sidebar/bottom navigation
 - Application CRUD (company, role, status, applied date, link, notes) with inline status updates and optimistic rollback
 - Analytics dashboard (`/app/dashboard`) with response rate KPI, hand-crafted SVG weekly sparkline, and status funnel
-- Search, status filter chips, sorting, Card / Table view toggle, native `<dialog>` modals, skeleton loading, and portal toast notifications
+- Search (`/` shortcut), status filter chips, sorting, Card / Table view toggle, CSV export, native `<dialog>` modals, view-matched skeleton loading, and portal toast notifications
 - Light-first design system with Tailwind v4 tokens, reduced-motion support, and custom "bidik" brand mark
 
 ---
@@ -48,7 +48,7 @@ devhunter/
 │       │   ├── landing/      # DashboardSpecimen, FaqSection, SectionHeader, SiteFooter, StatusFeatureRow, WorkflowRow, specimen
 │       │   ├── layout/       # AppShell, Navbar, RequireAuth
 │       │   └── ui/           # Button, Chip, ConfirmDialog, Field, Input, Logo, Reveal, Toast
-│       ├── lib/              # analytics.ts, api.ts, auth.ts, button.ts, status.ts, useApplications.ts, useFadeSwap.ts, useLogout.ts, useReveal.ts, useToast.ts
+│       ├── lib/              # analytics.ts, api.ts, auth.ts, button.ts, exportCsv.ts, focusFirstInvalid.ts, status.ts, useApplications.ts, useFadeSwap.ts, useLogout.ts, useReveal.ts, useToast.ts (+ tests)
 │       └── pages/            # Landing, Login, Applications, Dashboard
 ├── server/                   # Express API (:4000)
 │   ├── docs/openapi.json     # OpenAPI 3.0.3 API specification
@@ -121,6 +121,7 @@ npm run dev
 npm run dev:client       # Vite client only
 npm run dev:server       # Express API only
 npm test -w server       # Server unit & route tests (node:test)
+npm test -w client       # Client lib unit tests (node:test)
 npm run lint             # oxlint (client) + tsc --noEmit (server)
 npm run build            # Typecheck + production bundle
 ```
