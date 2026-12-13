@@ -1,0 +1,71 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#FAFAF9" />
+
+  <!-- brand -->
+  <g transform="translate(90 84) scale(2.5)">
+    <path
+      d="M9 3H6a3 3 0 0 0-3 3v3M15 3h3a3 3 0 0 1 3 3v3M9 21H6a3 3 0 0 1-3-3v-3M15 21h3a3 3 0 0 0 3-3v-3"
+      stroke="#0C0A09"
+      stroke-width="2"
+      stroke-linecap="square"
+    />
+    <circle cx="12" cy="12" r="1.8" fill="#0F766E" />
+  </g>
+  <text x="172" y="124" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-1" fill="#0C0A09">DevHunter</text>
+
+  <!-- headline -->
+  <text font-family="Inter, Arial, sans-serif" font-size="56" font-weight="600" letter-spacing="-1" fill="#0C0A09">
+    <tspan x="90" y="242">Berhenti menebak</tspan>
+    <tspan x="90" y="310">lamaran mana yang</tspan>
+    <tspan x="90" y="378">masih hidup.</tspan>
+  </text>
+  <text font-family="Inter, Arial, sans-serif" font-size="23" fill="#44403C">
+    <tspan x="90" y="438">Catat posisi, perbarui status</tspan>
+    <tspan x="90" y="470">interview, dan pantau progres</tspan>
+    <tspan x="90" y="502">lamaranmu di satu tempat.</tspan>
+  </text>
+  <text x="90" y="572" font-family="Inter, Arial, sans-serif" font-size="16" letter-spacing="3.5" fill="#6C6560">PELACAK LAMARAN KERJA · EMPAT STATUS</text>
+
+  <!-- specimen card -->
+  <rect x="724" y="92" width="386" height="446" rx="10" fill="#FFFFFF" stroke="#D6D3D1" stroke-width="2" />
+  <rect x="724" y="92" width="386" height="46" rx="10" fill="#F5F5F4" />
+  <path d="M724 138h386" stroke="#E7E5E4" stroke-width="2" />
+  <text x="748" y="120" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#6C6560">DEVHUNTER / DASHBOARD</text>
+  <text x="1086" y="120" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#6C6560">12 LAMARAN</text>
+
+  <!-- KPI cells -->
+  <g font-family="Inter, Arial, sans-serif">
+    <text x="752" y="192" font-size="15" letter-spacing="2.5" fill="#6C6560">TOTAL</text>
+    <text x="752" y="240" font-size="44" font-weight="600" fill="#0C0A09">12</text>
+    <text x="934" y="192" font-size="15" letter-spacing="2.5" fill="#6C6560">RESPONS</text>
+    <text x="934" y="240" font-size="44" font-weight="600" fill="#0C0A09">50%</text>
+    <path d="M917 166v96" stroke="#E7E5E4" stroke-width="2" />
+    <text x="752" y="302" font-size="15" letter-spacing="2.5" fill="#6C6560">INTERVIEW</text>
+    <text x="752" y="350" font-size="44" font-weight="600" fill="#92400E">3</text>
+    <text x="934" y="302" font-size="15" letter-spacing="2.5" fill="#6C6560">OFFER</text>
+    <text x="934" y="350" font-size="44" font-weight="600" fill="#065F46">1</text>
+    <path d="M917 276v96" stroke="#E7E5E4" stroke-width="2" />
+    <path d="M752 262h334" stroke="#E7E5E4" stroke-width="2" />
+  </g>
+
+  <!-- sparkline -->
+  <polygon points="752,436 800,404 848,436 896,420 944,420 992,388 1040,420 1086,404 1086,452 752,452" fill="#0F766E" fill-opacity="0.08" />
+  <polyline points="752,436 800,404 848,436 896,420 944,420 992,388 1040,420 1086,404" fill="none" stroke="#0F766E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="752" cy="436" r="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3" />
+  <circle cx="848" cy="436" r="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3" />
+  <circle cx="992" cy="388" r="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3" />
+  <circle cx="1086" cy="404" r="7" fill="#0F766E" />
+
+  <!-- status funnel -->
+  <rect x="752" y="478" width="167" height="20" fill="#2563EB" />
+  <rect x="919" y="478" width="84" height="20" fill="#D97706" />
+  <rect x="1003" y="478" width="28" height="20" fill="#059669" />
+  <rect x="1031" y="478" width="55" height="20" fill="#E11D48" />
+  <rect x="752" y="478" width="334" height="20" rx="6" fill="none" stroke="#F5F5F4" stroke-width="2" />
+
+  <g font-family="Inter, Arial, sans-serif" font-size="15" fill="#44403C">
+    <circle cx="758" cy="524" r="6" fill="#2563EB" /><text x="774" y="530">Applied 6</text>
+    <circle cx="884" cy="524" r="6" fill="#D97706" /><text x="900" y="530">Interview 3</text>
+    <circle cx="1018" cy="524" r="6" fill="#059669" /><text x="1034" y="530">Offer 1</text>
+  </g>
+</svg>

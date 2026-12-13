@@ -4,6 +4,20 @@
 
 Built with **Vite + React**, **Express**, **TypeScript**, **Tailwind CSS v4**, **Prisma ORM**, and **Supabase PostgreSQL**.
 
+## Tampilan
+
+Landing page dengan specimen dashboard dari komponen aplikasi asli:
+
+![Landing DevHunter dengan specimen dashboard](docs/images/landing.jpg)
+
+Workspace lamaran — metrik ringkasan, pencarian, filter status, dan tabel:
+
+![Workspace lamaran DevHunter](docs/images/workspace.jpg)
+
+Formulir tambah lamaran dengan pratinjau baris yang mengikuti isian:
+
+![Formulir lamaran baru DevHunter](docs/images/dialog.jpg)
+
 ---
 
 ## Features

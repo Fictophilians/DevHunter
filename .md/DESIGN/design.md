@@ -201,7 +201,7 @@ Ada dua kerangka, bukan tiga.
 └──────────┴────────────────────────────────┘
 ```
 
-- Rail memakai label mono `MENU`; item aktif ditandai batang kiri 2px + `--color-action-subtle` + teks `--color-ink`.
+- Rail memakai label mono `MENU`; item aktif ditandai batang kiri 2px + `--color-action-subtle` + teks `--color-ink`. Item rail dinomori mono `01`/`02` di sisi kanan (`aria-hidden`) mengikuti penomoran dokumen di landing; bottom tabs mobile tidak memakai nomor.
 - Blok akun di dasar rail: tile inisial netral, username, tombol keluar ikon-only.
 - Konten maksimal 1120px, padding 24.
 - Bottom tabs mobile memakai indikator batang atas 2px, bukan blok penuh, dan menghormati `safe-area-inset-bottom`.
@@ -270,7 +270,8 @@ Kartu tidak dipaksa dua kolom di tablet: dengan rail 240px, layar 768px hanya me
 
 ### 6.2 `Toolbar`
 - Header halaman Lamaran hanya judul + satu baris konteks + CTA "Tambah lamaran". Hitungan tidak diulang di header — `MetricStrip` tepat di bawahnya sudah menanggung angka yang sama.
-- **Search**: input dengan ikon kaca pembesar 16px, tinggi 40, radius 6. Placeholder: "Cari perusahaan atau posisi…". Filter lokal instan.
+- **Search**: input dengan ikon kaca pembesar 16px, tinggi 40, radius 6. Placeholder: "Cari perusahaan atau posisi…". Filter lokal instan. Shortcut `/` memfokuskan field ini (diabaikan saat mengetik di field lain, ada modifier, atau dialog terbuka); hint `kbd` `/` tampil di kanan field saat kosong pada pointer fine.
+- **Ekspor CSV**: tombol sekunder di header halaman mengekspor baris yang sedang terlihat (hasil filter + sort) sebagai CSV RFC4180 ber-BOM. Nonaktif saat tidak ada baris terlihat.
 - **Filter**: segmented chips, bukan `<select>`. `(Semua) (Applied) (Interview) (Offer) (Rejected)`.
   - Chip aktif: bg `--color-action-subtle`, border `--color-action`, teks `--color-ink`, label semibold.
   - Chip idle: `--color-surface`, `--color-ink-secondary`, border `--color-line-strong`.
